@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>老头乐 Unity 3D</title>
+<style>
+  html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#041012;}
+  #unity-canvas{width:100%;height:100%;display:block;background:#041012;outline:none;touch-action:none;}
+  #unity-loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#ffe08a;font:700 16px "Microsoft YaHei",sans-serif;background:#041012;z-index:10;}
+  #unity-loading.hidden{display:none;}
+  #unity-progress{width:220px;height:10px;border-radius:999px;background:rgba(255,224,150,.18);margin-left:10px;overflow:hidden;}
+  #unity-progress i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#7ff0d8,#ffd166);}
+</style>
+</head>
+<body>
+<div id="unity-loading"><span>3D 场景加载中</span><div id="unity-progress"><i id="unity-progress-fill"></i></div></div>
+<canvas id="unity-canvas" tabindex="-1"></canvas>
+<script src="Build/ddz_unity.loader.js"></script>
+<script>
+(function () {
+  var canvas = document.getElementById('unity-canvas');
+  var loading = document.getElementById('unity-loading');
+  var fill = document.getElementById('unity-progress-fill');
+  function post(obj) {
+    try {
+      if (window.parent && window.parent !== window) window.parent.postMessage({ source: 'ddzUnity', data: JSON.stringify(obj) }, '*');
+      else if (window.ddzUnityOnMessage) window.ddzUnityOnMessage(JSON.stringify(obj));
+    } catch (e) {}
+  }
+  // Unity → 页面（jslib 里已 postMessage 原始字符串，这里提供本地 console 调试转接）
+  window.ddzUnitySend = post;
+  if (!window.ddzUnityOnMessage) {
+    window.ddzUnityOnMessage = function (msg) {
+      try { if (window.parent && window.parent !== window) window.parent.postMessage({ source: 'ddzUnity', data: msg }, '*'); else console.log('[Unity→Page] ' + msg); } catch (e) {}
+    };
+  }
+  if (!window.createUnityInstance) {
+    post({ type: 'error', message: 'loader missing' });
+    return;
+  }
+  createUnityInstance(canvas, {
+    dataUrl: 'Build/ddz_unity.data?v=100',
+    frameworkUrl: 'Build/ddz_unity.framework.js?v=100',
+    codeUrl: 'Build/ddz_unity.wasm?v=100',
+    streamingAssetsUrl: 'StreamingAssets',
+    companyName: 'Laotoule',
+    productName: 'Laotoule3D',
+    productVersion: '1.0'
+  }, function (progress) {
+    if (fill) fill.style.width = Math.round(progress * 100) + '%';
+  }).then(function (instance) {
+    window.unityInstance = instance;
+    window.ddzUnityInstance = instance;
+    if (loading) loading.classList.add('hidden');
+    post({ type: 'loaded' });
+    // 页面 → Unity
+    window.addEventListener('message', function (ev) {
+      var d = ev.data;
+      if (!d || d.source !== 'ddzPage') return;
+      try { instance.SendMessage('Bootstrap', 'OnPageMessage', typeof d.data === 'string' ? d.data : JSON.stringify(d.data)); } catch (e) {}
+    });
+  }).catch(function (err) {
+    post({ type: 'error', message: String(err) });
+  });
+})();
+</script>
+</body>
+</html>

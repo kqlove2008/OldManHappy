@@ -1,0 +1,1092 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="斗地主">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#04110c">
+  <title>斗地主 · 在线随机匹配</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b3b2c'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23f0c96b'%3E%E6%96%97%3C/text%3E%3C/svg%3E">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css?v=100">
+</head>
+<body>
+  <section id="lobby" class="screen">
+    <div class="lobby-orb orb-a"></div>
+    <div class="lobby-orb orb-b"></div>
+    <div class="lobby-orb orb-c"></div>
+
+    <button id="audioLobby" class="audio-toggle on" title="音乐与音效开关" aria-label="音乐与音效开关">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/>
+      </svg>
+      <span class="audio-slash"></span>
+    </button>
+    <button id="btnFullscreenLobby" class="audio-toggle fullscreen-toggle" title="全屏横屏" aria-label="全屏">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 9V4h5v2H6v3H4zm11-5h5v5h-2V6h-3V4zM4 15h2v3h3v2H4v-5zm14 0h2v5h-5v-2h3v-3z"/>
+      </svg>
+    </button>
+
+    <section id="seniorHome" class="senior-home guest">
+      <div class="senior-scene" aria-hidden="true">
+        <span class="sc-halo"></span>
+        <span class="sc-ring ring-a"></span>
+        <span class="sc-ring ring-b"></span>
+        <span class="sc-card sc-card-a"><b>A</b><i>♠</i></span>
+        <span class="sc-card sc-card-b red"><b>K</b><i>♥</i></span>
+        <span class="sc-card sc-card-c"><b>Q</b><i>♣</i></span>
+        <span class="sc-card sc-card-d red"><b>J</b><i>♦</i></span>
+        <span class="sc-marble m-a"></span>
+        <span class="sc-marble m-b"></span>
+        <span class="sc-marble m-c"></span>
+        <span class="sc-marble m-d"></span>
+        <span class="sc-spark sp-a">✦</span>
+        <span class="sc-spark sp-b">✦</span>
+        <span class="sc-spark sp-c">✦</span>
+        <span class="sc-spark sp-d">✦</span>
+      </div>
+      <div class="senior-shell">
+        <header class="senior-top">
+          <div class="senior-brand">
+            <div class="senior-logo" aria-hidden="true">乐</div>
+            <div class="senior-brand-text">
+              <h1>老头乐</h1>
+            </div>
+          </div>
+          <div class="senior-account">
+            <div id="seniorAvatar" class="senior-avatar">游</div>
+            <div class="senior-account-info">
+              <b id="seniorName">游客</b>
+              <span id="seniorMeta">未登录</span>
+            </div>
+            <button id="btnSeniorAuth" class="btn tiny ghost" type="button">账号</button>
+          </div>
+        </header>
+
+        <div id="seniorLoginBox" class="senior-login-box">
+          <div class="senior-guest-art" aria-hidden="true">
+            <div class="guest-art-panel guest-art-cards">
+              <svg viewBox="0 0 260 190" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="v85Back" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#f05a4f"/><stop offset="55%" stop-color="#c22f2c"/><stop offset="100%" stop-color="#7f1718"/>
+                  </linearGradient>
+                  <linearGradient id="v85Face" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#fffef8"/><stop offset="65%" stop-color="#f7eed8"/><stop offset="100%" stop-color="#e9d8b2"/>
+                  </linearGradient>
+                  <filter id="v85Shadow" x="-30%" y="-30%" width="160%" height="170%">
+                    <feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#000" flood-opacity="0.5"/>
+                  </filter>
+                </defs>
+                <ellipse cx="132" cy="172" rx="102" ry="14" fill="rgba(0,0,0,.38)"/>
+                <g transform="rotate(-17 104 94)" filter="url(#v85Shadow)">
+                  <rect x="58" y="30" width="96" height="132" rx="13" fill="url(#v85Back)" stroke="#ffe3a0" stroke-width="3.5"/>
+                  <rect x="67" y="39" width="78" height="114" rx="8" fill="none" stroke="rgba(255,228,160,.55)" stroke-width="2" stroke-dasharray="6 5"/>
+                  <text x="106" y="115" text-anchor="middle" font-size="42" font-weight="900" fill="#ffe8ad" font-family="'STKaiti','KaiTi',serif">斗</text>
+                </g>
+                <g transform="rotate(15 162 96)" filter="url(#v85Shadow)">
+                  <rect x="114" y="26" width="96" height="132" rx="13" fill="url(#v85Face)" stroke="#f0c96b" stroke-width="3.5"/>
+                  <text x="128" y="61" font-size="27" font-weight="900" fill="#d83c34" font-family="Georgia,'Times New Roman',serif">K</text>
+                  <text x="129" y="83" font-size="23" fill="#d83c34">♥</text>
+                  <text x="170" y="128" text-anchor="middle" font-size="58" fill="#d83c34" opacity=".92">♥</text>
+                </g>
+                <g transform="rotate(-2 126 96)" filter="url(#v85Shadow)">
+                  <rect x="78" y="24" width="96" height="132" rx="13" fill="url(#v85Face)" stroke="#f0c96b" stroke-width="3.5"/>
+                  <text x="92" y="59" font-size="27" font-weight="900" fill="#1b2b3c" font-family="Georgia,'Times New Roman',serif">A</text>
+                  <text x="93" y="81" font-size="23" fill="#1b2b3c">♠</text>
+                  <text x="134" y="127" text-anchor="middle" font-size="60" fill="#1b2b3c" opacity=".92">♠</text>
+                </g>
+              </svg>
+            </div>
+            <div class="guest-art-seal"><span>乐</span></div>
+            <div class="guest-art-panel guest-art-checkers">
+              <svg viewBox="0 0 260 190" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <radialGradient id="v85Red" cx="35%" cy="28%" r="72%">
+                    <stop offset="0%" stop-color="#ffc0b4"/><stop offset="45%" stop-color="#f05a4a"/><stop offset="100%" stop-color="#9c221c"/>
+                  </radialGradient>
+                  <radialGradient id="v85Blue" cx="35%" cy="28%" r="72%">
+                    <stop offset="0%" stop-color="#c2dcff"/><stop offset="45%" stop-color="#4c8df7"/><stop offset="100%" stop-color="#1b429c"/>
+                  </radialGradient>
+                  <radialGradient id="v85Gold" cx="35%" cy="28%" r="72%">
+                    <stop offset="0%" stop-color="#fff6cf"/><stop offset="50%" stop-color="#ffc94f"/><stop offset="100%" stop-color="#b06a09"/>
+                  </radialGradient>
+                  <filter id="v85StarShadow" x="-20%" y="-20%" width="140%" height="150%">
+                    <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#000" flood-opacity="0.45"/>
+                  </filter>
+                </defs>
+                <ellipse cx="130" cy="174" rx="98" ry="12" fill="rgba(0,0,0,.35)"/>
+                <g filter="url(#v85StarShadow)">
+                  <polygon points="130,10 236,174 24,174" fill="rgba(18,126,116,.42)" stroke="#ffd166" stroke-width="3.5" stroke-linejoin="round"/>
+                  <polygon points="130,180 24,16 236,16" fill="rgba(22,74,124,.46)" stroke="#ffd166" stroke-width="3.5" stroke-linejoin="round" opacity=".92"/>
+                  <circle cx="130" cy="95" r="38" fill="rgba(5,22,40,.55)" stroke="rgba(255,230,160,.45)" stroke-width="2"/>
+                </g>
+                <g stroke="rgba(255,255,255,.38)" stroke-width="1.2">
+                  <circle cx="130" cy="42" r="12" fill="url(#v85Blue)"/>
+                  <circle cx="115" cy="65" r="12" fill="url(#v85Blue)"/>
+                  <circle cx="145" cy="65" r="12" fill="url(#v85Blue)"/>
+                  <circle cx="100" cy="88" r="12" fill="url(#v85Blue)"/>
+                  <circle cx="130" cy="88" r="12" fill="url(#v85Gold)"/>
+                  <circle cx="160" cy="88" r="12" fill="url(#v85Blue)"/>
+                  <circle cx="130" cy="148" r="12" fill="url(#v85Red)"/>
+                  <circle cx="115" cy="125" r="12" fill="url(#v85Red)"/>
+                  <circle cx="145" cy="125" r="12" fill="url(#v85Red)"/>
+                  <circle cx="100" cy="102" r="12" fill="url(#v85Red)"/>
+                  <circle cx="160" cy="102" r="12" fill="url(#v85Red)"/>
+                </g>
+                <g fill="rgba(255,255,255,.55)">
+                  <circle cx="126" cy="38" r="3"/><circle cx="111" cy="61" r="3"/><circle cx="141" cy="61" r="3"/>
+                  <circle cx="96" cy="84" r="3"/><circle cx="126" cy="84" r="3"/><circle cx="156" cy="84" r="3"/>
+                  <circle cx="126" cy="144" r="3"/><circle cx="111" cy="121" r="3"/><circle cx="141" cy="121" r="3"/>
+                  <circle cx="96" cy="98" r="3"/><circle cx="156" cy="98" r="3"/>
+                </g>
+              </svg>
+            </div>
+          </div>
+          <button id="btnSeniorLogin" class="btn primary senior-login-btn" type="button">登录 / 注册</button>
+        </div>
+
+        <div class="senior-rooms">
+          <button id="btnRoomDdz" class="room-card room-ddz" type="button">
+            <span class="room-art room-art-ddz" aria-hidden="true">
+              <svg viewBox="0 0 260 190" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="v84CardBack" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#f05a4f"/>
+                    <stop offset="55%" stop-color="#c22f2c"/>
+                    <stop offset="100%" stop-color="#7f1718"/>
+                  </linearGradient>
+                  <linearGradient id="v84CardFace" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#fffef8"/>
+                    <stop offset="65%" stop-color="#f7eed8"/>
+                    <stop offset="100%" stop-color="#e9d8b2"/>
+                  </linearGradient>
+                  <filter id="v84CardShadow" x="-30%" y="-30%" width="160%" height="170%">
+                    <feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#000" flood-opacity="0.5"/>
+                  </filter>
+                </defs>
+                <ellipse cx="132" cy="172" rx="102" ry="14" fill="rgba(0,0,0,.38)"/>
+                <g transform="rotate(-17 104 94)" filter="url(#v84CardShadow)">
+                  <rect x="58" y="30" width="96" height="132" rx="13" fill="url(#v84CardBack)" stroke="#ffe3a0" stroke-width="3.5"/>
+                  <rect x="67" y="39" width="78" height="114" rx="8" fill="none" stroke="rgba(255,228,160,.55)" stroke-width="2" stroke-dasharray="6 5"/>
+                  <text x="106" y="115" text-anchor="middle" font-size="42" font-weight="900" fill="#ffe8ad" font-family="'STKaiti','KaiTi',serif">斗</text>
+                </g>
+                <g transform="rotate(15 162 96)" filter="url(#v84CardShadow)">
+                  <rect x="114" y="26" width="96" height="132" rx="13" fill="url(#v84CardFace)" stroke="#f0c96b" stroke-width="3.5"/>
+                  <text x="128" y="61" font-size="27" font-weight="900" fill="#d83c34" font-family="Georgia,'Times New Roman',serif">K</text>
+                  <text x="129" y="83" font-size="23" fill="#d83c34">♥</text>
+                  <text x="170" y="128" text-anchor="middle" font-size="58" fill="#d83c34" opacity=".92">♥</text>
+                </g>
+                <g transform="rotate(-2 126 96)" filter="url(#v84CardShadow)">
+                  <rect x="78" y="24" width="96" height="132" rx="13" fill="url(#v84CardFace)" stroke="#f0c96b" stroke-width="3.5"/>
+                  <text x="92" y="59" font-size="27" font-weight="900" fill="#1b2b3c" font-family="Georgia,'Times New Roman',serif">A</text>
+                  <text x="93" y="81" font-size="23" fill="#1b2b3c">♠</text>
+                  <text x="134" y="127" text-anchor="middle" font-size="60" fill="#1b2b3c" opacity=".92">♠</text>
+                </g>
+              </svg>
+            </span>
+            <span class="room-name">斗地主大厅</span>
+            <span class="room-enter">进入</span>
+          </button>
+          <button id="btnRoomCheckers" class="room-card room-checkers" type="button">
+            <span class="room-art room-art-checkers" aria-hidden="true">
+              <svg viewBox="0 0 260 190" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <radialGradient id="v84MarbleRed" cx="35%" cy="28%" r="72%">
+                    <stop offset="0%" stop-color="#ffc0b4"/>
+                    <stop offset="45%" stop-color="#f05a4a"/>
+                    <stop offset="100%" stop-color="#9c221c"/>
+                  </radialGradient>
+                  <radialGradient id="v84MarbleBlue" cx="35%" cy="28%" r="72%">
+                    <stop offset="0%" stop-color="#c2dcff"/>
+                    <stop offset="45%" stop-color="#4c8df7"/>
+                    <stop offset="100%" stop-color="#1b429c"/>
+                  </radialGradient>
+                  <radialGradient id="v84MarbleGold" cx="35%" cy="28%" r="72%">
+                    <stop offset="0%" stop-color="#fff6cf"/>
+                    <stop offset="50%" stop-color="#ffc94f"/>
+                    <stop offset="100%" stop-color="#b06a09"/>
+                  </radialGradient>
+                  <filter id="v84StarShadow" x="-20%" y="-20%" width="140%" height="150%">
+                    <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#000" flood-opacity="0.45"/>
+                  </filter>
+                </defs>
+                <ellipse cx="130" cy="174" rx="98" ry="12" fill="rgba(0,0,0,.35)"/>
+                <g filter="url(#v84StarShadow)">
+                  <polygon points="130,10 236,174 24,174" fill="rgba(18,126,116,.42)" stroke="#ffd166" stroke-width="3.5" stroke-linejoin="round"/>
+                  <polygon points="130,180 24,16 236,16" fill="rgba(22,74,124,.46)" stroke="#ffd166" stroke-width="3.5" stroke-linejoin="round" opacity=".92"/>
+                  <circle cx="130" cy="95" r="38" fill="rgba(5,22,40,.55)" stroke="rgba(255,230,160,.45)" stroke-width="2"/>
+                </g>
+                <g stroke="rgba(255,255,255,.38)" stroke-width="1.2">
+                  <circle cx="130" cy="42" r="12" fill="url(#v84MarbleBlue)"/>
+                  <circle cx="115" cy="65" r="12" fill="url(#v84MarbleBlue)"/>
+                  <circle cx="145" cy="65" r="12" fill="url(#v84MarbleBlue)"/>
+                  <circle cx="100" cy="88" r="12" fill="url(#v84MarbleBlue)"/>
+                  <circle cx="130" cy="88" r="12" fill="url(#v84MarbleGold)"/>
+                  <circle cx="160" cy="88" r="12" fill="url(#v84MarbleBlue)"/>
+                  <circle cx="130" cy="148" r="12" fill="url(#v84MarbleRed)"/>
+                  <circle cx="115" cy="125" r="12" fill="url(#v84MarbleRed)"/>
+                  <circle cx="145" cy="125" r="12" fill="url(#v84MarbleRed)"/>
+                  <circle cx="100" cy="102" r="12" fill="url(#v84MarbleRed)"/>
+                  <circle cx="160" cy="102" r="12" fill="url(#v84MarbleRed)"/>
+                </g>
+                <g fill="rgba(255,255,255,.55)">
+                  <circle cx="126" cy="38" r="3"/><circle cx="111" cy="61" r="3"/><circle cx="141" cy="61" r="3"/>
+                  <circle cx="96" cy="84" r="3"/><circle cx="126" cy="84" r="3"/><circle cx="156" cy="84" r="3"/>
+                  <circle cx="126" cy="144" r="3"/><circle cx="111" cy="121" r="3"/><circle cx="141" cy="121" r="3"/>
+                  <circle cx="96" cy="98" r="3"/><circle cx="156" cy="98" r="3"/>
+                </g>
+              </svg>
+            </span>
+            <span class="room-name">跳棋游戏室</span>
+            <span class="room-enter">进入</span>
+          </button>
+          <button id="btnRoomGongzhu" class="room-card room-gongzhu" type="button">
+            <span class="room-art room-art-gongzhu" aria-hidden="true">
+              <svg viewBox="0 0 260 190" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="v87GzBack" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#d4466f"/><stop offset="55%" stop-color="#9c2450"/><stop offset="100%" stop-color="#64132f"/>
+                  </linearGradient>
+                  <linearGradient id="v87GzFace" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#fffef8"/><stop offset="65%" stop-color="#f7eed8"/><stop offset="100%" stop-color="#e9d8b2"/>
+                  </linearGradient>
+                  <filter id="v87GzShadow" x="-30%" y="-30%" width="160%" height="170%">
+                    <feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#000" flood-opacity="0.5"/>
+                  </filter>
+                </defs>
+                <ellipse cx="132" cy="172" rx="102" ry="14" fill="rgba(0,0,0,.38)"/>
+                <g transform="rotate(-16 104 94)" filter="url(#v87GzShadow)">
+                  <rect x="58" y="30" width="96" height="132" rx="13" fill="url(#v87GzBack)" stroke="#ffe3a0" stroke-width="3.5"/>
+                  <rect x="67" y="39" width="78" height="114" rx="8" fill="none" stroke="rgba(255,228,160,.55)" stroke-width="2" stroke-dasharray="6 5"/>
+                  <text x="106" y="115" text-anchor="middle" font-size="40" font-weight="900" fill="#ffe8ad" font-family="'STKaiti','KaiTi',serif">拱</text>
+                </g>
+                <g transform="rotate(15 160 96)" filter="url(#v87GzShadow)">
+                  <rect x="114" y="26" width="96" height="132" rx="13" fill="url(#v87GzFace)" stroke="#f0c96b" stroke-width="3.5"/>
+                  <text x="128" y="61" font-size="27" font-weight="900" fill="#d83c34" font-family="Georgia,'Times New Roman',serif">J</text>
+                  <text x="129" y="83" font-size="23" fill="#d83c34">♦</text>
+                  <text x="170" y="128" text-anchor="middle" font-size="58" fill="#d83c34" opacity=".92">♦</text>
+                </g>
+                <g transform="rotate(-2 126 96)" filter="url(#v87GzShadow)">
+                  <rect x="78" y="24" width="96" height="132" rx="13" fill="url(#v87GzFace)" stroke="#f0c96b" stroke-width="3.5"/>
+                  <text x="92" y="59" font-size="27" font-weight="900" fill="#1b2b3c" font-family="Georgia,'Times New Roman',serif">Q</text>
+                  <text x="93" y="81" font-size="23" fill="#1b2b3c">♠</text>
+                  <circle cx="134" cy="111" r="30" fill="#f3c4b0" stroke="#7a3d2c" stroke-width="2.5"/>
+                  <ellipse cx="125" cy="106" rx="4" ry="4.5" fill="#4a2418"/>
+                  <ellipse cx="143" cy="106" rx="4" ry="4.5" fill="#4a2418"/>
+                  <ellipse cx="134" cy="120" rx="10" ry="7" fill="#e3898a" stroke="#9c4c51" stroke-width="2"/>
+                  <circle cx="130" cy="120" r="2" fill="#7a3239"/>
+                  <circle cx="138" cy="120" r="2" fill="#7a3239"/>
+                </g>
+              </svg>
+            </span>
+            <span class="room-name">拱猪厅</span>
+            <span class="room-enter">进入</span>
+          </button>
+          <button id="btnRoomDoushou" class="room-card room-doushou" type="button">
+            <span class="room-art room-art-doushou" aria-hidden="true">
+              <svg viewBox="0 0 260 190" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="v92DsBoard" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#f7e7ba"/><stop offset="55%" stop-color="#d8b878"/><stop offset="100%" stop-color="#a97736"/>
+                  </linearGradient>
+                  <radialGradient id="v92DsRed" cx="35%" cy="28%" r="72%">
+                    <stop offset="0%" stop-color="#ffc0b4"/><stop offset="48%" stop-color="#f05a4a"/><stop offset="100%" stop-color="#9c221c"/>
+                  </radialGradient>
+                  <radialGradient id="v92DsBlue" cx="35%" cy="28%" r="72%">
+                    <stop offset="0%" stop-color="#c2dcff"/><stop offset="48%" stop-color="#4c8df7"/><stop offset="100%" stop-color="#1b429c"/>
+                  </radialGradient>
+                  <filter id="v92DsShadow" x="-20%" y="-20%" width="140%" height="150%">
+                    <feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#000" flood-opacity="0.45"/>
+                  </filter>
+                </defs>
+                <ellipse cx="130" cy="174" rx="96" ry="11" fill="rgba(0,0,0,.36)"/>
+                <g filter="url(#v92DsShadow)">
+                  <rect x="58" y="14" width="144" height="160" rx="16" fill="url(#v92DsBoard)" stroke="#5b3a1c" stroke-width="3"/>
+                  <rect x="66" y="22" width="128" height="144" rx="10" fill="rgba(36,84,92,.34)" stroke="rgba(92,52,18,.65)" stroke-width="2"/>
+                  <g stroke="rgba(72,42,16,.35)" stroke-width="1">
+                    <line x1="84" y1="22" x2="84" y2="166"/><line x1="103" y1="22" x2="103" y2="166"/><line x1="121" y1="22" x2="121" y2="166"/>
+                    <line x1="139" y1="22" x2="139" y2="166"/><line x1="157" y1="22" x2="157" y2="166"/><line x1="176" y1="22" x2="176" y2="166"/>
+                    <line x1="66" y1="38" x2="194" y2="38"/><line x1="66" y1="54" x2="194" y2="54"/><line x1="66" y1="70" x2="194" y2="70"/>
+                    <line x1="66" y1="86" x2="194" y2="86"/><line x1="66" y1="102" x2="194" y2="102"/><line x1="66" y1="118" x2="194" y2="118"/>
+                    <line x1="66" y1="134" x2="194" y2="134"/><line x1="66" y1="150" x2="194" y2="150"/>
+                  </g>
+                  <rect x="103" y="70" width="36" height="48" fill="rgba(50,140,225,.55)" stroke="#9bdcff" stroke-width="1.5"/>
+                  <rect x="139" y="70" width="36" height="48" fill="rgba(50,140,225,.55)" stroke="#9bdcff" stroke-width="1.5"/>
+                  <circle cx="130" cy="166" r="13" fill="rgba(20,32,44,.75)" stroke="#ffd166" stroke-width="2"/>
+                  <text x="130" y="171" text-anchor="middle" font-size="13" font-weight="900" fill="#ffe08a" font-family="'Microsoft YaHei',sans-serif">穴</text>
+                  <circle cx="130" cy="22" r="13" fill="rgba(20,32,44,.75)" stroke="#ffd166" stroke-width="2"/>
+                  <text x="130" y="27" text-anchor="middle" font-size="13" font-weight="900" fill="#ffe08a" font-family="'Microsoft YaHei',sans-serif">穴</text>
+                  <g filter="url(#v92DsShadow)">
+                    <circle cx="112" cy="118" r="17" fill="url(#v92DsRed)" stroke="#fff0e6" stroke-width="2"/>
+                    <text x="112" y="125" text-anchor="middle" font-size="20" font-weight="900" fill="#fff" font-family="'Microsoft YaHei',sans-serif">狮</text>
+                    <circle cx="166" cy="104" r="17" fill="url(#v92DsRed)" stroke="#fff0e6" stroke-width="2"/>
+                    <text x="166" y="111" text-anchor="middle" font-size="20" font-weight="900" fill="#fff" font-family="'Microsoft YaHei',sans-serif">虎</text>
+                    <circle cx="150" cy="54" r="17" fill="url(#v92DsBlue)" stroke="#eef6ff" stroke-width="2"/>
+                    <text x="150" y="61" text-anchor="middle" font-size="20" font-weight="900" fill="#fff" font-family="'Microsoft YaHei',sans-serif">象</text>
+                    <circle cx="94" cy="70" r="17" fill="url(#v92DsBlue)" stroke="#eef6ff" stroke-width="2"/>
+                    <text x="94" y="77" text-anchor="middle" font-size="20" font-weight="900" fill="#fff" font-family="'Microsoft YaHei',sans-serif">豹</text>
+                  </g>
+                </g>
+              </svg>
+            </span>
+            <span class="room-name">斗兽棋室</span>
+            <span class="room-enter">进入</span>
+          </button>
+          <button id="btnRoomBilliards" class="room-card room-billiards" type="button">
+            <span class="room-art room-art-billiards" aria-hidden="true">
+              <svg viewBox="0 0 260 190" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="v92BlFelt" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#2fb98a"/><stop offset="55%" stop-color="#12805f"/><stop offset="100%" stop-color="#0a5244"/>
+                  </linearGradient>
+                  <linearGradient id="v92BlWood" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#9a5a2a"/><stop offset="55%" stop-color="#6b3a18"/><stop offset="100%" stop-color="#3b1e0b"/>
+                  </linearGradient>
+                  <radialGradient id="v92BlBlack" cx="35%" cy="28%" r="72%">
+                    <stop offset="0%" stop-color="#5d6670"/><stop offset="45%" stop-color="#1d232a"/><stop offset="100%" stop-color="#05070a"/>
+                  </radialGradient>
+                  <radialGradient id="v92BlRed" cx="35%" cy="28%" r="72%">
+                    <stop offset="0%" stop-color="#ffd0c8"/><stop offset="50%" stop-color="#f25b4b"/><stop offset="100%" stop-color="#a32218"/>
+                  </radialGradient>
+                  <radialGradient id="v92BlBlue" cx="35%" cy="28%" r="72%">
+                    <stop offset="0%" stop-color="#d4e6ff"/><stop offset="50%" stop-color="#3f82f0"/><stop offset="100%" stop-color="#143c9e"/>
+                  </radialGradient>
+                  <radialGradient id="v92BlGold" cx="35%" cy="28%" r="72%">
+                    <stop offset="0%" stop-color="#fff5cc"/><stop offset="50%" stop-color="#f3b73c"/><stop offset="100%" stop-color="#9a5a0c"/>
+                  </radialGradient>
+                  <filter id="v92BlShadow" x="-20%" y="-20%" width="140%" height="150%">
+                    <feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#000" flood-opacity="0.45"/>
+                  </filter>
+                </defs>
+                <ellipse cx="130" cy="174" rx="104" ry="11" fill="rgba(0,0,0,.36)"/>
+                <g filter="url(#v92BlShadow)">
+                  <rect x="20" y="34" width="220" height="122" rx="20" fill="url(#v92BlWood)" stroke="#2c1405" stroke-width="3"/>
+                  <rect x="30" y="43" width="200" height="104" rx="12" fill="url(#v92BlFelt)" stroke="#0a3d2c" stroke-width="3"/>
+                  <circle cx="37" cy="50" r="7" fill="#0a1a16"/><circle cx="130" cy="43" r="7" fill="#0a1a16"/><circle cx="223" cy="50" r="7" fill="#0a1a16"/>
+                  <circle cx="37" cy="143" r="7" fill="#0a1a16"/><circle cx="130" cy="147" r="7" fill="#0a1a16"/><circle cx="223" cy="143" r="7" fill="#0a1a16"/>
+                  <line x1="58" y1="138" x2="152" y2="64" stroke="#f2d6a0" stroke-width="6" stroke-linecap="round" opacity="0.92"/>
+                  <line x1="58" y1="138" x2="74" y2="125" stroke="#3a1f0c" stroke-width="7" stroke-linecap="round"/>
+                  <circle cx="158" cy="70" r="12" fill="url(#v92BlRed)" stroke="#fff3e6" stroke-width="1.5"/>
+                  <circle cx="182" cy="88" r="12" fill="url(#v92BlBlue)" stroke="#eef6ff" stroke-width="1.5"/>
+                  <circle cx="158" cy="104" r="12" fill="url(#v92BlGold)" stroke="#fff6da" stroke-width="1.5"/>
+                  <circle cx="112" cy="88" r="16" fill="url(#v92BlBlack)" stroke="#6f7a86" stroke-width="1.5"/>
+                  <circle cx="112" cy="88" r="7.5" fill="#fff8e8"/>
+                  <text x="112" y="93" text-anchor="middle" font-size="12" font-weight="900" fill="#14181d" font-family="Georgia,serif">8</text>
+                </g>
+              </svg>
+            </span>
+            <span class="room-name">台球室</span>
+            <span class="room-enter">进入</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <div class="lobby-card">
+      <button id="btnDdzToSenior" class="senior-back-btn" type="button">← 返回老头乐</button>
+      <div class="lobby-cards" aria-hidden="true">
+        <span class="deco-card d1"><b>A</b><i>♠</i></span>
+        <span class="deco-card d2 red"><b>K</b><i>♥</i></span>
+        <span class="deco-card d3"><b>Q</b><i>♣</i></span>
+      </div>
+
+      <div class="lobby-hero">
+        <div class="logo">
+          <span class="logo-main">斗地主</span>
+          <span class="logo-sub">LANDLORD · 三人成局</span>
+        </div>
+        <p class="tagline">斗地主大厅 · 选桌入座 · 三人成局</p>
+        <div class="feature-chips">
+          <span class="chip">8 张牌桌 · 每桌 3 个位子</span>
+          <span class="chip soft">支持实时语音</span>
+        </div>
+      </div>
+
+      <div class="lobby-form">
+        <div id="accountBar" class="account-bar">
+          <div id="accountAvatar" class="account-avatar">游</div>
+          <div class="account-info">
+            <div class="account-line">
+              <b id="accountName">游客</b>
+              <span id="accountLevel" class="level-badge">Lv.1</span>
+              <span id="accountTitle" class="level-title">未登录</span>
+            </div>
+            <div class="account-sub">
+              <span id="accountUsername" class="account-username"></span>
+              <span id="accountCoins">10000 撒币</span>
+              <span class="dot">·</span>
+              <span id="accountChar">东北男声</span>
+            </div>
+          </div>
+          <button id="btnAuth" class="btn tiny ghost">登录 / 注册</button>
+        </div>
+
+        <div id="lobbyHome">
+          <button id="btnEnterLobby" class="btn primary big">进入大厅</button>
+          <div id="lobbyGuestTip" class="lobby-hint hidden">请先登录或注册，登录后即可进入大厅选桌入座</div>
+
+          <div class="lobby-meta">
+            <span class="online-dot"></span>
+            <span>在线 <b id="online">0</b></span>
+            <span class="sep">·</span>
+            <span>牌桌 <b id="tableCount">8</b></span>
+          </div>
+
+          <details class="rules">
+            <summary>玩法与大厅规则</summary>
+            <ul>
+              <li>进入大厅选择牌桌和位子入座，每桌 3 个位子；入座后可与其他玩家实时语音。</li>
+              <li>三人全部点击「准备就绪」后自动开局；不足三人时可申请补充人机：1 人直接开局，2 人需双方同意。</li>
+              <li>牌型：单张、对子、三张、三带一/二、顺子、连对、飞机、四带二、炸弹、王炸。</li>
+              <li>炸弹、王炸每次翻倍；地主春天或农民反春天再翻倍。</li>
+              <li>每 1 分 = 100 撒币：地主胜时地主赢 2×底分×倍数×100，两农民各扣 1 份；农民胜则相反。</li>
+              <li>每局获得经验并提升等级，共 20 级称号；撒币低于 1000 自动补助到 1000。</li>
+              <li>对局中掉线或离开会自动托管，牌局继续完成并正常结算撒币与经验。</li>
+              <li>牌桌内点击其他玩家形象可以赠送撒币或发送动作。</li>
+            </ul>
+          </details>
+        </div>
+
+        <div id="hallPanel" class="hall-panel hidden">
+          <div class="hall-head">
+            <div class="hall-title-wrap">
+              <b class="hall-title">斗地主大厅</b>
+              <span class="hall-sub">在线 <b id="hallOnline">0</b> · 点击空位即可入座</span>
+            </div>
+            <button id="btnBackHome" class="btn tiny ghost">← 返回老头乐</button>
+          </div>
+          <div id="ddzHallTabs" class="hall-tabs" role="tablist" aria-label="斗地主大厅"></div>
+          <div id="hallSeatBanner" class="hall-seat-banner hidden">
+            <span id="hallSeatText"></span>
+            <button id="btnMyTable" class="btn tiny primary">回到我的牌桌</button>
+          </div>
+          <div id="hall3dWrap" class="hall-3d-wrap">
+            <canvas id="hall3d" class="hall-3d" aria-label="3D 牌桌大厅"></canvas>
+            <div class="hall-3d-hint">点击 3D 牌桌上的空椅子入座 · 点击其他玩家可赠送撒币/动作</div>
+          </div>
+          <div id="tableGrid" class="table-grid hidden"></div>
+        </div>
+      </div>
+    </div>
+      </div>
+    </div>
+
+    <section id="checkersRoom" class="checkers-room hidden">
+      <div class="checkers-shell">
+        <header class="checkers-head">
+          <button id="btnCheckersBack" class="btn ghost checkers-back" type="button">← 返回老头乐</button>
+          <div class="checkers-title">
+            <h1>跳棋游戏室</h1>
+          </div>
+          <button id="btnChkMyTable" class="btn ghost chk-my-table hidden" type="button">回到我的棋桌</button>
+        </header>
+
+        <div id="chkHallView" class="chk-hall-view">
+          <div id="chkHallTabs" class="hall-tabs" role="tablist" aria-label="跳棋大厅"></div>
+          <div class="chk-tables-bar">
+            <span>每桌 6 个座位 · 2-6 人对局</span>
+            <span id="chkOnlineHint" class="chk-online-hint"></span>
+          </div>
+          <div id="chkHall3dWrap" class="hall-3d-wrap chk-hall-3d-wrap">
+            <canvas id="chkHall3d" class="hall-3d" aria-label="3D 跳棋棋桌大厅"></canvas>
+            <div class="hall-3d-hint">点击 3D 棋桌上的空椅子入座</div>
+          </div>
+          <div id="chkTablesGrid" class="chk-tables-grid hidden"></div>
+        </div>
+
+        <div id="chkTablePanel" class="chk-lobby-panel hidden">
+          <div class="chk-panel-head">
+            <div class="chk-panel-title-wrap">
+              <b id="chkPanelTitle">跳棋桌 #1</b>
+              <span id="chkPanelStatus" class="chk-panel-status"></span>
+            </div>
+            <button id="chkPanelBack" class="btn tiny ghost" type="button">返回棋桌列表</button>
+          </div>
+          <div id="chkPanelSeats" class="chk-panel-seats"></div>
+          <div class="chk-panel-actions">
+            <button id="chkReadyBtn" class="btn primary" type="button">准备</button>
+            <button id="chkFillBtn" class="btn ghost" type="button">直接补充人机并开局</button>
+            <button id="chkPanelTalk" class="voice-trigger talk-trigger" type="button" title="按住说话（V 键）" aria-label="按住说话" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12h-2zm-1.5-6a.5.5 0 0 1 1 0v6a.5.5 0 0 1-1 0V6z"/>
+              </svg>
+              <span class="talk-label">按住说话</span>
+            </button>
+            <button id="chkLeaveBtn" class="btn ghost" type="button">离开棋桌</button>
+          </div>
+        </div>
+
+        <div id="chkGameView" class="chk-game-view hidden">
+          <div class="chk-game-board-wrap">
+            <svg id="checkersBoard" class="checkers-board" viewBox="0 0 560 580" role="img" aria-label="六人跳棋棋盘"></svg>
+            <div id="checkersWin" class="checkers-win hidden"></div>
+          </div>
+          <aside class="chk-game-side">
+            <div class="chk-status-card">
+              <div id="chkTurnDot" class="chk-turn-dot red"></div>
+              <div>
+                <span class="chk-label">当前轮到</span>
+                <b id="chkTurnName">红方</b>
+              </div>
+            </div>
+            <div id="chkPlayersList" class="chk-players-list"></div>
+            <div class="chk-actions chk-game-actions">
+              <button id="chkGameTalk" class="voice-trigger talk-trigger" type="button" title="按住说话（V 键）" aria-label="按住说话" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12h-2zm-1.5-6a.5.5 0 0 1 1 0v6a.5.5 0 0 1-1 0V6z"/>
+                </svg>
+                <span class="talk-label">按住说话</span>
+              </button>
+              <button id="chkLeaveGame" class="btn ghost" type="button">离开棋桌</button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section id="gongzhuRoom" class="gongzhu-room hidden">
+      <div class="gz-shell">
+        <header class="gz-head">
+          <button id="btnGzBack" class="btn ghost gz-back" type="button">← 返回老头乐</button>
+          <div class="gz-title">
+            <h1>拱猪厅</h1>
+          </div>
+          <button id="btnGzMyTable" class="btn ghost gz-my-table hidden" type="button">回到我的棋桌</button>
+        </header>
+
+        <div id="gzHallView" class="gz-hall-view">
+          <div id="gzHallTabs" class="hall-tabs" role="tablist" aria-label="拱猪大厅"></div>
+          <div class="gz-tables-bar">
+            <span>每桌 4 个座位 · 2-4 人对局</span>
+            <span id="gzOnlineHint" class="gz-online-hint"></span>
+          </div>
+          <div id="gzHall3dWrap" class="hall-3d-wrap gz-hall-3d-wrap">
+            <canvas id="gzHall3d" class="hall-3d" aria-label="3D 拱猪棋桌大厅"></canvas>
+            <div class="hall-3d-hint">点击 3D 拱猪桌上的空椅子入座</div>
+          </div>
+          <div id="gzTablesGrid" class="chk-tables-grid gz-tables-grid hidden"></div>
+        </div>
+
+        <div id="gzTablePanel" class="chk-lobby-panel gz-lobby-panel hidden">
+          <div class="chk-panel-head">
+            <div class="chk-panel-title-wrap">
+              <b id="gzPanelTitle">拱猪桌 #1</b>
+              <span id="gzPanelStatus" class="chk-panel-status"></span>
+            </div>
+            <button id="gzPanelBack" class="btn tiny ghost" type="button">返回棋桌列表</button>
+          </div>
+          <div id="gzPanelSeats" class="chk-panel-seats gz-panel-seats"></div>
+          <div class="chk-panel-actions">
+            <button id="gzReadyBtn" class="btn primary" type="button">准备</button>
+            <button id="gzFillBtn" class="btn ghost" type="button">直接补充人机并开局</button>
+            <button id="gzPanelTalk" class="voice-trigger talk-trigger" type="button" title="按住说话（V 键）" aria-label="按住说话" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12h-2zm-1.5-6a.5.5 0 0 1 1 0v6a.5.5 0 0 1-1 0V6z"/>
+              </svg>
+              <span class="talk-label">按住说话</span>
+            </button>
+            <button id="gzLeaveBtn" class="btn ghost" type="button">离开棋桌</button>
+          </div>
+        </div>
+
+        <div id="gzGameView" class="gz-game-view hidden">
+          <div class="gz-game-head">
+            <div class="gz-game-meta">
+              <span id="gzHandLabel">第 1 局</span>
+              <span id="gzRuleLabel">4 人标准</span>
+            </div>
+            <div id="gzScoreboard" class="gz-scoreboard"></div>
+          </div>
+          <div class="gz-table-area">
+            <div id="gzSeats" class="gz-seats"></div>
+            <div class="gz-center">
+              <div id="gzTurnStatus" class="gz-turn-status">等待开局</div>
+              <div id="gzTrick" class="gz-trick"></div>
+              <div id="gzTrickScore" class="gz-trick-score"></div>
+              <div id="gzForcedHint" class="gz-forced-hint"></div>
+            </div>
+          </div>
+          <div id="gzRevealBar" class="gz-reveal-bar hidden">
+            <div id="gzRevealInfo" class="gz-reveal-info"></div>
+            <button id="gzRevealDone" class="btn primary" type="button">开始出牌</button>
+          </div>
+          <div id="gzCaptured" class="gz-captured"></div>
+          <div class="gz-me-area">
+            <div id="gzActionHint" class="gz-action-hint"></div>
+            <div class="gz-actions">
+              <button id="gzTalk" class="voice-trigger talk-trigger" type="button" title="按住说话（V 键）" aria-label="按住说话" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12h-2zm-1.5-6a.5.5 0 0 1 1 0v6a.5.5 0 0 1-1 0V6z"/>
+                </svg>
+                <span class="talk-label">按住说话</span>
+              </button>
+              <button id="gzLeaveGame" class="btn ghost" type="button">离开棋桌</button>
+            </div>
+          </div>
+          <div id="gzHands" class="gz-hands"></div>
+          <div id="gzResultOverlay" class="gz-result-overlay hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="doushouRoom" class="doushou-room hidden">
+      <div class="ds-shell">
+        <header class="ds-head">
+          <button id="btnDsBack" class="btn ghost ds-back" type="button">← 返回老头乐</button>
+          <div class="ds-title">
+            <h1>斗兽棋室</h1>
+          </div>
+          <button id="btnDsMyTable" class="btn ghost ds-my-table hidden" type="button">回到我的棋桌</button>
+        </header>
+
+        <div id="dsHallView" class="ds-hall-view">
+          <div id="dsHallTabs" class="hall-tabs" role="tablist" aria-label="斗兽棋大厅"></div>
+          <div class="ds-tables-bar">
+            <span>每桌 2 个座位 · 红蓝对战</span>
+            <span id="dsOnlineHint" class="ds-online-hint"></span>
+          </div>
+          <div id="dsHall3dWrap" class="hall-3d-wrap ds-hall-3d-wrap">
+            <canvas id="dsHall3d" class="hall-3d" aria-label="3D 斗兽棋大厅"></canvas>
+            <div class="hall-3d-hint">点击 3D 兽棋桌上的空椅子入座</div>
+          </div>
+          <div id="dsTablesGrid" class="chk-tables-grid ds-tables-grid hidden"></div>
+        </div>
+
+        <div id="dsTablePanel" class="chk-lobby-panel ds-lobby-panel hidden">
+          <div class="chk-panel-head">
+            <div class="chk-panel-title-wrap">
+              <b id="dsPanelTitle">斗兽棋桌 #1</b>
+              <span id="dsPanelStatus" class="chk-panel-status"></span>
+            </div>
+            <button id="dsPanelBack" class="btn tiny ghost" type="button">返回棋桌列表</button>
+          </div>
+          <div id="dsPanelSeats" class="chk-panel-seats ds-panel-seats"></div>
+          <div class="chk-panel-actions">
+            <button id="dsReadyBtn" class="btn primary" type="button">准备</button>
+            <button id="dsFillBtn" class="btn ghost" type="button">直接补充人机并开局</button>
+            <button id="dsPanelTalk" class="voice-trigger talk-trigger" type="button" title="按住说话（V 键）" aria-label="按住说话" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12h-2zm-1.5-6a.5.5 0 0 1 1 0v6a.5.5 0 0 1-1 0V6z"/>
+              </svg>
+              <span class="talk-label">按住说话</span>
+            </button>
+            <button id="dsLeaveBtn" class="btn ghost" type="button">离开棋桌</button>
+          </div>
+        </div>
+
+        <div id="dsGameView" class="ds-game-view hidden">
+          <div class="ds-game-head">
+            <span id="dsRuleLabel" class="ds-rule-label">斗兽棋 · 先入对方兽穴获胜</span>
+            <div id="dsScoreboard" class="ds-scoreboard"></div>
+          </div>
+          <div class="ds-game-layout">
+            <div class="ds-board-wrap">
+              <div id="dsBoard" class="ds-board" role="grid" aria-label="斗兽棋棋盘"></div>
+              <div id="dsResultOverlay" class="ds-result-overlay hidden"></div>
+            </div>
+            <aside class="ds-side">
+              <div class="ds-turn-card">
+                <span class="ds-label">当前轮到</span>
+                <b id="dsTurnName">红方走棋</b>
+              </div>
+              <div id="dsPlayers" class="ds-players"></div>
+              <div id="dsActionHint" class="ds-action-hint"></div>
+              <div class="ds-actions">
+                <button id="dsGameTalk" class="voice-trigger talk-trigger" type="button" title="按住说话（V 键）" aria-label="按住说话" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12h-2zm-1.5-6a.5.5 0 0 1 1 0v6a.5.5 0 0 1-1 0V6z"/>
+                  </svg>
+                  <span class="talk-label">按住说话</span>
+                </button>
+                <button id="dsLeaveGame" class="btn ghost" type="button">离开棋桌</button>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="billiardsRoom" class="billiards-room hidden">
+      <div class="bl-shell">
+        <header class="bl-head">
+          <button id="btnBlBack" class="btn ghost bl-back" type="button">← 返回老头乐</button>
+          <div class="bl-title">
+            <h1>台球室</h1>
+          </div>
+          <button id="btnBlMyTable" class="btn ghost bl-my-table hidden" type="button">回到我的球桌</button>
+        </header>
+
+        <div id="blHallView" class="bl-hall-view">
+          <div id="blHallTabs" class="hall-tabs" role="tablist" aria-label="台球大厅"></div>
+          <div class="bl-tables-bar">
+            <span>每桌 2 个位置 · 中式八球对战</span>
+            <span id="blOnlineHint" class="bl-online-hint"></span>
+          </div>
+          <div id="blHall3dWrap" class="hall-3d-wrap bl-hall-3d-wrap">
+            <canvas id="blHall3d" class="hall-3d" aria-label="3D 台球大厅"></canvas>
+            <div class="hall-3d-hint">点击 3D 台球桌上的空椅子入座</div>
+          </div>
+          <div id="blTablesGrid" class="chk-tables-grid bl-tables-grid hidden"></div>
+        </div>
+
+        <div id="blTablePanel" class="chk-lobby-panel bl-lobby-panel hidden">
+          <div class="chk-panel-head">
+            <div class="chk-panel-title-wrap">
+              <b id="blPanelTitle">台球桌 #1</b>
+              <span id="blPanelStatus" class="chk-panel-status"></span>
+            </div>
+            <button id="blPanelBack" class="btn tiny ghost" type="button">返回球桌列表</button>
+          </div>
+          <div id="blPanelSeats" class="chk-panel-seats bl-panel-seats"></div>
+          <div class="chk-panel-actions">
+            <button id="blReadyBtn" class="btn primary" type="button">准备</button>
+            <button id="blFillBtn" class="btn ghost" type="button">直接补充人机并开局</button>
+            <button id="blPanelTalk" class="voice-trigger talk-trigger" type="button" title="按住说话（V 键）" aria-label="按住说话" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12h-2zm-1.5-6a.5.5 0 0 1 1 0v6a.5.5 0 0 1-1 0V6z"/>
+              </svg>
+              <span class="talk-label">按住说话</span>
+            </button>
+            <button id="blLeaveBtn" class="btn ghost" type="button">离开球桌</button>
+          </div>
+        </div>
+
+        <div id="blGameView" class="bl-game-view hidden">
+          <div class="bl-game-head">
+            <div id="blScoreboard" class="bl-scoreboard"></div>
+            <div class="bl-head-actions">
+              <button id="blGameTalk" class="voice-trigger talk-trigger" type="button" title="按住说话（V 键）" aria-label="按住说话" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12h-2zm-1.5-6a.5.5 0 0 1 1 0v6a.5.5 0 0 1-1 0V6z"/>
+                </svg>
+                <span class="talk-label">按住说话</span>
+              </button>
+              <button id="blLeaveGame" class="btn ghost" type="button">离开球桌</button>
+            </div>
+          </div>
+          <div class="bl-layout">
+            <div class="bl-table-wrap">
+              <canvas id="blCanvas" class="bl-canvas" aria-label="台球桌"></canvas>
+              <div id="blShotMsg" class="bl-shot-msg"></div>
+              <div id="blResultOverlay" class="bl-result-overlay hidden"></div>
+            </div>
+          </div>
+          <div class="bl-bottom-bar">
+            <div id="blActionHint" class="bl-action-hint"></div>
+            <div id="blPower" class="bl-power hidden" aria-hidden="true">
+              <span id="blPowerText">力度 0%</span>
+              <div class="bl-power-track"><i id="blPowerFill"></i></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="lobby-foot">老头乐</footer>
+  </section>
+
+  <section id="game" class="screen hidden">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">斗</span>
+        <span class="brand-text">斗地主</span>
+      </div>
+
+      <div class="topstats">
+        <div class="stat"><span>底分</span><b id="baseScore">—</b></div>
+        <div class="stat"><span>倍数</span><b id="multi">1</b></div>
+      </div>
+
+      <div class="top-actions">
+        <span id="turnHint" class="turn-hint"></span>
+        <button id="audioGame" class="audio-toggle on" title="背景音乐开关" aria-label="背景音乐开关">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/>
+          </svg>
+          <span class="audio-slash"></span>
+        </button>
+        <button id="btnSettings" class="audio-toggle settings-toggle" title="设置" aria-label="设置">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6zm8.3 5.1.1-1.3-.1-1.3 1.9-1.4-1.8-3.1-2.2.8a7.7 7.7 0 0 0-2.2-1.3L15.6 3h-3.2l-.4 2.4a7.7 7.7 0 0 0-2.2 1.3l-2.2-.8-1.8 3.1L7.7 10l-.1 1.3.1 1.3-1.9 1.4 1.8 3.1 2.2-.8c.7.5 1.4.9 2.2 1.3l.4 2.4h3.2l.4-2.4a7.7 7.7 0 0 0 2.2-1.3l2.2.8 1.8-3.1-1.9-1.4z"/>
+          </svg>
+        </button>
+        <button id="btnFullscreen" class="audio-toggle fullscreen-toggle" title="全屏" aria-label="全屏">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9V4h5v2H6v3H4zm11-5h5v5h-2V6h-3V4zM4 15h2v3h3v2H4v-5zm14 0h2v5h-5v-2h3v-3z"/>
+          </svg>
+        </button>
+        <button id="btnAuto" class="btn tiny ghost auto-btn" title="托管：自动叫分和出牌">托管</button>
+        <button id="btnLeave" class="btn tiny ghost">离开</button>
+      </div>
+    </header>
+
+    <main class="table-wrap">
+      <section class="table" id="table">
+        <canvas id="scene3d" class="scene3d hidden" aria-hidden="true"></canvas>
+        <div class="table-aura"></div>
+        <div class="table-grain" aria-hidden="true"></div>
+        <div class="table-spotlight" id="tableSpotlight" aria-hidden="true"></div>
+        <div class="table-mark" aria-hidden="true">
+          <span>♠</span><span>♥</span><span>♣</span><span>♦</span>
+        </div>
+
+        <div class="bottom-zone">
+          <span class="zone-label">底牌</span>
+          <div id="bottomCards" class="bottom-cards"></div>
+        </div>
+
+        <div id="status3d" class="status3d"></div>
+
+        <div id="seatLeft" class="seat left"></div>
+        <div id="seatRight" class="seat right"></div>
+
+        <div id="tableCenter" class="table-center"></div>
+
+        <div id="playLeft" class="play-zone left"></div>
+        <div id="playRight" class="play-zone right"></div>
+        <div id="playMine" class="play-zone mine"></div>
+      </section>
+
+      <div id="banner" class="banner"></div>
+
+      <section class="me" id="meArea">
+        <div id="meHead" class="me-head">
+          <div class="avatar-wrap">
+            <div id="meAvatar" class="avatar a0">我</div>
+            <span id="meCrown" class="crown hidden">♛</span>
+            <div class="timer-bar"><i></i></div>
+          </div>
+          <div class="me-meta">
+            <span id="meName" class="me-name">我</span>
+            <span id="meLevel" class="level-badge">Lv.1</span>
+            <span id="meRole" class="role-badge hidden">地主</span>
+            <span id="meTitle" class="me-title">人机认证失败者</span>
+            <span id="meCoins" class="me-coins">10000 撒币</span>
+          </div>
+          <span id="meBubble" class="bubble hidden"></span>
+          <span id="meTurnBadge" class="turn-badge me-turn-badge hidden">轮到你出牌</span>
+          <button id="btnVoice" class="voice-trigger" title="快捷语音" aria-label="快捷语音">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-7.2L8 21v-4H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm3 5.2a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zm5 0a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zm5 0a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2z"/>
+            </svg>
+            <span>语音</span>
+          </button>
+          <button id="btnTalk" class="voice-trigger talk-trigger" title="按住说话（V 键）" aria-label="按住说话" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12h-2zm-1.5-6a.5.5 0 0 1 1 0v6a.5.5 0 0 1-1 0V6z"/>
+            </svg>
+            <span class="talk-label">按住说话</span>
+          </button>
+        </div>
+
+        <div id="hand" class="hand"></div>
+        <div id="selection" class="selection"></div>
+        <div id="actionbar" class="actionbar"></div>
+      </section>
+    </main>
+
+    <div id="voicePanel" class="voice-panel hidden">
+      <div class="voice-panel-head">
+        <span class="voice-title">快捷语音</span>
+        <label class="voice-switch">
+          <input type="checkbox" id="voiceToggle">
+          <span>语音播报</span>
+        </label>
+        <button id="voiceClose" class="voice-close" aria-label="关闭语音面板">×</button>
+      </div>
+      <div id="voiceList" class="voice-list"></div>
+      <div id="voiceCharacterTip" class="voice-char-tip">当前角色：东北男声（东北口音 · AI 占位配音，可替换真人录音）</div>
+      <div class="voice-tip">每 1.5 秒可发送一条 · 所有入局玩家都会同步听到语音播报</div>
+    </div>
+
+    <div id="settingsPanel" class="voice-panel settings-panel hidden">
+      <div class="voice-panel-head">
+        <span class="voice-title">牌桌设置</span>
+        <button id="settingsClose" class="voice-close" aria-label="关闭设置面板">×</button>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label">角色语音 <span class="muted-note">AI 占位音 · 可替换真人录音</span></div>
+        <div id="settingsCharacters" class="character-grid"></div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label">牌桌主题</div>
+        <div id="themePicker" class="theme-picker">
+          <button class="theme-chip" data-theme="jiangnan">江南水乡</button>
+          <button class="theme-chip" data-theme="cyber">赛博朋克</button>
+          <button class="theme-chip" data-theme="casino">皇家赌场</button>
+        </div>
+      </div>
+
+      <div class="setting-list">
+        <label class="setting-row">
+          <span><b>大字模式</b><small>放大牌面数字与按钮文字</small></span>
+          <input type="checkbox" id="setLarge">
+        </label>
+        <label class="setting-row">
+          <span><b>高对比度</b><small>增强牌面、按钮与背景对比</small></span>
+          <input type="checkbox" id="setContrast">
+        </label>
+        <label class="setting-row">
+          <span><b>色盲友好</b><small>红色花色改为蓝色并增加形状标记</small></span>
+          <input type="checkbox" id="setColorblind">
+        </label>
+        <label class="setting-row">
+          <span><b>触感反馈</b><small>选牌、炸弹与胜利时震动（需手机支持）</small></span>
+          <input type="checkbox" id="setHaptics">
+        </label>
+        <label class="setting-row">
+          <span><b>减少动效</b><small>关闭镜头冲击、发牌飞行与粒子动画</small></span>
+          <input type="checkbox" id="setReduce">
+        </label>
+        <label class="setting-row">
+          <span><b>夜间自动调暗</b><small>本地时间 22:00–06:00 自动降低灯光</small></span>
+          <input type="checkbox" id="setAutoNight">
+        </label>
+      </div>
+      <div class="voice-tip">设置会自动保存在本机 · 双击牌可智能选牌并出牌 · 上滑手牌可直接出牌</div>
+    </div>
+  </section>
+
+  <div id="authPanel" class="voice-panel auth-panel hidden">
+    <div class="voice-panel-head">
+      <span class="voice-title" id="authTitle">账号</span>
+      <button id="authClose" class="voice-close" aria-label="关闭账号面板">×</button>
+    </div>
+
+    <div id="authLogged" class="auth-logged hidden">
+      <div class="auth-profile">
+        <div id="authAvatar" class="account-avatar big">我</div>
+        <div class="auth-profile-info">
+          <div class="account-line">
+            <b id="authName">—</b>
+            <span id="authLevel" class="level-badge">Lv.1</span>
+          </div>
+          <div id="authTitleText" class="auth-title-text">人机认证失败者</div>
+          <div class="account-sub">
+            <span id="authUsername">@—</span>
+            <span class="dot">·</span>
+            <span id="authCoins">0 撒币</span>
+            <span class="dot">·</span>
+            <span id="authStats">0 胜 0 负</span>
+          </div>
+          <div class="level-bar"><i id="authLevelBar"></i></div>
+          <div id="authLevelInfo" class="auth-level-info"></div>
+        </div>
+      </div>
+      <div class="setting-label">我的虚拟 3D 形象</div>
+      <div id="authAvatars" class="avatar-grid"></div>
+      <div class="setting-label">游戏昵称</div>
+      <div class="auth-nick-row">
+        <input id="authNick" class="auth-nick-input" maxlength="12" placeholder="修改游戏内显示的昵称">
+        <button id="btnSaveNick" class="btn tiny ghost">保存</button>
+      </div>
+      <div class="setting-label">我的角色</div>
+      <div id="authCharacters" class="character-grid"></div>
+      <button id="btnLogout" class="btn tiny ghost auth-logout">退出登录</button>
+    </div>
+
+    <div id="authForms">
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" data-auth-tab="login">登录</button>
+        <button type="button" class="auth-tab" data-auth-tab="register">注册</button>
+      </div>
+      <div id="authLogin" class="auth-form">
+        <label class="field">
+          <span>用户名</span>
+          <input id="loginName" maxlength="12" autocomplete="username" placeholder="输入用户名">
+        </label>
+        <label class="field">
+          <span>密码</span>
+          <input id="loginPass" type="password" maxlength="32" autocomplete="current-password" placeholder="输入密码">
+        </label>
+        <button id="btnLogin" class="btn primary">登录</button>
+      </div>
+      <div id="authRegister" class="auth-form hidden">
+        <label class="field">
+          <span>用户名</span>
+          <input id="regName" maxlength="12" autocomplete="username" placeholder="2-12 位中文/字母/数字">
+        </label>
+        <label class="field">
+          <span>游戏昵称</span>
+          <input id="regNick" maxlength="12" placeholder="游戏内显示，可留空默认同用户名">
+        </label>
+        <label class="field">
+          <span>密码</span>
+          <input id="regPass" type="password" maxlength="32" autocomplete="new-password" placeholder="4-32 位">
+        </label>
+        <div class="setting-label">选择虚拟 3D 形象</div>
+        <div id="regAvatars" class="avatar-grid"></div>
+        <div class="setting-label">选择角色</div>
+        <div id="regCharacters" class="character-grid"></div>
+        <button id="btnRegister" class="btn primary">注册并开始</button>
+      </div>
+      <div class="auth-guest-tip">请先注册或登录后开始游戏；等级、撒币和角色会永久保存。</div>
+    </div>
+    <div id="authMsg" class="auth-msg"></div>
+    <div class="voice-tip">当前为 AI 占位配音（非本人录音）；<a class="voice-script-link" href="voice-script.md" target="_blank" rel="noopener">录音台词清单</a></div>
+  </div>
+
+  <div id="tablePanel" class="table-overlay hidden">
+    <div class="table-panel-card">
+      <div class="tp-head">
+        <div>
+          <b id="tpTitle">牌桌</b>
+          <span id="tpStatus" class="tp-status"></span>
+        </div>
+        <button id="tpHide" class="btn tiny ghost">回到大厅看看</button>
+      </div>
+      <div id="tpSeats" class="tp-seats"></div>
+      <div id="tpReadyInfo" class="tp-info"></div>
+      <div id="tpBotBox" class="tp-bot-box hidden"></div>
+      <div class="tp-actions">
+        <button id="btnLobbyReady" class="btn primary">准备就绪</button>
+        <button id="btnLobbyTalk" class="voice-trigger talk-trigger" title="按住说话（V 键）" aria-label="按住说话" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12h-2z"/>
+          </svg>
+          <span class="talk-label">按住说话</span>
+        </button>
+        <button id="btnLobbyRequestBot" class="btn ghost">申请补充人机</button>
+        <button id="btnLobbyLeave" class="btn ghost">离开牌桌</button>
+      </div>
+      <div class="tp-tip">点击其他空位可直接换座；点击其他玩家形象可赠送撒币或发送动作；入座后即可实时语音。</div>
+    </div>
+  </div>
+
+  <div id="playerMenu" class="player-menu hidden">
+    <div id="playerMenuCard" class="pm-card"></div>
+  </div>
+
+  <div id="actionFloat" class="action-float hidden" aria-live="polite"></div>
+
+  <div id="speakingNow" class="speaking-now hidden" aria-live="polite"></div>
+
+  <div id="modal" class="modal hidden">
+    <div id="confetti" class="confetti-layer" aria-hidden="true"></div>
+    <div class="modal-card" id="modalCard"></div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <div id="rotateGate" class="rotate-gate hidden" role="dialog" aria-modal="true">
+    <div class="rotate-card">
+      <div class="rotate-phone" aria-hidden="true"></div>
+      <h2>请横屏游玩</h2>
+      <p>横屏视野更宽，牌桌和手牌更清晰</p>
+      <button id="btnRotate" class="btn primary">进入横屏</button>
+      <button id="btnPortrait" class="btn ghost tiny">仍然竖屏</button>
+      <div id="rotateHint" class="rotate-hint">如果无法自动旋转，请手动把手机横过来</div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js?v=100"></script>
+</body>
+</html>

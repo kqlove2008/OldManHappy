@@ -1,0 +1,36 @@
+# Node.js
+node_modules/
+npm-debug.log*
+*.log
+
+# Local runtime data (accounts, tokens, logs)
+data/
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Unity generated folders (open unity/GameClient with Unity to regenerate)
+unity/GameClient/[Ll]ibrary/
+unity/GameClient/[Tt]emp/
+unity/GameClient/[Oo]bj/
+unity/GameClient/[Bb]uild/
+unity/GameClient/[Ll]ogs/
+unity/GameClient/[Uu]ser[Ss]ettings/
+unity/GameClient/.vs/
+unity/GameClient/.utmp/
+unity/GameClient/MemoryCaptures/
+*.csproj
+*.sln
+*.user
+
+# Local secrets / certificates / deploy configs
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.pfx
+*.key
