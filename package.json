@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "基于 WebSocket 的在线斗地主：随机匹配三人开局",
+  "description": "老头乐多游戏在线大厅：斗地主 / 跳棋 / 拱猪 / 斗兽棋 / 台球 + 内嵌 Unity WebGL 客户端",
   "scripts": {
     "start": "node server/index.js",
     "dev": "node --watch server/index.js",
