@@ -2836,6 +2836,14 @@ function onState(msg) {
 /* ---------- 渲染 ---------- */
 function activateScene3D() {
   if (!scene3d) return false;
+  if (scene3d.isDdz3D) {
+    gameEl.classList.add('ddz-3d-on');
+    gameEl.classList.remove('three-d');
+    scene3d.canvas?.classList.remove('hidden');
+    scene3d.resize();
+    if (state) scene3d.setState(state, selected);
+    return true;
+  }
   const canvas = $('scene3d');
   if (!canvas) return false;
 
@@ -2983,10 +2991,54 @@ function onDdzUnityMessage(raw, source) {
   }
 }
 
+function fallbackDdz3d(reason) {
+  if (!scene3d || !scene3d.isDdz3D) {
+    gameEl?.classList.remove('ddz-3d-on');
+    return;
+  }
+  console.warn('斗地主 3D 人物场景不可用，回退静态人物立绘', reason || '');
+  try { scene3d.dispose?.(); } catch {}
+  scene3d = null;
+  window.__ddzScene = null;
+  scene3dPromise = null;
+  gameEl?.classList.remove('ddz-3d-on', 'three-d');
+}
+
+function initDdz3dScene() {
+  if (scene3d && scene3d.isDdz3D) return scene3dPromise;
+  if (scene3dPromise) return scene3dPromise;
+  if (!window.WebGLRenderingContext) return null;
+  const canvas = $('ddzScene');
+  if (!canvas) return null;
+  scene3dPromise = import('./ddz3d.js?v=103')
+    .then(({ DdzScene3D }) => {
+      const instance = new DdzScene3D(canvas, {
+        onFail: (reason) => fallbackDdz3d(reason)
+      });
+      scene3d = instance;
+      window.__ddzScene = instance;
+      gameEl.classList.add('ddz-3d-on');
+      gameEl.classList.remove('three-d');
+      canvas.classList.remove('hidden');
+      applyPrefs();
+      if (state && !gameEl.classList.contains('hidden')) activateScene3D();
+      return instance;
+    })
+    .catch((err) => {
+      console.warn('斗地主 3D 场景加载失败，使用静态人物立绘', err);
+      scene3d = null;
+      window.__ddzScene = null;
+      scene3dPromise = null;
+      gameEl?.classList.remove('ddz-3d-on');
+      return null;
+    });
+  return scene3dPromise;
+}
+
 function initScene3D(preload = false) {
   if (!DDZ_USE_UNITY) {
-    scene3dPromise = null;
-    return null;
+    if (preload) return null;
+    return initDdz3dScene();
   }
   if (scene3d) {
     if (!preload) activateScene3D();

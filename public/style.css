@@ -10310,3 +10310,41 @@ img.av3d {
   #game.ddz-v2 .play-zone.left { left: 34%; }
   #game.ddz-v2 .play-zone.right { left: 63%; }
 }
+
+/* ==========================================================================
+   v103 牌局真实 3D 人物场景（Three.js 画布叠在江景之上、HTML HUD 之下）
+   ========================================================================== */
+#game.ddz-v2 .ddz-webgl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 2; pointer-events: none; }
+#game.ddz-v2 .ddz-webgl.hidden { display: none !important; }
+#game.ddz-v2.ddz-3d-on .ddz-world .ddz-char,
+#game.ddz-v2.ddz-3d-on .char-girl-l,
+#game.ddz-v2.ddz-3d-on .ddz-table-ellipse { display: none !important; }
+#game.ddz-v2.ddz-3d-on .ddz-sun { background: radial-gradient(ellipse at 74% 20%, rgba(255, 250, 222, 0.6), transparent 50%), linear-gradient(180deg, rgba(7, 40, 84, 0.2), transparent 20%, transparent 74%, rgba(4, 22, 48, 0.45)); }
+
+/* v103 3D 场景下桌面元素位置（牌桌中心约在屏幕 70% 高度，上方留出人物坐姿空间） */
+#game.ddz-v2.ddz-3d-on .play-zone.left { left: 34%; top: 49%; }
+#game.ddz-v2.ddz-3d-on .play-zone.right { left: 66%; top: 49%; }
+#game.ddz-v2.ddz-3d-on .play-zone.mine { left: 50%; top: 59.5%; }
+#game.ddz-v2.ddz-3d-on .table-center { top: 46.5%; }
+#game.ddz-v2.ddz-3d-on .table-center .center-value { font-size: clamp(17px, 1.9vw, 24px); }
+#game.ddz-v2.ddz-3d-on .table-center .center-label { font-size: 10.5px; }
+@media (max-height: 720px) {
+  #game.ddz-v2.ddz-3d-on .play-zone.left, #game.ddz-v2.ddz-3d-on .play-zone.right { top: 49%; }
+  #game.ddz-v2.ddz-3d-on .play-zone.mine { top: 59%; }
+  #game.ddz-v2.ddz-3d-on .table-center { top: 46%; }
+}
+@media (max-width: 900px), (max-height: 480px) {
+  #game.ddz-v2.ddz-3d-on .play-zone.left { left: 34%; top: 47%; }
+  #game.ddz-v2.ddz-3d-on .play-zone.right { left: 66%; top: 47%; }
+  #game.ddz-v2.ddz-3d-on .play-zone.mine { top: 58%; }
+  #game.ddz-v2.ddz-3d-on .table-center { top: 44%; }
+}
+
+/* v103 布局微调：自我人物完整露出、牌桌文字/出牌区落在蓝色绒面上 */
+#game.ddz-v2.ddz-3d-on .play-zone.left { top: 50.5%; }
+#game.ddz-v2.ddz-3d-on .play-zone.right { top: 50.5%; }
+#game.ddz-v2.ddz-3d-on .table-center { top: 48.6%; }
+@media (max-height: 720px) {
+  #game.ddz-v2.ddz-3d-on .play-zone.left, #game.ddz-v2.ddz-3d-on .play-zone.right { top: 50%; }
+  #game.ddz-v2.ddz-3d-on .table-center { top: 48%; }
+}
