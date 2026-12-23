@@ -10,7 +10,7 @@ const TURN_MS = 45000;
 const BOT_DELAY_MS = 850;
 const END_RESET_MS = 5000;
 const BOT_NAMES = ['棋友·老张', '棋友·阿芳', '棋友·大刘', '棋友·小陈', '棋友·老王', '棋友·阿梅'];
-const BOT_AVATARS = ['panda', 'rabbit', 'fox', 'koala', 'lion', 'monkey'];
+const BOT_AVATARS = ['boy_sunny', 'boy_chill', 'boy_hipster', 'girl_pink', 'girl_blue', 'girl_elegant'];
 
 function armOf(row, x) {
   if (row <= 3) return 3; // 上方

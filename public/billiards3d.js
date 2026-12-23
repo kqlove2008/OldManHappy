@@ -1,7 +1,7 @@
 // 台球 3D 场景：俯视固定机位 + 真实 PBR 材质（木纹/台呢/皮革 反照率+法线+粗糙度贴图）、
 // 真实挖孔袋口与深井、珍珠菱标、环境反射、接触阴影、带号码的 PBR 台球、木纹球杆与瞄准辅助。
 import * as THREE from './vendor/three.module.js';
-import { BL, simulateShot, cloneBalls } from './shared/billiards-physics.js?v=98';
+import { BL, simulateShot, cloneBalls } from './shared/billiards-physics.js?v=101';
 
 const SCALE = 0.1; // 物理单位(100×50) → 场景单位(10×5)
 const W = BL.W * SCALE;

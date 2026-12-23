@@ -86,6 +86,60 @@ test('台球补位：白球/8 号球重摆不会压在其它球上', () => {
   }
 });
 
+test('billiards full-power straight hit transfers speed without tunneling', () => {
+  const mk = () => Array.from({ length: 16 }, (_, id) => ({ id, x: -20, y: -20, active: false }));
+  const balls = mk();
+  balls[0] = { id: 0, x: 20, y: 25, active: true };
+  balls[1] = { id: 1, x: 32, y: 25, active: true };
+  const res = simulateShot(balls, { angle: 0, power: 1 });
+  assert.equal(res.firstContact, 1);
+  const target = res.balls.find((b) => b.id === 1);
+  const cue = res.balls.find((b) => b.id === 0);
+  assert.ok(target.active && target.x > 33, 'target should be driven forward');
+  assert.ok(cue.active && cue.x <= 31, 'cue ball must not pass through target');
+});
+
+test('billiards pocket mouth accepts centered side entry and rejects wide escape', () => {
+  // 正对中袋的球应入袋
+  const b1 = Array.from({ length: 16 }, (_, id) => ({ id, x: -20, y: -20, active: false }));
+  b1[0] = { id: 0, x: 60, y: 20, active: true };
+  const r1 = simulateShot(b1, { angle: Math.atan2(0 - 20, 50 - 60), power: 0.55 });
+  assert.ok(r1.potted.includes(0), 'center side-pocket shot should pot');
+
+  // 偏出袋口宽度的斜线应撞库反弹，不能漏出台面/被误判入袋
+  const b2 = Array.from({ length: 16 }, (_, id) => ({ id, x: -20, y: -20, active: false }));
+  b2[0] = { id: 0, x: 60, y: 20, active: true };
+  const r2 = simulateShot(b2, { angle: Math.atan2(-10 - 20, 54 - 60), power: 0.8 });
+  assert.ok(!r2.potted.includes(0), 'wide shot should bounce off cushion');
+  const cue = r2.balls.find((b) => b.id === 0);
+  assert.ok(cue.active);
+  assert.ok(
+    cue.x >= BL.R - 0.02 && cue.x <= BL.W - BL.R + 0.02 && cue.y >= BL.R - 0.02 && cue.y <= BL.H - BL.R + 0.02,
+    'active ball stays inside cushions'
+  );
+});
+
+test('billiards many random shots never leave balls outside table or overlapping', () => {
+  for (let s = 0; s < 18; s++) {
+    const angle = (s * 2.399963) % (Math.PI * 2);
+    const power = 0.25 + (s % 6) * 0.13;
+    const res = simulateShot(rackBalls(), { angle, power });
+    assert.ok(res.frames.length > 0 && res.frames.length <= BL.MAX_FRAMES);
+    const live = res.balls.filter((b) => b.active);
+    for (const b of live) {
+      assert.ok(b.x >= BL.R - 0.05 && b.x <= BL.W - BL.R + 0.05, `ball ${b.id} x out of bounds: ${b.x}`);
+      assert.ok(b.y >= BL.R - 0.05 && b.y <= BL.H - BL.R + 0.05, `ball ${b.id} y out of bounds: ${b.y}`);
+    }
+    for (let i = 0; i < live.length; i++) {
+      for (let j = i + 1; j < live.length; j++) {
+        const d = Math.hypot(live[i].x - live[j].x, live[i].y - live[j].y);
+        assert.ok(d >= 2 * BL.R - 0.08, `overlap in shot ${s}: ${d}`);
+      }
+    }
+    assert.equal(new Set(res.potted).size, res.potted.length);
+  }
+});
+
 test('台球球组：1-7 实色、9-15 花色、8 号与白球不属于任何组', () => {
   for (let i = 1; i <= 7; i++) assert.equal(ballGroup(i), 0);
   for (let i = 9; i <= 15; i++) assert.equal(ballGroup(i), 1);

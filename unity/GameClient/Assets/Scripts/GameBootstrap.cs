@@ -10,6 +10,7 @@ public class GameBootstrap : MonoBehaviour
     private CheckersGame checkers;
     private DoudizhuGame doudizhu;
     private GongzhuGame gongzhu;
+    private FeixingGame feixing;
 
     private void Awake()
     {
@@ -25,6 +26,8 @@ public class GameBootstrap : MonoBehaviour
         doudizhu.Init(cam);
         gongzhu = gameObject.AddComponent<GongzhuGame>();
         gongzhu.Init(cam);
+        feixing = gameObject.AddComponent<FeixingGame>();
+        feixing.Init(cam);
         WebBridge.Send("{\"type\":\"ready\",\"game\":\"unity\"}");
     }
 
@@ -98,6 +101,12 @@ public class GameBootstrap : MonoBehaviour
                 break;
             case "gzHide":
                 gongzhu.SetVisible(false);
+                break;
+            case "fxState":
+                feixing.OnState(d);
+                break;
+            case "fxHide":
+                feixing.SetVisible(false);
                 break;
             case "ping":
                 WebBridge.Send("{\"type\":\"pong\"}");

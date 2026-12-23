@@ -9,6 +9,7 @@ import { createCheckersHub } from './checkers.js';
 import { createGongzhuHub } from './gongzhu.js';
 import { createDoushouHub } from './doushou.js';
 import { createBilliardsHub } from './billiards.js';
+import { createFeixingHub } from './feixing.js';
 import {
   registerUser,
   loginUser,
@@ -36,6 +37,8 @@ const MIME = {
   '.md': 'text/plain; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.glb': 'model/gltf-binary',
+  '.wasm': 'application/wasm',
   '.ico': 'image/x-icon',
   '.webmanifest': 'application/manifest+json',
   '.mp3': 'audio/mpeg'
@@ -301,6 +304,16 @@ export function start(port = Number(process.env.PORT) || 3000, options = {}) {
     botDelayMs: options.dsBotDelayMs,
     turnMs: options.dsTurnMs,
     endResetMs: options.dsEndResetMs
+  });
+  const feixingHub = createFeixingHub({
+    allowGuest,
+    send,
+    onlineCount,
+    getClients: () => wss.clients,
+    botDelayMs: options.fxBotDelayMs,
+    turnMs: options.fxTurnMs,
+    endResetMs: options.fxEndResetMs,
+    random: options.fxRandom
   });
   const billiardsHub = createBilliardsHub({
     allowGuest,
@@ -597,7 +610,8 @@ export function start(port = Number(process.env.PORT) || 3000, options = {}) {
       ws.meta.chkTableId != null ||
       ws.meta.gzTableId != null ||
       ws.meta.dsTableId != null ||
-      ws.meta.blTableId != null
+      ws.meta.blTableId != null ||
+      ws.meta.fxTableId != null
     ) {
       send(ws, { t: 'error', message: '请先离开棋桌再切换大厅' });
       return;
@@ -609,6 +623,7 @@ export function start(port = Number(process.env.PORT) || 3000, options = {}) {
     gongzhuHub.broadcastTables();
     doushouHub.broadcastTables();
     billiardsHub.broadcastTables();
+    feixingHub.broadcastTables();
   }
 
   function handleSit(ws, msg) {
@@ -616,7 +631,7 @@ export function start(port = Number(process.env.PORT) || 3000, options = {}) {
       send(ws, { t: 'authRequired', message: '请先登录或注册再进入大厅入座' });
       return;
     }
-    if (ws.meta.chkTableId != null || ws.meta.gzTableId != null || ws.meta.dsTableId != null || ws.meta.blTableId != null) {
+    if (ws.meta.chkTableId != null || ws.meta.gzTableId != null || ws.meta.dsTableId != null || ws.meta.blTableId != null || ws.meta.fxTableId != null) {
       send(ws, { t: 'error', message: '请先离开棋桌' });
       return;
     }
@@ -886,6 +901,7 @@ export function start(port = Number(process.env.PORT) || 3000, options = {}) {
     gongzhuHub.onConnect(ws);
     doushouHub.onConnect(ws);
     billiardsHub.onConnect(ws);
+    feixingHub.onConnect(ws);
 
     ws.on('message', (raw, isBinary) => {
       if (isBinary) {
@@ -893,6 +909,7 @@ export function start(port = Number(process.env.PORT) || 3000, options = {}) {
         else if (ws.meta.chkTableId != null) checkersHub.relayAudio(ws, raw);
         else if (ws.meta.dsTableId != null) doushouHub.relayAudio(ws, raw);
         else if (ws.meta.blTableId != null) billiardsHub.relayAudio(ws, raw);
+        else if (ws.meta.fxTableId != null) feixingHub.relayAudio(ws, raw);
         else relayAudio(ws, raw);
         return;
       }
@@ -920,6 +937,7 @@ export function start(port = Number(process.env.PORT) || 3000, options = {}) {
           gongzhuHub.onLogout(ws);
           doushouHub.onLogout(ws);
           billiardsHub.onLogout(ws);
+          feixingHub.onLogout(ws);
           if (ws.user) logoutUser(ws.user.id);
           ws.user = null;
           ws.meta.character = ws.meta.character || DEFAULT_CHARACTER;
@@ -985,6 +1003,7 @@ export function start(port = Number(process.env.PORT) || 3000, options = {}) {
           else if (ws.meta.chkTableId != null) checkersHub.relayRtc(ws, msg.data);
           else if (ws.meta.dsTableId != null) doushouHub.relayRtc(ws, msg.data);
           else if (ws.meta.blTableId != null) billiardsHub.relayRtc(ws, msg.data);
+          else if (ws.meta.fxTableId != null) feixingHub.relayRtc(ws, msg.data);
           else withRoom(ws, (room, p) => room.relayRtc(p.seat, msg.data));
           break;
         case 'rtcState':
@@ -992,6 +1011,7 @@ export function start(port = Number(process.env.PORT) || 3000, options = {}) {
           else if (ws.meta.chkTableId != null) checkersHub.relayRtcState(ws, msg.on === true);
           else if (ws.meta.dsTableId != null) doushouHub.relayRtcState(ws, msg.on === true);
           else if (ws.meta.blTableId != null) billiardsHub.relayRtcState(ws, msg.on === true);
+          else if (ws.meta.fxTableId != null) feixingHub.relayRtcState(ws, msg.on === true);
           else withRoom(ws, (room, p) => room.relayRtcState(p.seat, msg.on === true));
           break;
         case 'ready':
@@ -1029,6 +1049,15 @@ export function start(port = Number(process.env.PORT) || 3000, options = {}) {
         case 'dsMove':
           doushouHub.handleMessage(ws, msg);
           break;
+        case 'fxList':
+        case 'fxSit':
+        case 'fxLeave':
+        case 'fxReady':
+        case 'fxFillBots':
+        case 'fxRoll':
+        case 'fxMove':
+          feixingHub.handleMessage(ws, msg);
+          break;
         case 'blList':
         case 'blSit':
         case 'blLeave':
@@ -1048,6 +1077,7 @@ export function start(port = Number(process.env.PORT) || 3000, options = {}) {
       gongzhuHub.onClose(ws);
       doushouHub.onClose(ws);
       billiardsHub.onClose(ws);
+      feixingHub.onClose(ws);
       leaveRoom(ws);
       broadcastLobby();
       broadcastTables();
@@ -1111,6 +1141,7 @@ export function start(port = Number(process.env.PORT) || 3000, options = {}) {
             gongzhuHub.close();
             doushouHub.close();
             billiardsHub.close();
+            feixingHub.close();
             for (const room of rooms.values()) room.destroy(null);
             for (const ws of wss.clients) ws.terminate();
             wss.close(() => server.close(() => res()));

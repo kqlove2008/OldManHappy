@@ -11,7 +11,7 @@ const NEXT_HAND_MS = 5000;
 const END_RESET_MS = 8000;
 
 const BOT_NAMES = ['猪友·老赵', '猪友·阿兰', '猪友·大周', '猪友·小吴', '猪友·老钱', '猪友·阿琴'];
-const BOT_AVATARS = ['lion', 'rabbit', 'tiger', 'koala', 'panda', 'fox'];
+const BOT_AVATARS = ['boy_sunny', 'girl_elegant', 'boy_chill', 'girl_pink', 'boy_hipster', 'girl_blue'];
 
 // 牌 id: 0..51；花色 = id % 4 (♠0 ♥1 ♣2 ♦3)，点数 = 3 + floor(id/4) (3..15, 15=2)
 const S3 = 0; // ♠3

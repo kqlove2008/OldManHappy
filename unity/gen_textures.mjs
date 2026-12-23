@@ -992,7 +992,160 @@ const pageScript = String.raw`
     x.fillText('猪', W / 2, H / 2 + 4);
   }
 
+
+  // ====================== 飞行棋棋盘贴图 ======================
+  // ====================== 飞行棋棋盘贴图（经典十字跑道 / 四角机场） ======================
+  const shadeHex = (hex, f) => { const h = hex.replace('#',''); const n = parseInt(h,16); const a = (c) => Math.max(0, Math.min(255, Math.round(c + (f < 0 ? c * f : (255 - c) * f)))); return '#' + ((1 << 24) | (a((n >> 16) & 255) << 16) | (a((n >> 8) & 255) << 8) | a(n & 255)).toString(16).slice(1); };
+  const fxC = mk(1024, 1024);
+  {
+    const x = fxC.getContext('2d');
+    const CS = 64; // 16x16 格
+    const FXC = ['#e9564a', '#f4b93f', '#3f7fe6', '#25b9a8'];
+    const fxStarts = [0, 13, 26, 39];
+    const fxLoop = [[2,7],[3,7],[4,7],[5,7],[6,7],[7,6],[7,5],[7,4],[7,3],[7,2],[7,1],[8,1],[9,1],[9,2],[9,3],[9,4],[9,5],[9,6],[10,7],[11,7],[12,7],[13,7],[14,7],[15,7],[15,8],[15,9],[14,9],[13,9],[12,9],[11,9],[10,9],[9,10],[9,11],[9,12],[9,13],[9,14],[9,15],[8,15],[7,15],[7,14],[7,13],[7,12],[7,11],[7,10],[6,9],[5,9],[4,9],[3,9],[2,9],[1,9],[1,8],[1,7]];
+    const fxHome = [
+      [[2,8],[3,8],[4,8],[5,8],[6,8],[7,8]],
+      [[8,2],[8,3],[8,4],[8,5],[8,6],[8,7]],
+      [[14,8],[13,8],[12,8],[11,8],[10,8],[9,8]],
+      [[8,14],[8,13],[8,12],[8,11],[8,10],[8,9]]
+    ];
+    const cxy = (gx, gy) => [(gx + 0.5) * CS, (gy + 0.5) * CS];
+    const rounded = (rx, ry, rw, rh, rr) => { x.beginPath(); x.roundRect(rx, ry, rw, rh, rr); };
+    let seed = 77; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    // 天空底色
+    const bg = x.createLinearGradient(0, 0, 1024, 1024);
+    bg.addColorStop(0, '#1b4a86'); bg.addColorStop(0.5, '#0f2d5c'); bg.addColorStop(1, '#07162f');
+    x.fillStyle = bg; x.fillRect(0, 0, 1024, 1024);
+    for (let i = 0; i < 150; i++) {
+      const px = rnd() * 1024, py = rnd() * 1024, r = 0.6 + rnd() * 2.2;
+      x.fillStyle = rnd() > 0.8 ? 'rgba(255,225,155,0.5)' : 'rgba(170,220,255,0.22)';
+      x.beginPath(); x.arc(px, py, r, 0, Math.PI * 2); x.fill();
+    }
+    // 外框
+    rounded(8, 8, 1008, 1008, 44);
+    x.fillStyle = 'rgba(6,18,38,0.55)'; x.fill();
+    x.strokeStyle = 'rgba(255,221,142,0.8)'; x.lineWidth = 8; x.stroke();
+    rounded(22, 22, 980, 980, 34);
+    x.strokeStyle = 'rgba(140,205,255,0.25)'; x.lineWidth = 3; x.stroke();
+    // 十字跑道底衬
+    rounded(6.2 * CS, 0.25 * CS, 3.6 * CS, 15.5 * CS, 36);
+    x.fillStyle = 'rgba(4,17,37,0.5)'; x.fill();
+    rounded(0.25 * CS, 6.2 * CS, 15.5 * CS, 3.6 * CS, 36);
+    x.fillStyle = 'rgba(4,17,37,0.5)'; x.fill();
+    // 四角机场
+    const baseOrigins = [[0, 0], [10, 0], [10, 10], [0, 10]];
+    const slotPos = [[1.8, 1.8], [4.2, 1.8], [1.8, 4.2], [4.2, 4.2]];
+    for (let seat = 0; seat < 4; seat++) {
+      const [bx, by] = baseOrigins[seat];
+      const px = bx * CS + 8, py = by * CS + 8, pw = 6 * CS - 16;
+      const hg = x.createLinearGradient(px, py, px + pw, py + pw);
+      hg.addColorStop(0, FXC[seat]); hg.addColorStop(0.55, shadeHex(FXC[seat], -0.16)); hg.addColorStop(1, 'rgba(4,16,34,0.92)');
+      rounded(px, py, pw, pw, 34);
+      x.save(); x.shadowColor = 'rgba(0,0,0,0.45)'; x.shadowBlur = 14; x.shadowOffsetY = 7; x.fillStyle = hg; x.fill(); x.restore();
+      x.strokeStyle = 'rgba(255,255,255,0.65)'; x.lineWidth = 5; x.stroke();
+      rounded(px + 16, py + 16, pw - 32, pw - 32, 22);
+      x.strokeStyle = 'rgba(255,255,255,0.26)'; x.lineWidth = 2.5; x.stroke();
+      for (const [sx, sy] of slotPos) {
+        const cx = (bx + sx) * CS, cy = (by + sy) * CS;
+        x.beginPath(); x.arc(cx, cy, CS * 0.62, 0, Math.PI * 2);
+        x.fillStyle = 'rgba(3,13,28,0.5)'; x.fill();
+        x.strokeStyle = 'rgba(255,255,255,0.55)'; x.lineWidth = 3; x.stroke();
+        x.beginPath(); x.arc(cx, cy, CS * 0.46, 0, Math.PI * 2);
+        x.strokeStyle = 'rgba(255,255,255,0.2)'; x.lineWidth = 2; x.stroke();
+      }
+      x.fillStyle = 'rgba(255,255,255,0.94)';
+      x.font = '900 28px "Microsoft YaHei","PingFang SC",sans-serif';
+      x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillText(['红方机场', '黄方机场', '蓝方机场', '绿方机场'][seat], (bx + 3) * CS, (by + 3) * CS + 2);
+      x.font = '700 15px "Microsoft YaHei","PingFang SC",sans-serif';
+      x.fillStyle = 'rgba(255,255,255,0.65)';
+      x.fillText('AIRPORT', (bx + 3) * CS, (by + 3) * CS + 24);
+    }
+    // 飞行航线虚线（相对进度 16 → 28）
+    for (let seat = 0; seat < 4; seat++) {
+      const a = fxLoop[(fxStarts[seat] + 16) % 52], b = fxLoop[(fxStarts[seat] + 28) % 52];
+      const [ax, ay] = cxy(a[0], a[1]), [bx, by] = cxy(b[0], b[1]);
+      const mx = (ax + bx) / 2, my = (ay + by) / 2;
+      const nx = -(by - ay), ny = bx - ax; const nl = Math.hypot(nx, ny) || 1;
+      const bump = seat % 2 === 0 ? 54 : -54;
+      const cx = mx + nx / nl * bump, cy = my + ny / nl * bump;
+      x.save(); x.setLineDash([11, 11]); x.lineWidth = 5; x.lineCap = 'round'; x.strokeStyle = FXC[seat] + '88';
+      x.beginPath(); x.moveTo(ax, ay); x.quadraticCurveTo(cx, cy, bx, by); x.stroke();
+      x.setLineDash([]);
+      const ang = Math.atan2(by - cy, bx - cx);
+      x.fillStyle = FXC[seat] + 'dd';
+      x.beginPath(); x.moveTo(bx, by); x.lineTo(bx - Math.cos(ang - 0.5) * 22, by - Math.sin(ang - 0.5) * 22); x.lineTo(bx - Math.cos(ang + 0.5) * 22, by - Math.sin(ang + 0.5) * 22); x.closePath(); x.fill();
+      x.restore();
+    }
+    // 中央终点区（四色三角汇聚）
+    x.save();
+    rounded(6.05 * CS, 6.05 * CS, 3.9 * CS, 3.9 * CS, 26);
+    x.fillStyle = '#081a36'; x.fill();
+    x.strokeStyle = 'rgba(255,221,142,0.58)'; x.lineWidth = 4; x.stroke();
+    x.beginPath(); rounded(6.05 * CS, 6.05 * CS, 3.9 * CS, 3.9 * CS, 26); x.clip();
+    const cx0 = 6 * CS, cy0 = 6 * CS, cs = 4 * CS, cxm = 8 * CS, cym = 8 * CS;
+    x.fillStyle = FXC[0]; x.beginPath(); x.moveTo(cx0, cy0); x.lineTo(cx0, cy0 + cs); x.lineTo(cxm, cym); x.closePath(); x.fill();
+    x.fillStyle = FXC[1]; x.beginPath(); x.moveTo(cx0, cy0); x.lineTo(cx0 + cs, cy0); x.lineTo(cxm, cym); x.closePath(); x.fill();
+    x.fillStyle = FXC[2]; x.beginPath(); x.moveTo(cx0 + cs, cy0); x.lineTo(cx0 + cs, cy0 + cs); x.lineTo(cxm, cym); x.closePath(); x.fill();
+    x.fillStyle = FXC[3]; x.beginPath(); x.moveTo(cx0, cy0 + cs); x.lineTo(cx0 + cs, cy0 + cs); x.lineTo(cxm, cym); x.closePath(); x.fill();
+    x.restore();
+    // 终点跑道（前 5 格）
+    for (let seat = 0; seat < 4; seat++) {
+      for (let i = 0; i < 5; i++) {
+        const [gx, gy] = fxHome[seat][i];
+        const px = gx * CS + 6, py = gy * CS + 6, pw = CS - 12;
+        rounded(px, py, pw, pw, 13);
+        const hg = x.createLinearGradient(px, py, px + pw, py + pw);
+        hg.addColorStop(0, '#fff'); hg.addColorStop(0.22, FXC[seat]); hg.addColorStop(1, shadeHex(FXC[seat], -0.32));
+        x.fillStyle = hg; x.fill();
+        x.strokeStyle = 'rgba(255,255,255,0.72)'; x.lineWidth = 3; x.stroke();
+        x.fillStyle = 'rgba(255,255,255,0.82)';
+        x.beginPath(); x.arc((gx + 0.5) * CS, (gy + 0.5) * CS, CS * 0.165, 0, Math.PI * 2); x.fill();
+      }
+      // 最后一格（紧邻中心）加星标
+      const [lx, ly] = fxHome[seat][5];
+      const [px, py] = cxy(lx, ly);
+      x.beginPath(); x.arc(px, py, CS * 0.42, 0, Math.PI * 2);
+      x.fillStyle = 'rgba(7,22,46,0.85)'; x.fill();
+      x.strokeStyle = '#ffe08a'; x.lineWidth = 4; x.stroke();
+      x.fillStyle = '#ffe08a'; x.font = '900 30px "Segoe UI Symbol",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillText('★', px, py + 2);
+    }
+    // 中心终点徽章
+    x.beginPath(); x.arc(cxm, cym, CS * 0.78, 0, Math.PI * 2);
+    x.fillStyle = 'rgba(5,18,38,0.94)'; x.fill();
+    x.strokeStyle = '#ffe08a'; x.lineWidth = 4.5; x.stroke();
+    x.fillStyle = '#ffe08a'; x.font = '900 30px "Microsoft YaHei","PingFang SC",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText('终点', cxm, cym + 1);
+    // 环线 52 格
+    for (let i = 0; i < 52; i++) {
+      const [gx, gy] = fxLoop[i];
+      const px = gx * CS + 5, py = gy * CS + 5, pw = CS - 10;
+      const col = FXC[i % 4];
+      rounded(px, py, pw, pw, 14);
+      x.save(); x.shadowColor = 'rgba(0,0,0,0.42)'; x.shadowBlur = 7; x.shadowOffsetY = 4;
+      const cg = x.createLinearGradient(px, py, px + pw, py + pw);
+      cg.addColorStop(0, '#ffffff'); cg.addColorStop(0.18, col); cg.addColorStop(1, shadeHex(col, -0.3));
+      x.fillStyle = cg; x.fill(); x.restore();
+      rounded(px + 3, py + 3, pw - 6, pw - 6, 11);
+      x.strokeStyle = 'rgba(255,255,255,0.6)'; x.lineWidth = 2.5; x.stroke();
+      x.fillStyle = 'rgba(255,255,255,0.22)'; rounded(px + 8, py + 7, pw - 16, pw * 0.3, 8); x.fill();
+      const isStart = fxStarts.includes(i);
+      const isFly = [0, 1, 2, 3].some((seat) => (fxStarts[seat] + 16) % 52 === i || (fxStarts[seat] + 32) % 52 === i);
+      if (isStart) {
+        x.fillStyle = '#fffaf0'; x.font = '900 30px "Microsoft YaHei","PingFang SC",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+        x.fillText('起', (gx + 0.5) * CS, (gy + 0.5) * CS + 2);
+      } else if (isFly) {
+        x.fillStyle = '#fffaf0'; x.font = '900 30px "Segoe UI Symbol",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+        x.fillText('✈', (gx + 0.5) * CS, (gy + 0.5) * CS + 1);
+      } else {
+        x.fillStyle = 'rgba(255,255,255,0.48)'; x.beginPath(); x.arc((gx + 0.5) * CS, (gy + 0.5) * CS, CS * 0.12, 0, Math.PI * 2); x.fill();
+      }
+    }
+  }
+
   const out = {
+    'fx/board': fxC.toDataURL('image/png'),
     'ds/board': dsC.toDataURL('image/png'),
     'chk/board': ckC.toDataURL('image/png'),
     'gz/felt': gzFeltC.toDataURL('image/png'),

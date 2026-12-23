@@ -1,10 +1,12 @@
 # 老头乐（OldManHappy）· 多游戏在线大厅
 
-基于 **Node.js + WebSocket** 的多人在线棋牌 / 桌游大厅。登录后进入「老头乐」主页，可选择 5 个游戏室：
+基于 **Node.js + WebSocket** 的多人在线棋牌 / 桌游大厅。登录后进入「老头乐」主页，可选择 6 个游戏室：
 
-**斗地主大厅 · 跳棋游戏室 · 拱猪厅 · 斗兽棋室 · 台球室**
+**斗地主大厅 · 跳棋游戏室 · 拱猪厅 · 斗兽棋室 · 台球室 · 飞行棋室**
 
-每个游戏都有 6 个分厅，支持选桌入座、等待开局、补充人机、断线托管、实时语音与快捷语音。5 个游戏的对局画面均已接入**内嵌 Unity WebGL（C#）客户端**，由网页保留账号、大厅、HUD、手牌/按钮和语音，Unity 负责 3D 牌桌 / 棋盘 / 台球与对应交互；Unity 加载失败或超时会自动回退到网页 2D / Three.js 实现。
+每个游戏都有 6 个分厅，支持选桌入座、等待开局、补充人机、断线托管、实时语音与快捷语音。**斗地主**牌局使用网页 2.5D 明亮城市江景场景（3D 人物立绘 + 蓝色椭圆牌桌 + 大字手牌，类似欢乐斗地主）；**跳棋 / 拱猪 / 斗兽棋 / 台球 / 飞行棋**的对局画面接入**内嵌 Unity WebGL（C#）客户端**，由网页保留账号、大厅、HUD、按钮/骰子/语音，Unity 负责 3D 棋盘 / 台球 / 飞行棋盘与对应交互；Unity 加载失败或超时会自动回退到网页 2D / Canvas 实现。
+
+大厅不再是静态图片：3D 大厅里每个入座玩家都会显示一座**真实 3D 人物模型**（Ready Player Me 骨骼人物，坐在景物椅上并带有呼吸、转头、摆臂微动作）；游戏内头像则由同一批 3D 模型离屏渲染成 PNG。
 
 ---
 
@@ -12,11 +14,12 @@
 
 | 游戏室 | 大厅 × 桌 × 座位 | 人数 | 主要玩法 | Unity 内嵌内容 |
 | --- | --- | --- | --- | --- |
-| 斗地主大厅 | 6 厅 × 8 桌 × 3 座 | 1–3 人 + 人机 | 叫分 1/2/3 分、底牌、单张/对子/顺子/连对/飞机/三带/四带二/炸弹/王炸；炸弹与王炸翻倍、春天 / 反春再翻倍 | 透视 3D 牌桌、绒面/木质桌沿、3D 手牌；支持点击选牌、拖动连选、双击智能出牌、上滑出牌；三套牌桌主题 |
+| 斗地主大厅 | 6 厅 × 8 桌 × 3 座 | 1–3 人 + 人机 | 叫分 1/2/3 分、底牌、单张/对子/顺子/连对/飞机/三带/四带二/炸弹/王炸；炸弹与王炸翻倍、春天 / 反春再翻倍 | 明亮城市江景 + 3D 人物立绘（男生 / 粉发女生 / 金发女生）+ 蓝色椭圆木框牌桌；顶部底牌、左右玩家头像/等级/角色/撒币面板、大字叠放手牌（点击选牌、双击智能出牌、上滑出牌）、牌桌出牌区；支持江南日景 / 赛博 / 皇家三种主题滤镜 |
 | 跳棋游戏室 | 6 厅 × 4 桌 × 6 座 | 2–6 人 | 星形六角跳棋棋盘（121 个孔位），相邻单步或连续跳过棋子，先把自己 10 颗棋子全部送入对面营地获胜 | 3D 俯视星形棋盘、6 色玻璃弹珠、选中/可走点提示、跳子动画 |
 | 拱猪厅 | 6 厅 × 4 桌 × 4 座 | 2–4 人 | 拱猪 / 羊 / 变压器 / 红桃分牌；亮牌阶段可亮猪、羊、变压器、红桃 A 翻倍；多副牌/搭档式计分（2 人时每人各控两副牌） | 3D 椭圆绒面木框牌桌、各座位牌背牌堆、当前出牌座位高亮 |
 | 斗兽棋室 | 6 厅 × 4 桌 × 2 座 | 2 人 | 7×9 棋盘，鼠猫狗狼豹虎狮象 8 级棋子；鼠吃象、狮虎跳河、鼠游水、陷阱与兽穴规则；先入对方兽穴或吃光对手获胜，240 步无吃子判和 | 3D 俯视棋盘、棋子、选中光圈、可走点提示与走子/吃子动画（棋盘来自生成贴图） |
 | 台球室 | 6 厅 × 4 桌 × 2 座 | 2 人 | 简化中式八球：1–15 号球 + 白球；开放局首颗合法进球定球组，打完己方球再进 8 号球获胜；白球落袋 / 空杆 / 先碰错球犯规，犯规后自由球；开球进 8 号重摆 | 3D 俯视台球桌、球与球杆、瞄准辅助线、按住蓄力击球、自由球摆位、碰撞/落袋/犯规反馈 |
+| 飞行棋室 | 6 厅 × 4 桌 × 4 座 | 2–4 人 + 人机 | 经典十字形飞行棋盘：四角停机坪 / 机场，52 格环形跑道 + 4 色终点跑道，4 架飞机；掷 6 起飞并可再掷，落同色格跳 4 格、落飞行格直飞 12 格、撞子送回机场、同色可叠子、连续三次 6 点全部回机场；4 架全部到达终点获胜 | Unity 立体棋盘与 3D 飞机、掷骰 / 起飞 / 跳格 / 飞行 / 撞子 / 三连六动画、可点击飞机选子；Canvas 2D 回退棋盘 |
 
 > 各棋桌 / 牌桌均为「入座 → 准备 → 补充人机并开局」流程：所有已入座真人准备后才能一键补人机；对局中离开或掉线自动转托管。
 
@@ -24,8 +27,10 @@
 
 ## 通用特性
 
-- **老头乐主页**：未登录只显示登录/注册入口；登录后显示 5 个游戏室入口卡片，不显示名人姓名。斗地主卡片直接进入 3D 大厅，其余进入各自游戏室。
+- **老头乐主页**：未登录只显示登录/注册入口；登录后显示 6 个游戏室入口卡片，不显示名人姓名。斗地主卡片直接进入 3D 大厅，其余进入各自游戏室。
 - **账号系统**：注册 / 登录 / 30 天 Token 自动登录；支持修改昵称、头像、角色语音。账号持久化到 `data/users.json`，密码使用 `scrypt` 加盐哈希，不保存明文。
+- **3D 人物与头像**：6 个真实 3D 人物模型（`public/models/avatars/*.glb`）在大厅以 Three.js 渲染为**坐在椅子上的立体人物**（保留座椅，带呼吸 / 转头 / 摆臂微动作），支持点击入座 / 送礼；游戏内头像与计分板使用同一模型渲染出的 `public/avatars/*.png`；斗地主牌局另有 3 张半身透明立绘 `public/chars/ddz-*.png`；旧版动物 / 中间版本头像 id 自动迁移到新人物。
+- **斗地主牌局**：改为网页 2.5D 场景，不再等待 Unity 加载即可开局；背景为代码生成的日间江景（`public/bg/ddz-riverside.svg`），手牌随屏幕宽度自动计算叠放步长（17–20 张不换行、不滚动），保留提示 / 不要 / 出牌 / 叫分 / 托管 / 快捷语音 / 按住说话全部功能与大字 / 高对比 / 色盲 / 减少动效设置。
 - **大厅与分厅**：每个游戏 6 个分厅；支持 3D 大厅点击空椅入座、2D 桌台列表回退；跨厅入座会被服务端拒绝。
 - **等级与撒币**：新账号 `Lv.1`、`10000` 撒币；每局按分数变化 ×100 结算，经验升级共 20 级；撒币低于 1000 自动补助到 1000。
 - **实时语音聊天**：牌桌内「按住说话」（或按住 `V` 键）临时开麦，16kHz 单声道语音经现有 WebSocket 转发给同房间真人，不依赖 WebRTC / NAT / TURN；说话时座位显示「🎙 说话中」。浏览器要求 **HTTPS 或 localhost** 才能使用麦克风。
@@ -68,7 +73,9 @@ Chromium 系浏览器首次加载 Unity WebGL 会从 `public/unity/Build/` 下�
 ## Unity 客户端构建（修改 Unity 源码后使用）
 
 - Unity 版本：**2022.3.62f1c1**，需安装 WebGL Build Support 模块；项目位于 `unity/GameClient/`。
-- 需要 headless Chrome 重新生成贴图时运行 `node unity/gen_textures.mjs`（生成 `unity/GameClient/Assets/Resources/Tex/` 下的台球、跳棋、斗兽棋、斗地主、拱猪 PNG）。
+- 需要 headless Chrome 重新生成贴图时运行 `node unity/gen_textures.mjs`（生成 `unity/GameClient/Assets/Resources/Tex/` 下的台球、跳棋、斗兽棋、斗地主、拱猪、飞行棋 PNG）。
+- 重新渲染 3D 人物头像 PNG：运行 `node unity/gen_avatars.mjs`（headless Chrome + Three.js GLTFLoader 从 `public/models/avatars/*.glb` 生成 `public/avatars/*.png`）。
+- 重新渲染斗地主 3D 人物半身立绘：运行 `node unity/gen_ddz_chars.mjs`（生成 `public/chars/ddz-boy.png / ddz-girl-left.png / ddz-girl-right.png`）；斗地主江景背景由 `node tools/gen_ddz_bg.mjs` 生成 `public/bg/ddz-riverside.svg`。
 - 构建并复制产物到网页目录：
 
 ```bash
@@ -77,10 +84,11 @@ node unity/build.cjs
 # 输出：public/unity/Build/ddz_unity.{data,framework.js,loader.js,wasm}
 ```
 
-构建后建议递增缓存版本号（当前为 `v=100`）：
+构建后建议递增缓存版本号（当前为 `v=102`）：
 
 - `public/unity/index.html` 中 `dataUrl / frameworkUrl / codeUrl` 的查询参数；
-- 各游戏模块中 `unity/index.html?v=...` 的查询参数。
+- 各游戏模块中 `unity/index.html?v=...` 的查询参数；
+- `public/index.html`、`public/app.js` 与各游戏模块的 `?v=` 导入参数。
 
 **部署提示**：让 nginx 以 `application/wasm` 返回 `.wasm` 可避免浏览器回退到 ArrayBuffer 实例化（功能不受影响，只影响启动性能）。各游戏页面通过 `postMessage` 与 Unity 通信：
 
@@ -89,7 +97,7 @@ node unity/build.cjs
 Unity → 页面：Bridge.jslib 的 BridgeSend(json) → window message { source: 'ddzUnity', data: json }
 ```
 
-Unity 端入口脚本：`unity/GameClient/Assets/Scripts/GameBootstrap.cs`，并按游戏拆分为 `BilliardsGame.cs`、`CheckersGame.cs`、`GongzhuGame.cs`、`DoushouGame.cs`、`DoudizhuGame.cs`（规则辅助 `BilliardsPhysics.cs`、`DoushouRules.cs` 等）。
+Unity 端入口脚本：`unity/GameClient/Assets/Scripts/GameBootstrap.cs`，并按游戏拆分为 `BilliardsGame.cs`、`CheckersGame.cs`、`GongzhuGame.cs`、`DoushouGame.cs`、`DoudizhuGame.cs`、`FeixingGame.cs`（规则辅助 `BilliardsPhysics.cs`、`DoushouRules.cs` 等）。
 
 ---
 
@@ -105,18 +113,24 @@ Unity 端入口脚本：`unity/GameClient/Assets/Scripts/GameBootstrap.cs`，并
 │  ├─ gongzhu.js        # 拱猪服务端（6 厅 × 4 桌 × 4 座，2/3/4 人）
 │  ├─ doushou.js        # 斗兽棋服务端（6 厅 × 4 桌 × 2 座）
 │  ├─ billiards.js      # 台球服务端（6 厅 × 4 桌 × 2 座）
+│  ├─ feixing.js        # 飞行棋服务端（6 厅 × 4 桌 × 4 座，经典飞行棋规则/托管/结算）
 │  └─ users.js          # 账号、Token、等级、撒币、角色/头像持久化
 ├─ public/
-│  ├─ index.html        # 老头乐主页、5 个游戏室、牌桌/棋盘、语音面板结构
+│  ├─ index.html        # 老头乐主页、6 个游戏室、牌桌/棋盘/骰子、语音面板结构
 │  ├─ style.css         # 大厅、各游戏、响应式、Unity iframe 与 HUD 样式
 │  ├─ app.js            # 登录/大厅路由、斗地主流程、WebSocket、音效/语音入口
 │  ├─ checkers.js       # 跳棋页面逻辑与 Unity 桥接（回退 SVG 棋盘）
 │  ├─ doushou.js        # 斗兽棋页面逻辑与 Unity 桥接（回退 2D 棋盘）
 │  ├─ gongzhu.js        # 拱猪页面逻辑与 Unity 桥接（手牌/亮牌/计分）
 │  ├─ billiards.js      # 台球页面逻辑与 Unity 桥接（回退 Three.js 台球）
-│  ├─ scene3d.js        # 斗地主旧 Three.js 3D 牌桌（Unity 失败时回退）
+│  ├─ feixing.js        # 飞行棋页面逻辑、骰子/选子 HUD 与 Unity 桥接（回退 Canvas 棋盘）
+│  ├─ scene3d.js        # 斗地主旧 Three.js 3D 牌桌（保留兼容）
 │  ├─ billiards3d.js    # 台球旧 Three.js 场景（回退）
-│  ├─ hall3d.js         # 3D 大厅（点击空椅入座）
+│  ├─ hall3d.js         # 3D 大厅（真实 3D 人物坐椅、点击空椅入座）
+│  ├─ avatars/          # 由 3D 人物模型渲染出的头像 PNG
+│  ├─ chars/            # 斗地主牌局 3D 人物半身立绘 PNG（透明背景）
+│  ├─ bg/               # 斗地主明亮江景背景 SVG
+│  ├─ models/avatars/   # 6 个 Ready Player Me 3D 人物模型 GLB
 │  ├─ audio.js          # 双背景音乐、Web Audio 音效、动态张力
 │  ├─ haptics.js        # 手机线性马达触觉反馈
 │  ├─ voice.js          # 中文语音播报 / 快捷语音
@@ -127,13 +141,15 @@ Unity 端入口脚本：`unity/GameClient/Assets/Scripts/GameBootstrap.cs`，并
 │  │  ├─ index.html     # Unity WebGL 宿主页（iframe 内加载）
 │  │  ├─ Build/         # 预构建 Unity WebGL 产物
 │  │  └─ Tex/           # 台球旧版回退贴图
-│  └─ vendor/           # three.module.js（MIT）
+│  └─ vendor/           # three.module.js + GLTFLoader / SkeletonUtils / BufferGeometryUtils（MIT）
 ├─ unity/
 │  ├─ build.cjs         # Unity 批处理构建 WebGL 并复制到 public/unity/Build
 │  ├─ gen_textures.mjs  # headless Chrome 生成各游戏棋盘/牌桌/卡牌贴图
+│  ├─ gen_avatars.mjs   # headless Chrome 从 3D 人物模型渲染头像 PNG
+│  ├─ gen_ddz_chars.mjs # headless Chrome 渲染斗地主 3D 人物半身立绘 PNG
 │  └─ GameClient/       # Unity 工程（Assets 脚本/贴图/插件、ProjectSettings、Packages）
 ├─ test/                # 单元测试 + 各游戏协议端到端脚本
-├─ tools/               # 语音台词生成 / 真人录音导入工具
+├─ tools/               # 语音台词生成 / 真人录音导入 / gen_ddz_bg.mjs 生成斗地主背景
 ├─ voice-raw/           # 真人录音待导入目录（按角色 id 分文件夹）
 ├─ package.json
 └─ README.md
@@ -155,10 +171,11 @@ npm run sim:checkers      # 跳棋：入座/准备/补人机/对局流程
 npm run sim:gongzhu       # 拱猪：4 人/多局/亮牌/结算流程
 npm run sim:doushou       # 斗兽棋：规则/对局/结算/重置流程
 npm run sim:billiards     # 台球：物理/击球/犯规/结算/语音中继测试
+npm run sim:feixing       # 飞行棋：入座/准备/补人机/掷骰/移动/结算流程
 # 针对已部署实例：WS_URL=wss://你的域名/ws npm run sim:remote
 ```
 
-`npm test` 当前包含：`rules / trick / bot / profile / users / doushou / billiards` 测试。各 `sim:*` 脚本会临时启动本地服务并使用独立临时数据目录，不会污染 `data/`。
+`npm test` 当前包含：`rules / trick / bot / profile / users / doushou / billiards / feixing` 测试。各 `sim:*` 脚本会临时启动本地服务并使用独立临时数据目录，不会污染 `data/`。
 
 ---
 
@@ -214,6 +231,18 @@ npm run sim:billiards     # 台球：物理/击球/犯规/结算/语音中继测
 - 合法打进己方球可继续击球；打进最后一颗己方球后需打 8 号球，合法打进 8 号球获胜；提前 / 犯规打进 8 号球判负。
 - 犯规：白球落袋、空杆、先碰对方球、该打 8 号时先碰非 8 号球、开放局先碰 8 号球；犯规后对手获得自由球，可将白球摆到台面任意合法空位后击球。
 - 开球时 8 号球落袋会重新摆回置球点，不判负。
+- 物理采用固定步长 `DT = 1/240s`、每帧 4 个子步（JS 与 Unity `BilliardsPhysics.cs` 常量同步），避免高速球穿透库边；袋口采用「袋口捕获圆 + 库边鼻线穿越判定」，并保留球未落袋卡在袋口附近的兜底清理；随机碰撞回归测试保证球不越出台面且互不重叠。
+
+### 飞行棋
+
+- 4 个座位，2–4 人；支持 1 名真人 + 补人机，4 架己方飞机全部到达终点（进度 57）获胜。
+- 棋盘为经典十字形：左上 / 右上 / 右下 / 左下四角为红 / 黄 / 蓝 / 绿机场（停机坪），外圈 52 格环形跑道，四条红色 / 黄色 / 蓝色 / 绿色终点跑道通向中心终点。
+- **起飞**：掷出 6 点才可以选一架机场内的飞机起飞到起点（进度 0）；掷出 6 点后本回合可再掷一次（继续操作）；连续三次掷出 6 点则己方所有飞机送回机场并结束回合。
+- **跳格**：飞机落点进度为 4 的倍数（同色格，且未进入终点跑道）时自动前进 4 格。
+- **飞行**：落在相对起飞点进度 16 / 32 的飞行格（✈）时，直接飞行 12 格（落点仍为同色格，不再叠加跳格）。
+- **撞子**：落点（最终格）上有对方飞机时，把该格所有对方飞机送回机场；同色己方飞机可叠在同一格。
+- **终点**：需要精确点数进入终点跑道（进度 52–57 共 6 格），点数超过 57 的走法不可选；进入终点跑道后不再触发跳格 / 飞行 / 撞子。
+- 每回合限时 30 秒，超时自动代掷 / 代走；对局中离开或掉线自动托管；结算后自动回到等待状态可再来一局。
 
 ---
 
@@ -237,3 +266,9 @@ npm run sim:billiards     # 台球：物理/击球/犯规/结算/语音中继测
 ## License
 
 ISC（见 `package.json`）。
+
+第三方资源说明：
+
+- `public/vendor/three.module.js`、`GLTFLoader.js`、`SkeletonUtils.js`、`BufferGeometryUtils.js` 来自 three.js（MIT）。
+- `public/models/avatars/*.glb` 为 Ready Player Me 示例人物模型（取自 readyplayerme 公开示例工程，供演示 / 非商业使用；如需商用请替换为自有授权模型并运行 `node unity/gen_avatars.mjs` 重新生成头像）。
+- 语音为 AI 合成 / 占位配音，可用 `tools/import-voices.mjs` 替换为真人录音。

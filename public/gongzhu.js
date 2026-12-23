@@ -1,5 +1,5 @@
 // 拱猪厅：6 个大厅 × 4 张 3D 棋桌 × 4 个座位，在线 2/3/4 人规则与亮牌/结算界面。
-import { avatarById } from './shared/avatars.js';
+import { avatarImgTag } from './shared/avatars.js';
 import { audio } from './audio.js';
 
 const SEAT_COUNT = 4;
@@ -16,7 +16,7 @@ const rankOf = (id) => 3 + Math.floor(id / 4);
 const suitOf = (id) => id % 4;
 const cardLabel = (id) => `${SUITS[suitOf(id)]}${RANK_LABEL[rankOf(id)]}`;
 const isRed = (id) => suitOf(id) === 1 || suitOf(id) === 3;
-const avatarEmoji = (id) => avatarById(id || 'tiger').emoji;
+const avatarHtml = (id) => avatarImgTag(id);
 
 function heartValue(card, n, revealed) {
   const rank = rankOf(card);
@@ -164,7 +164,7 @@ export function createGongzhuRoom({ send, toast, haptics, onHallUpdate, onViewCh
     const f = document.createElement('iframe');
     f.className = 'gz-unity-frame';
     f.title = 'Unity 拱猪 3D 牌桌';
-    f.src = 'unity/index.html?v=100';
+    f.src = 'unity/index.html?v=101';
     f.setAttribute('allow', 'autoplay');
     tableArea.insertBefore(f, tableArea.firstChild);
     unityFrame = f;
@@ -333,7 +333,7 @@ export function createGongzhuRoom({ send, toast, haptics, onHallUpdate, onViewCh
             else if (p.auto) tags.push('托管');
             seats.push(`<button type="button" class="chk-table-seat gz-table-seat occupied seat-${s}${mine ? ' mine' : ''}${table.phase === 'lobby' && p.ready ? ' is-ready' : ''}" data-table="${table.id}" data-seat="${s}">
               <span class="chk-color-dot"></span>
-              <span class="chk-seat-avatar">${esc(avatarEmoji(p.avatar))}</span>
+              <span class="chk-seat-avatar">${avatarHtml(p.avatar)}</span>
               <span class="chk-seat-info"><b>${esc(p.name)}</b><small>${tags.join(' · ') || '已入座'}</small></span>
               ${table.phase === 'lobby' && p.ready ? '<span class="chk-seat-ready">已就绪</span>' : ''}
             </button>`);
@@ -377,7 +377,7 @@ export function createGongzhuRoom({ send, toast, haptics, onHallUpdate, onViewCh
           if (st.phase === 'lobby' && !ready && !p.isBot) tags.push('<span class="chk-tag">未准备</span>');
           cards.push(`<div class="chk-panel-seat occupied seat-${s}${mine ? ' me' : ''}${ready ? ' is-ready' : ''}">
             <span class="chk-color-dot"></span>
-            <span class="chk-seat-avatar big">${esc(avatarEmoji(p.avatar))}</span>
+            <span class="chk-seat-avatar big">${avatarHtml(p.avatar)}</span>
             <b>${esc(p.name)}</b>
             <small>${s + 1} 号位</small>
             <div class="chk-seat-tags">${tags.join('')}</div>
@@ -431,7 +431,7 @@ export function createGongzhuRoom({ send, toast, haptics, onHallUpdate, onViewCh
       $('gzScoreboard').innerHTML = st.players
         .map(
           (p) => `<span class="gz-score-chip${p.index === you ? ' me' : ''}${winnerSet.has(p.index) ? ' winner' : ''}">
-            <span class="gz-score-avatar">${esc(avatarEmoji(p.avatar))}</span>
+            <span class="gz-score-avatar">${avatarHtml(p.avatar)}</span>
             <b>${esc(p.name)}</b>
             <i>${fmtScore(p.score)}</i>
           </span>`
@@ -453,7 +453,7 @@ export function createGongzhuRoom({ send, toast, haptics, onHallUpdate, onViewCh
         if (winnerSet.has(p.index)) tags.push('<span class="gz-tag win">获胜</span>');
         if (isTurn) tags.push('<span class="gz-tag turn">出牌中</span>');
         return `<div class="gz-seat pos-${rel} seat-${p.seat}${p.index === you ? ' me' : ''}${isTurn ? ' active' : ''}${winnerSet.has(p.index) ? ' winner' : ''}">
-          <span class="gz-seat-avatar">${esc(avatarEmoji(p.avatar))}</span>
+          <span class="gz-seat-avatar">${avatarHtml(p.avatar)}</span>
           <div class="gz-seat-info">
             <b>${esc(p.name)}</b>
             <div class="gz-seat-tags">${tags.join('')}</div>

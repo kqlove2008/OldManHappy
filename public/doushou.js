@@ -1,5 +1,5 @@
 // 斗兽棋室：6 个大厅 × 4 张 3D 兽棋桌 × 2 个座位（红方在下先手，蓝方在上）。
-import { avatarById } from './shared/avatars.js';
+import { avatarImgTag } from './shared/avatars.js';
 import { audio } from './audio.js';
 
 const COLS = 7;
@@ -16,7 +16,7 @@ const SIDE_NAME = ['红方', '蓝方'];
 
 const rankOf = (v) => ((v - 1) % 8) + 1;
 const sideOf = (v) => Math.floor((v - 1) / 8);
-const avatarEmoji = (id) => avatarById(id || 'tiger').emoji;
+const avatarHtml = (id) => avatarImgTag(id);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const phaseText = (phase) => (phase === 'playing' ? '对局中' : phase === 'ended' ? '结算中' : '等待中');
 
@@ -71,7 +71,7 @@ export function createDoushouRoom({ send, toast, haptics, onHallUpdate, onViewCh
     const f = document.createElement('iframe');
     f.className = 'ds-unity-frame';
     f.title = 'Unity 斗兽棋 3D 棋盘';
-    f.src = 'unity/index.html?v=100';
+    f.src = 'unity/index.html?v=101';
     f.setAttribute('allow', 'autoplay');
     boardWrap.appendChild(f);
     unityFrame = f;
@@ -204,7 +204,7 @@ export function createDoushouRoom({ send, toast, haptics, onHallUpdate, onViewCh
             const ready = table.phase === 'lobby' && p.ready;
             seats.push(`<button type="button" class="chk-table-seat ds-table-seat occupied seat-${s} ${sideCls}${mine ? ' mine' : ''}${ready ? ' is-ready' : ''}" data-table="${table.id}" data-seat="${s}">
               <span class="chk-color-dot"></span>
-              <span class="chk-seat-avatar">${esc(avatarEmoji(p.avatar))}</span>
+              <span class="chk-seat-avatar">${avatarHtml(p.avatar)}</span>
               <span class="chk-seat-info"><b>${esc(p.name)}</b><small>${SIDE_NAME[s]}${p.isBot ? ' · 电脑' : ready ? ' · 已就绪' : ''}</small></span>
               ${ready ? '<span class="chk-seat-ready">已就绪</span>' : ''}
             </button>`);
@@ -247,7 +247,7 @@ export function createDoushouRoom({ send, toast, haptics, onHallUpdate, onViewCh
           if (st.phase === 'lobby' && !ready && !p.isBot) tags.push('<span class="chk-tag">未准备</span>');
           cards.push(`<div class="chk-panel-seat occupied seat-${s} ${sideCls}${mine ? ' me' : ''}${ready ? ' is-ready' : ''}">
             <span class="chk-color-dot"></span>
-            <span class="chk-seat-avatar big">${esc(avatarEmoji(p.avatar))}</span>
+            <span class="chk-seat-avatar big">${avatarHtml(p.avatar)}</span>
             <b>${esc(p.name)}</b>
             <small>${SIDE_NAME[s]}${s === 0 ? ' · 先手' : ''}</small>
             <div class="chk-seat-tags">${tags.join('')}</div>
@@ -353,7 +353,7 @@ export function createDoushouRoom({ send, toast, haptics, onHallUpdate, onViewCh
         .map((p) => {
           const side = p.seat === 0 ? 'red' : 'blue';
           return `<span class="ds-score-chip ds-${side}${p.seat === you ? ' me' : ''}${st.phase === 'ended' && st.winnerSeat === p.seat ? ' winner' : ''}">
-            <span class="ds-score-avatar">${esc(avatarEmoji(p.avatar))}</span>
+            <span class="ds-score-avatar">${avatarHtml(p.avatar)}</span>
             <b>${esc(p.name)}</b>
             <i>${SIDE_NAME[p.seat]}${p.seat === you ? '（你）' : ''}</i>
             <em>${p.pieces} 子</em>
@@ -378,7 +378,7 @@ export function createDoushouRoom({ send, toast, haptics, onHallUpdate, onViewCh
           if (isWinner) tags.push('<span class="chk-tag ready">获胜</span>');
           const lost = capturedOf(st.board, p.seat).map((rank) => `<span class="ds-lost-chip">${RANK_CHAR[rank]}</span>`).join('');
           return `<div class="ds-player-card ds-${side}${p.seat === you ? ' me' : ''}${isTurn ? ' active' : ''}${isWinner ? ' winner' : ''}">
-            <span class="ds-player-avatar">${esc(avatarEmoji(p.avatar))}</span>
+            <span class="ds-player-avatar">${avatarHtml(p.avatar)}</span>
             <div class="ds-player-info">
               <div class="ds-player-line"><b>${esc(p.name)}</b>${tags.join('')}</div>
               <small>${SIDE_NAME[p.seat]} · ${p.pieces} 颗棋子${lost ? ` · 已失：${lost}` : ''}</small>

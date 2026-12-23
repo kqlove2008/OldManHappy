@@ -10,7 +10,7 @@ const TURN_MS = 45000;
 const BOT_DELAY_MS = 850;
 const END_RESET_MS = 8000;
 const BOT_NAMES = ['兽友·老周', '兽友·阿宁', '兽友·大勇', '兽友·小梅'];
-const BOT_AVATARS = ['tiger', 'rabbit', 'lion', 'fox'];
+const BOT_AVATARS = ['boy_chill', 'girl_blue', 'boy_hipster', 'girl_elegant'];
 const IDLE_DRAW_PLIES = 240; // 连续 240 手无吃子判和
 
 const RED_DEN = 8 * COLS + 3; // (8,3)

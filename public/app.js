@@ -30,13 +30,15 @@ import {
   AVATARS,
   DEFAULT_AVATAR,
   avatarById,
+  avatarImgTag,
   isAvatar,
   normalizeAvatar
 } from './shared/avatars.js';
-import { createCheckersRoom } from './checkers.js?v=100';
-import { createGongzhuRoom } from './gongzhu.js?v=100';
-import { createDoushouRoom } from './doushou.js?v=100';
-import { createBilliardsRoom } from './billiards.js?v=99';
+import { createCheckersRoom } from './checkers.js?v=101';
+import { createGongzhuRoom } from './gongzhu.js?v=101';
+import { createDoushouRoom } from './doushou.js?v=101';
+import { createBilliardsRoom } from './billiards.js?v=101';
+import { createFeixingRoom } from './feixing.js?v=101';
 
 const $ = (id) => document.getElementById(id);
 
@@ -63,10 +65,12 @@ let inCheckers = false;
 let inGongzhu = false;
 let inDoushou = false;
 let inBilliards = false;
+let inFeixing = false;
 let checkers = null;
 let gz = null;
 let doushou = null;
 let billiards = null;
+let fx = null;
 let currentHall = 1;
 let lastTablesAt = 0;
 let hall3d = null;
@@ -88,6 +92,10 @@ let blHall3d = null;
 let blHall3dPromise = null;
 let blHall3dFailed = false;
 let latestBlTables = [];
+let fxHall3d = null;
+let fxHall3dPromise = null;
+let fxHall3dFailed = false;
+let latestFxTables = [];
 let nick = localStorage.getItem('ddz:nick') || '';
 let toastTimer = null;
 let actionLock = 0;
@@ -217,7 +225,7 @@ function renderAvatarGrid(el, current, onPick) {
     btn.className = 'avatar-choice' + (a.id === current ? ' active' : '');
     btn.dataset.avatar = a.id;
     btn.title = a.name;
-    btn.innerHTML = `<span class="avatar-emoji">${a.emoji}</span><span class="avatar-name">${a.name}</span>`;
+    btn.innerHTML = `<span class="avatar-emoji">${avatarImgTag(a.id)}</span><span class="avatar-name">${a.name}</span>`;
     btn.addEventListener('click', () => {
       onPick(a.id);
       haptics.tap();
@@ -245,7 +253,7 @@ function renderProfileUI() {
   const coins = Number.isFinite(info.coins) ? info.coins : INITIAL_COINS;
 
   if ($('accountAvatar')) {
-    $('accountAvatar').textContent = p ? avatarById(p.avatar).emoji : '游';
+    if (p) $('accountAvatar').innerHTML = avatarImgTag(p.avatar); else $('accountAvatar').textContent = '游';
     $('accountAvatar').title = p ? avatarById(p.avatar).name : '游客';
   }
   if ($('accountName')) $('accountName').textContent = displayName;
@@ -268,7 +276,7 @@ function renderProfileUI() {
     $('seniorHome').classList.toggle('guest', !p);
     $('seniorHome').classList.toggle('logged', !!p);
   }
-  if ($('seniorAvatar')) $('seniorAvatar').textContent = p ? avatarById(p.avatar).emoji : '游';
+  if ($('seniorAvatar')) { if (p) $('seniorAvatar').innerHTML = avatarImgTag(p.avatar); else $('seniorAvatar').textContent = '游'; }
   if ($('seniorName')) $('seniorName').textContent = displayName;
   if ($('seniorMeta')) {
     $('seniorMeta').textContent = p ? `Lv.${level} · ${coins} 撒币` : '未登录';
@@ -302,7 +310,7 @@ function renderProfileUI() {
     if (logged) logged.classList.remove('hidden');
     if (forms) forms.classList.add('hidden');
     if (title) title.textContent = '我的账号';
-    if ($('authAvatar')) $('authAvatar').textContent = avatarById(p.avatar).emoji;
+    if ($('authAvatar')) $('authAvatar').innerHTML = avatarImgTag(p.avatar);
     renderAvatarGrid($('authAvatars'), p.avatar || DEFAULT_AVATAR, chooseAvatar);
     if ($('authName')) $('authName').textContent = displayName;
     if ($('authLevel')) $('authLevel').textContent = `Lv.${p.level || 1}`;
@@ -405,6 +413,8 @@ function applyPrefs() {
   body.classList.toggle('night', night);
 
   haptics.setEnabled(prefs.haptics !== false);
+  const ddzGame = document.getElementById('game');
+  if (ddzGame) ddzGame.dataset.ddzTheme = prefs.theme || 'jiangnan';
 
   if (scene3d) {
     scene3d.setTheme(prefs.theme);
@@ -491,7 +501,7 @@ let dealAnimNeeded = false;
 let scene3d = null;
 let scene3dPromise = null;
 /* v100 斗地主：Unity WebGL 3D 牌桌/手牌（失败自动回退 Three.js） */
-const DDZ_USE_UNITY = true;
+const DDZ_USE_UNITY = false; // 斗地主牌局使用新版明亮 2.5D 场景（Unity 仍服务其余 5 个游戏）
 let ddzUnityFailed = false;
 let ddzUnityFrame = null;
 let ddzUnityReady = false;
@@ -795,6 +805,7 @@ function connect() {
       gz?.handleLogout?.();
       doushou?.handleLogout?.();
   billiards?.handleLogout?.();
+    fx?.handleLogout?.();
       showSeniorHome();
       toast('连接已断开，正在重连…', 3200);
     }
@@ -894,6 +905,7 @@ function handleMessage(msg) {
       checkers?.onRtcState?.(msg);
       doushou?.onRtcState?.(msg);
   billiards?.onRtcState?.(msg);
+      fx?.onRtcState?.(msg);
       renderSpeakingNow();
       break;
     case 'auth': {
@@ -942,6 +954,7 @@ function handleMessage(msg) {
       gz?.handleLogout?.();
       doushou?.handleLogout?.();
   billiards?.handleLogout?.();
+    fx?.handleLogout?.();
       showSeniorHome();
       closeAuth();
       renderHall();
@@ -1096,6 +1109,28 @@ function handleMessage(msg) {
     case 'dsLeft':
       doushou?.onLeft(msg);
       break;
+    case 'fxTables':
+      if (msg.hall) {
+        currentHall = msg.hall;
+        renderHallTabs();
+      }
+      fx?.onTables(msg);
+      break;
+    case 'fxState':
+      fx?.onState(msg);
+      if (msg && msg.you != null && Array.isArray(msg.players)) {
+        rtc.configure({
+          roomId: `fx:${msg.tableId}`,
+          you: msg.you,
+          players: msg.players.map((p) => ({ seat: p.seat, isBot: p.isBot }))
+        });
+      } else {
+        rtc.reset();
+      }
+      break;
+    case 'fxLeft':
+      fx?.onLeft(msg);
+      break;
     case 'blTables':
       if (msg.hall) {
         currentHall = msg.hall;
@@ -1188,12 +1223,15 @@ function showHallScreen() {
   lobbyEl.classList.remove('hidden');
   gameEl.classList.add('hidden');
   document.body.classList.add('in-hall');
-  document.body.classList.remove('in-senior', 'in-checkers', 'in-gongzhu', 'in-doushou', 'in-billiards');
+  document.body.classList.remove('in-senior', 'in-checkers', 'in-gongzhu', 'in-doushou', 'in-billiards', 'in-feixing');
   inSenior = false;
   inCheckers = false;
   inGongzhu = false;
   inDoushou = false;
   inBilliards = false;
+  inFeixing = false;
+  fx?.close?.();
+  fxHall3d?.setActive(false);
   checkers?.close();
   gz?.close?.();
   doushou?.close?.();
@@ -1202,11 +1240,13 @@ function showHallScreen() {
   gzHall3d?.setActive(false);
   dsHall3d?.setActive(false);
   blHall3d?.setActive(false);
+  fxHall3d?.setActive(false);
   $('seniorHome')?.classList.add('hidden');
   $('checkersRoom')?.classList.add('hidden');
   $('gongzhuRoom')?.classList.add('hidden');
   $('doushouRoom')?.classList.add('hidden');
   $('billiardsRoom')?.classList.add('hidden');
+  $('feixingRoom')?.classList.add('hidden');
   document.querySelector('#lobby .lobby-card')?.classList.remove('hidden');
   $('lobbyHome')?.classList.add('hidden');
   $('hallPanel')?.classList.remove('hidden');
@@ -1240,13 +1280,14 @@ function showSeniorHome() {
   rtc.reset();
   talkingSeats.clear();
   renderSpeakingNow();
-  document.body.classList.remove('in-hall', 'in-checkers', 'in-gongzhu', 'in-doushou', 'in-billiards', 'talk-held');
+  document.body.classList.remove('in-hall', 'in-checkers', 'in-gongzhu', 'in-doushou', 'in-billiards', 'in-feixing', 'talk-held');
   document.body.classList.add('in-senior');
   hall3d?.setActive(false);
   chkHall3d?.setActive(false);
   gzHall3d?.setActive(false);
   dsHall3d?.setActive(false);
   blHall3d?.setActive(false);
+  fxHall3d?.setActive(false);
   checkers?.close();
   gz?.close?.();
   doushou?.close?.();
@@ -1265,6 +1306,7 @@ function showSeniorHome() {
   $('gongzhuRoom')?.classList.add('hidden');
   $('doushouRoom')?.classList.add('hidden');
   $('billiardsRoom')?.classList.add('hidden');
+  $('feixingRoom')?.classList.add('hidden');
   $('modal')?.classList.add('hidden');
   $('tablePanel')?.classList.add('hidden');
   if ($('confetti')) $('confetti').innerHTML = '';
@@ -1276,6 +1318,9 @@ function showSeniorHome() {
   inGongzhu = false;
   inDoushou = false;
   inBilliards = false;
+  inFeixing = false;
+  fx?.close?.();
+  fxHall3d?.setActive(false);
   orientationGate?.update();
   renderProfileUI();
 }
@@ -1296,6 +1341,7 @@ function showCheckersRoom() {
   gzHall3d?.setActive(false);
   dsHall3d?.setActive(false);
   blHall3d?.setActive(false);
+  fxHall3d?.setActive(false);
   gz?.close?.();
   doushou?.close?.();
   billiards?.close?.();
@@ -1313,6 +1359,7 @@ function showCheckersRoom() {
   $('gongzhuRoom')?.classList.add('hidden');
   $('doushouRoom')?.classList.add('hidden');
   $('billiardsRoom')?.classList.add('hidden');
+  $('feixingRoom')?.classList.add('hidden');
   $('modal')?.classList.add('hidden');
   $('tablePanel')?.classList.add('hidden');
   setMatchStatus(false);
@@ -1323,6 +1370,9 @@ function showCheckersRoom() {
   inGongzhu = false;
   inDoushou = false;
   inBilliards = false;
+  inFeixing = false;
+  fx?.close?.();
+  fxHall3d?.setActive(false);
   checkers?.open();
   initCheckersHall3D();
   orientationGate?.update();
@@ -1332,12 +1382,15 @@ function showLobby() {
   state = null;
   tableState = null;
   tablePanelMinimized = false;
-  document.body.classList.remove('in-hall', 'in-senior', 'in-checkers', 'in-gongzhu', 'in-doushou', 'in-billiards', 'talk-held');
+  document.body.classList.remove('in-hall', 'in-senior', 'in-checkers', 'in-gongzhu', 'in-doushou', 'in-billiards', 'in-feixing', 'talk-held');
   inSenior = false;
   inCheckers = false;
   inGongzhu = false;
   inDoushou = false;
   inBilliards = false;
+  inFeixing = false;
+  fx?.close?.();
+  fxHall3d?.setActive(false);
   checkers?.close();
   gz?.close?.();
   doushou?.close?.();
@@ -1347,6 +1400,7 @@ function showLobby() {
   gzHall3d?.setActive(false);
   dsHall3d?.setActive(false);
   blHall3d?.setActive(false);
+  fxHall3d?.setActive(false);
   selected.clear();
   resetTracking();
   rtc.reset();
@@ -1365,6 +1419,7 @@ function showLobby() {
   $('gongzhuRoom')?.classList.add('hidden');
   $('doushouRoom')?.classList.add('hidden');
   $('billiardsRoom')?.classList.add('hidden');
+  $('feixingRoom')?.classList.add('hidden');
   document.querySelector('#lobby .lobby-card')?.classList.remove('hidden');
   $('modal')?.classList.add('hidden');
   $('tablePanel')?.classList.add('hidden');
@@ -1381,12 +1436,15 @@ function showLobby() {
 function showGame() {
   lobbyEl.classList.add('hidden');
   gameEl.classList.remove('hidden');
-  document.body.classList.remove('in-hall', 'in-senior', 'in-checkers', 'in-gongzhu', 'in-doushou', 'in-billiards', 'talk-held');
+  document.body.classList.remove('in-hall', 'in-senior', 'in-checkers', 'in-gongzhu', 'in-doushou', 'in-billiards', 'in-feixing', 'talk-held');
   inSenior = false;
   inCheckers = false;
   inGongzhu = false;
   inDoushou = false;
   inBilliards = false;
+  inFeixing = false;
+  fx?.close?.();
+  fxHall3d?.setActive(false);
   checkers?.close();
   gz?.close?.();
   doushou?.close?.();
@@ -1396,6 +1454,7 @@ function showGame() {
   gzHall3d?.setActive(false);
   dsHall3d?.setActive(false);
   blHall3d?.setActive(false);
+  fxHall3d?.setActive(false);
   $('tablePanel')?.classList.add('hidden');
   $('playerMenu')?.classList.add('hidden');
   inHall = false;
@@ -1419,7 +1478,7 @@ function initHall3D() {
     hall3dFailed = true;
     return;
   }
-  hall3dPromise = import('./hall3d.js?v=93')
+  hall3dPromise = import('./hall3d.js?v=101')
     .then(({ Hall3D }) => {
       hall3d = new Hall3D(canvas, {
         onSeatClick: (data) => onHall3DSeatClick(data)
@@ -1505,7 +1564,7 @@ function initCheckersHall3D() {
     chkHall3dFailed = true;
     return;
   }
-  chkHall3dPromise = import('./hall3d.js?v=93')
+  chkHall3dPromise = import('./hall3d.js?v=101')
     .then(({ Hall3D }) => {
       chkHall3d = new Hall3D(canvas, {
         game: 'checkers',
@@ -1582,7 +1641,7 @@ function initGzHall3D() {
     gzHall3dFailed = true;
     return;
   }
-  gzHall3dPromise = import('./hall3d.js?v=93')
+  gzHall3dPromise = import('./hall3d.js?v=101')
     .then(({ Hall3D }) => {
       gzHall3d = new Hall3D(canvas, {
         game: 'gongzhu',
@@ -1696,7 +1755,7 @@ function initDsHall3D() {
     dsHall3dFailed = true;
     return;
   }
-  dsHall3dPromise = import('./hall3d.js?v=93')
+  dsHall3dPromise = import('./hall3d.js?v=101')
     .then(({ Hall3D }) => {
       dsHall3d = new Hall3D(canvas, {
         game: 'doushou',
@@ -1771,13 +1830,14 @@ function showDoushouRoom() {
   rtc.reset();
   talkingSeats.clear();
   renderSpeakingNow();
-  document.body.classList.remove('in-hall', 'in-senior', 'in-checkers', 'in-gongzhu', 'in-doushou', 'in-billiards', 'talk-held');
+  document.body.classList.remove('in-hall', 'in-senior', 'in-checkers', 'in-gongzhu', 'in-doushou', 'in-billiards', 'in-feixing', 'talk-held');
   document.body.classList.add('in-doushou', 'in-billiards');
   hall3d?.setActive(false);
   chkHall3d?.setActive(false);
   gzHall3d?.setActive(false);
   dsHall3d?.setActive(false);
   blHall3d?.setActive(false);
+  fxHall3d?.setActive(false);
   checkers?.close();
   gz?.close?.();
   doushou?.close?.();
@@ -1796,6 +1856,7 @@ function showDoushouRoom() {
   $('gongzhuRoom')?.classList.add('hidden');
   $('doushouRoom')?.classList.add('hidden');
   $('billiardsRoom')?.classList.add('hidden');
+  $('feixingRoom')?.classList.add('hidden');
   $('doushouRoom')?.classList.remove('hidden');
   $('modal')?.classList.add('hidden');
   $('tablePanel')?.classList.add('hidden');
@@ -1807,6 +1868,9 @@ function showDoushouRoom() {
   inGongzhu = false;
   inDoushou = false;
   inBilliards = false;
+  inFeixing = false;
+  fx?.close?.();
+  fxHall3d?.setActive(false);
   inDoushou = true;
   doushou?.open();
   initDsHall3D();
@@ -1822,7 +1886,7 @@ function initBlHall3D() {
     blHall3dFailed = true;
     return;
   }
-  blHall3dPromise = import('./hall3d.js?v=93')
+  blHall3dPromise = import('./hall3d.js?v=101')
     .then(({ Hall3D }) => {
       blHall3d = new Hall3D(canvas, {
         game: 'billiards',
@@ -1897,13 +1961,14 @@ function showBilliardsRoom() {
   rtc.reset();
   talkingSeats.clear();
   renderSpeakingNow();
-  document.body.classList.remove('in-hall', 'in-senior', 'in-checkers', 'in-gongzhu', 'in-doushou', 'in-billiards', 'talk-held');
+  document.body.classList.remove('in-hall', 'in-senior', 'in-checkers', 'in-gongzhu', 'in-doushou', 'in-billiards', 'in-feixing', 'talk-held');
   document.body.classList.add('in-billiards');
   hall3d?.setActive(false);
   chkHall3d?.setActive(false);
   gzHall3d?.setActive(false);
   dsHall3d?.setActive(false);
   blHall3d?.setActive(false);
+  fxHall3d?.setActive(false);
   checkers?.close();
   gz?.close?.();
   doushou?.close?.();
@@ -1922,6 +1987,7 @@ function showBilliardsRoom() {
   $('gongzhuRoom')?.classList.add('hidden');
   $('doushouRoom')?.classList.add('hidden');
   $('billiardsRoom')?.classList.add('hidden');
+  $('feixingRoom')?.classList.add('hidden');
   $('billiardsRoom')?.classList.remove('hidden');
   $('modal')?.classList.add('hidden');
   $('tablePanel')?.classList.add('hidden');
@@ -1933,9 +1999,142 @@ function showBilliardsRoom() {
   inGongzhu = false;
   inDoushou = false;
   inBilliards = false;
+  inFeixing = false;
+  fx?.close?.();
+  fxHall3d?.setActive(false);
   inBilliards = true;
   billiards?.open();
   initBlHall3D();
+  orientationGate?.update();
+}
+
+/* ---------- 飞行棋室：3D 大厅 / 房间切换 ---------- */
+function initFxHall3D() {
+  if (fxHall3d || fxHall3dFailed || fxHall3dPromise) return;
+  const canvas = $('fxHall3d');
+  if (!canvas) return;
+  if (!window.WebGLRenderingContext) {
+    fxHall3dFailed = true;
+    updateFxHall3D(latestFxTables);
+    return;
+  }
+  fxHall3dPromise = import('./hall3d.js?v=101')
+    .then(({ Hall3D }) => {
+      fxHall3d = new Hall3D(canvas, {
+        game: 'feixing',
+        seatCount: 4,
+        cols: 2,
+        rows: 2,
+        xGap: 6.2,
+        rowGap: 5.8,
+        labelPrefix: '飞行棋桌',
+        onSeatClick: (data) => onFx3DSeatClick(data)
+      });
+      window.__ddzFxHall3d = fxHall3d;
+      const st = fx?.getState();
+      const view = st?.view || 'hall';
+      if (inFeixing) {
+        fxHall3d.update(latestFxTables, st?.tableState || null);
+        fxHall3d.setActive(view === 'hall');
+      }
+    })
+    .catch((err) => {
+      console.warn('飞行棋 3D 大厅初始化失败，使用 2D 棋桌列表', err);
+      fxHall3dFailed = true;
+      fxHall3d = null;
+      updateFxHall3D(latestFxTables);
+    });
+}
+
+function updateFxHall3D(tbls, state) {
+  if (Array.isArray(tbls)) latestFxTables = tbls;
+  initFxHall3D();
+  const wrap = $('fxHall3dWrap');
+  const grid = $('fxTablesGrid');
+  const use3d = !fxHall3dFailed;
+  wrap?.classList.toggle('hidden', !use3d);
+  grid?.classList.toggle('hidden', use3d);
+  if (!use3d) return;
+  if (fxHall3d) {
+    const st = fx?.getState();
+    fxHall3d.update(latestFxTables, state || st?.tableState || null);
+    fxHall3d.setActive(inFeixing && st?.view === 'hall');
+  }
+}
+
+function onFx3DSeatClick(data) {
+  const st = fx?.getState();
+  const cur = st?.tableState;
+  const mine = !!(cur && cur.you != null && cur.tableId === data.tableId);
+  if (data.player) {
+    if (mine) fx?.showPanel();
+    else toast(`${data.player.name}${data.player.ready ? ' · 已准备' : ''}`, 1800);
+    return;
+  }
+  if (data.phase !== 'lobby') {
+    toast('这张棋桌正在对局中，请选择其他棋桌', 2200);
+    return;
+  }
+  if (!profile) {
+    openAuth();
+    return;
+  }
+  haptics.tap();
+  send({ t: 'fxSit', tableId: data.tableId, seat: data.seat });
+}
+
+function showFeixingRoom() {
+  if (tableState) send({ t: 'leave' });
+  state = null;
+  tableState = null;
+  tablePanelMinimized = false;
+  selected.clear();
+  resetTracking();
+  rtc.reset();
+  talkingSeats.clear();
+  renderSpeakingNow();
+  document.body.classList.remove('in-hall', 'in-senior', 'in-checkers', 'in-gongzhu', 'in-doushou', 'in-billiards', 'in-feixing', 'talk-held');
+  document.body.classList.add('in-feixing');
+  hall3d?.setActive(false);
+  chkHall3d?.setActive(false);
+  gzHall3d?.setActive(false);
+  dsHall3d?.setActive(false);
+  blHall3d?.setActive(false);
+  fxHall3d?.setActive(false);
+  checkers?.close();
+  gz?.close?.();
+  doushou?.close?.();
+  billiards?.close?.();
+  audio.setScene('lobby');
+  audio.setTension(0);
+  for (const v of activeVoices.values()) if (v.timer) clearTimeout(v.timer);
+  activeVoices.clear();
+  closeVoicePanel();
+  closePlayerMenu();
+  gameEl.classList.add('hidden');
+  lobbyEl.classList.remove('hidden');
+  $('seniorHome')?.classList.add('hidden');
+  document.querySelector('#lobby .lobby-card')?.classList.add('hidden');
+  $('checkersRoom')?.classList.add('hidden');
+  $('gongzhuRoom')?.classList.add('hidden');
+  $('doushouRoom')?.classList.add('hidden');
+  $('billiardsRoom')?.classList.add('hidden');
+  $('feixingRoom')?.classList.add('hidden');
+  $('feixingRoom')?.classList.remove('hidden');
+  $('modal')?.classList.add('hidden');
+  $('tablePanel')?.classList.add('hidden');
+  setMatchStatus(false);
+  currentMode = null;
+  inHall = false;
+  inSenior = false;
+  inCheckers = false;
+  inGongzhu = false;
+  inDoushou = false;
+  inBilliards = false;
+  inFeixing = true;
+  fx?.open();
+  fx?.onTables?.({ tables: latestFxTables, online: 0 });
+  initFxHall3D();
   orientationGate?.update();
 }
 
@@ -2032,7 +2231,7 @@ function renderHall() {
       if (p) {
         const av = avatarById(p.avatar || (p.isBot ? 'bot' : DEFAULT_AVATAR));
         seatEl.innerHTML = `
-          <span class="chair-avatar">${av.emoji}</span>
+          <span class="chair-avatar">${avatarImgTag(p.avatar || (p.isBot ? 'bot' : DEFAULT_AVATAR))}</span>
           <span class="chair-info">
             <b>${esc(p.name)}</b>
             <small>Lv.${p.level || 1}${p.isBot ? ' · 电脑' : ''}</small>
@@ -2138,7 +2337,7 @@ function renderTablePanel() {
         if (!p.ready && !p.isBot) tags.push('<span class="tp-tag waiting">未就绪</span>');
         if (talkingSeats.has(p.seat)) tags.push('<span class="tp-tag talking">🎙 说话中</span>');
         box.innerHTML = `
-          <span class="tp-avatar">${av.emoji}</span>
+          <span class="tp-avatar">${avatarImgTag(p.avatar || (p.isBot ? 'bot' : DEFAULT_AVATAR))}</span>
           <b class="tp-name">${esc(p.name)}</b>
           <small class="tp-level">Lv.${p.level || 1}</small>
           <span class="tp-tags">${tags.join('')}</span>
@@ -2266,7 +2465,7 @@ function openPlayerMenu(seat) {
   const av = avatarById(target.avatar || (target.isBot ? 'bot' : DEFAULT_AVATAR));
   card.innerHTML = `
     <div class="pm-head">
-      <span class="pm-avatar">${av.emoji}</span>
+      <span class="pm-avatar">${avatarImgTag(target.avatar || (target.isBot ? 'bot' : DEFAULT_AVATAR))}</span>
       <div class="pm-title">
         <b>${esc(target.name)}</b>
         <small>Lv.${target.level || 1} · ${target.isBot ? '电脑' : '玩家'}</small>
@@ -2416,12 +2615,15 @@ function onTableState(msg) {
   lobbyEl.classList.remove('hidden');
   gameEl.classList.add('hidden');
   document.body.classList.add('in-hall');
-  document.body.classList.remove('in-senior', 'in-checkers', 'in-gongzhu', 'in-doushou', 'in-billiards');
+  document.body.classList.remove('in-senior', 'in-checkers', 'in-gongzhu', 'in-doushou', 'in-billiards', 'in-feixing');
   inSenior = false;
   inCheckers = false;
   inGongzhu = false;
   inDoushou = false;
   inBilliards = false;
+  inFeixing = false;
+  fx?.close?.();
+  fxHall3d?.setActive(false);
   checkers?.close();
   gz?.close?.();
   doushou?.close?.();
@@ -2430,11 +2632,13 @@ function onTableState(msg) {
   gzHall3d?.setActive(false);
   dsHall3d?.setActive(false);
   blHall3d?.setActive(false);
+  fxHall3d?.setActive(false);
   $('seniorHome')?.classList.add('hidden');
   $('checkersRoom')?.classList.add('hidden');
   $('gongzhuRoom')?.classList.add('hidden');
   $('doushouRoom')?.classList.add('hidden');
   $('billiardsRoom')?.classList.add('hidden');
+  $('feixingRoom')?.classList.add('hidden');
   document.querySelector('#lobby .lobby-card')?.classList.remove('hidden');
   $('lobbyHome')?.classList.add('hidden');
   $('hallPanel')?.classList.remove('hidden');
@@ -2720,7 +2924,7 @@ function initUnityDdz() {
   const f = document.createElement('iframe');
   f.className = 'ddz-unity-frame';
   f.title = 'Unity 斗地主 3D 牌桌';
-  f.src = 'unity/index.html?v=100';
+  f.src = 'unity/index.html?v=101';
   f.setAttribute('allow', 'autoplay');
   tableEl.insertBefore(f, tableEl.firstChild);
   ddzUnityFrame = f;
@@ -2780,6 +2984,10 @@ function onDdzUnityMessage(raw, source) {
 }
 
 function initScene3D(preload = false) {
+  if (!DDZ_USE_UNITY) {
+    scene3dPromise = null;
+    return null;
+  }
   if (scene3d) {
     if (!preload) activateScene3D();
     return scene3dPromise;
@@ -2802,7 +3010,7 @@ function initThreeScene3D(preload = false) {
   if (scene3dPromise) return scene3dPromise;
   if (!window.WebGLRenderingContext) return null;
 
-  scene3dPromise = import('./scene3d.js?v=100')
+  scene3dPromise = import('./scene3d.js?v=101')
     .then(({ Scene3D }) => {
       const canvas = $('scene3d');
       if (!canvas) throw new Error('缺少 3D canvas');
@@ -2902,7 +3110,7 @@ function renderSeat(el, p, isActive, s) {
   const av = document.createElement('div');
   av.className = `avatar a${p.seat % 3}`;
   const avInfo = avatarById(p.avatar || (p.isBot ? 'bot' : DEFAULT_AVATAR));
-  av.textContent = avInfo.emoji;
+  av.innerHTML = avatarImgTag(p.avatar || (p.isBot ? 'bot' : DEFAULT_AVATAR));
   av.title = avInfo.name;
   wrap.append(av);
 
@@ -2934,6 +3142,13 @@ function renderSeat(el, p, isActive, s) {
     rb.className = 'role-badge' + (p.role === 'peasant' ? ' peasant' : '');
     rb.textContent = p.role === 'landlord' ? '地主' : '农民';
     line.append(rb);
+  }
+  if (Number.isFinite(p.coins)) {
+    const cs = document.createElement('span');
+    cs.className = 'seat-coins';
+    cs.textContent = p.coins >= 10000 ? `${(p.coins / 10000).toFixed(1)}万` : `${p.coins}`;
+    cs.title = `${p.coins} 撒币`;
+    line.append(cs);
   }
 
   const count = document.createElement('div');
@@ -3040,7 +3255,7 @@ function renderMe(s) {
   const av = $('meAvatar');
   av.className = `avatar a${me.seat % 3}`;
   const myAv = avatarById(me.avatar || DEFAULT_AVATAR);
-  av.textContent = myAv.emoji;
+  av.innerHTML = avatarImgTag(me.avatar || DEFAULT_AVATAR);
   av.title = myAv.name;
   $('meName').textContent = me.name;
   if ($('meLevel')) {
@@ -3230,6 +3445,33 @@ function renderPlayZones(s) {
   }
 }
 
+function layoutHand() {
+  if (!handEl) return;
+  const n = Math.max(1, handEl.children.length);
+  const gameEl2 = document.getElementById('game');
+  const vw = window.innerWidth || 1024;
+  const vh = window.innerHeight || 640;
+  const boxW = Math.max(320, (gameEl2?.clientWidth || vw) * 0.9);
+  let cw = Math.round(Math.max(56, Math.min(96, vh * 0.126, vw * 0.074)));
+  if (document.body.classList.contains('large-text')) cw = Math.round(Math.min(104, cw * 1.08));
+  const ch = Math.round(cw * 1.58);
+  const avail = Math.max(cw, Math.min(boxW, 1240) - 8);
+  const step = n > 1 ? Math.min(cw * 0.62, (avail - cw) / (n - 1)) : cw;
+  handEl.style.setProperty('--card-w', cw + 'px');
+  handEl.style.setProperty('--card-h', ch + 'px');
+  handEl.style.setProperty('--hand-ml', (step - cw).toFixed(1) + 'px');
+  handEl.style.height = (ch + 38) + 'px';
+  if (gameEl2) gameEl2.style.setProperty('--hand-h', ch + 'px');
+}
+
+let handResizeTimer = 0;
+window.addEventListener('resize', () => {
+  clearTimeout(handResizeTimer);
+  handResizeTimer = setTimeout(() => {
+    if (state) layoutHand();
+  }, 80);
+});
+
 function renderHand(animate) {
   if (!state) return;
   handEl.innerHTML = '';
@@ -3248,6 +3490,7 @@ function renderHand(animate) {
     if (animate) card.style.animationDelay = `${Math.min(i, 20) * 0.026}s`;
     handEl.append(card);
   });
+  layoutHand();
   if (scene3d) scene3d.setSelected(selected);
 }
 
@@ -4104,6 +4347,15 @@ function initSeniorHub() {
       if (dsHall3d) dsHall3d.setActive(inDoushou && view === 'hall');
     }
   });
+  fx = createFeixingRoom({
+    send: (msg) => send(msg),
+    toast: (text, ms) => toast(text, ms),
+    haptics,
+    onHallUpdate: (tbls, state) => updateFxHall3D(tbls, state),
+    onViewChange: (view) => {
+      if (fxHall3d) fxHall3d.setActive(inFeixing && view === 'hall');
+    }
+  });
   billiards = createBilliardsRoom({
     send: (msg) => send(msg),
     toast: (text, ms) => toast(text, ms),
@@ -4121,11 +4373,13 @@ function initSeniorHub() {
     checkers?.onUnityMessage?.(d.data, ev.source);
     doushou?.onUnityMessage?.(d.data, ev.source);
     gz?.onUnityMessage?.(d.data, ev.source);
+    fx?.onUnityMessage?.(d.data, ev.source);
   });
   window.__ddzCheckers = checkers;
   window.__ddzGongzhu = gz;
   window.__ddzDoushou = doushou;
   window.__ddzBilliards = billiards;
+  window.__ddzFeixing = fx;
   $('btnRoomDdz')?.addEventListener('click', (e) => {
     e.stopPropagation();
     haptics.tap();
@@ -4171,6 +4425,20 @@ function initSeniorHub() {
       return;
     }
     showBilliardsRoom();
+  });
+  $('btnRoomFeixing')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    haptics.tap();
+    if (!profile) {
+      openAuth();
+      return;
+    }
+    showFeixingRoom();
+  });
+  $('btnFxBack')?.addEventListener('click', () => {
+    haptics.tap();
+    fx?.leave();
+    showSeniorHome();
   });
   $('btnSeniorLogin')?.addEventListener('click', (e) => {
     e.stopPropagation();

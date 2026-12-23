@@ -1,5 +1,5 @@
 // 跳棋游戏室：4 张棋桌 × 6 个座位，在线 2-6 人中国跳棋 + 人机补位。
-import { avatarById } from './shared/avatars.js';
+import { avatarImgTag } from './shared/avatars.js';
 import { audio } from './audio.js';
 
 const ROW_COUNTS = [1, 2, 3, 4, 13, 12, 11, 10, 9, 10, 11, 12, 13, 4, 3, 2, 1];
@@ -110,7 +110,7 @@ const esc = (s) =>
   String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const seatName = (seat) => CHK_COLORS[seat]?.name || `座位${seat + 1}`;
-const avatarEmoji = (id) => avatarById(id || 'panda').emoji;
+const avatarHtml = (id) => avatarImgTag(id);
 const phaseText = (phase) => (phase === 'playing' ? '对局中' : phase === 'ended' ? '结算中' : '等待中');
 
 export function createCheckersRoom({
@@ -186,7 +186,7 @@ export function createCheckersRoom({
     const f = document.createElement('iframe');
     f.className = 'chk-unity-frame';
     f.title = 'Unity 跳棋 3D 棋盘';
-    f.src = 'unity/index.html?v=100';
+    f.src = 'unity/index.html?v=101';
     f.setAttribute('allow', 'autoplay');
     boardWrap.appendChild(f);
     unityFrame = f;
@@ -407,7 +407,7 @@ export function createCheckersRoom({
             const ready = table.phase === 'lobby' && !!p.ready;
             seats.push(`<button type="button" class="chk-table-seat occupied seat-${s}${mine ? ' mine' : ''}${ready ? ' is-ready' : ''}" data-table="${table.id}" data-seat="${s}" data-mine="${mine ? '1' : '0'}">
               <span class="chk-color-dot"></span>
-              <span class="chk-seat-avatar">${esc(avatarEmoji(p.avatar))}</span>
+              <span class="chk-seat-avatar">${avatarHtml(p.avatar)}</span>
               <span class="chk-seat-info"><b>${esc(p.name)}</b><small>${tags.join(' · ') || seatName(s)}</small></span>
               ${ready ? '<span class="chk-seat-ready">已就绪</span>' : ''}
             </button>`);
@@ -458,7 +458,7 @@ export function createCheckersRoom({
           }
           cards.push(`<div class="chk-panel-seat occupied seat-${s}${mine ? ' me' : ''}${ready ? ' is-ready' : ''}">
             <span class="chk-color-dot"></span>
-            <span class="chk-seat-avatar big">${esc(avatarEmoji(p.avatar))}</span>
+            <span class="chk-seat-avatar big">${avatarHtml(p.avatar)}</span>
             <b>${esc(p.name)}</b>
             <small>${seatName(s)}</small>
             <div class="chk-seat-tags">${tags.join('')}</div>
@@ -527,7 +527,7 @@ export function createCheckersRoom({
           const home = p.homeCount || 0;
           return `<div class="chk-player-row seat-${p.seat}${isTurn ? ' active' : ''}${st.you === p.seat ? ' me' : ''}${isWinner ? ' winner' : ''}">
             <span class="chk-color-dot"></span>
-            <span class="chk-player-avatar">${esc(avatarEmoji(p.avatar))}</span>
+            <span class="chk-player-avatar">${avatarHtml(p.avatar)}</span>
             <div class="chk-player-info">
               <div class="chk-player-line"><b>${esc(p.name)}</b>${tags.join('')}</div>
               <div class="chk-player-progress"><i style="width:${Math.min(100, home * 10)}%"></i></div>

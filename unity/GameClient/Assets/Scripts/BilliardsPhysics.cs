@@ -30,11 +30,11 @@ public class SimResult
 /// <summary>台球物理（与网页版 shared/billiards-physics.js 完全一致的规则与数值）。</summary>
 public static class BilliardsPhysics
 {
-    public const double W = 100, H = 50, R = 1.28, POCKET_R = 3.35, MOUTH = 3.55;
+    public const double W = 100, H = 50, R = 1.28, POCKET_R = 3.35, MOUTH = 3.55, POCKET_CAPTURE_K = 0.95;
     public const double MAX_SPEED = 320, FRICTION = 38, STOP_EPS = 1.2;
     public const double CUSHION_E = 0.78, BALL_E = 0.95;
-    public const double DT = 1.0 / 120.0, FRAME_DT = 1.0 / 60.0;
-    public const int MAX_FRAMES = 900;
+    public const double DT = 1.0 / 240.0, FRAME_DT = 1.0 / 60.0;
+    public const int SUBSTEPS = 4, MAX_FRAMES = 900;
     public const double HEAD_X = 25, FOOT_X = 72.5;
     public static readonly double[][] POCKETS = new double[][]
     {
@@ -149,14 +149,40 @@ public static class BilliardsPhysics
 
     private static bool NearPocketMouth(double x, double y)
     {
+        double G = MOUTH;
         if (y < R * 1.6 || y > H - R * 1.6)
         {
-            if (x < MOUTH + R || x > W - MOUTH - R) return true;
-            if (Math.Abs(x - W / 2) < MOUTH + R) return true;
+            if (x <= G || Math.Abs(x - W / 2) <= G || x >= W - G) return true;
         }
         if (x < R * 1.6 || x > W - R * 1.6)
         {
-            if (y < MOUTH + R || y > H - MOUTH - R) return true;
+            if (y <= G || y >= H - G) return true;
+        }
+        return false;
+    }
+
+    // 袋口捕获：捕获圆（略缩小避免吸球）+ 越过库边鼻线的袋口通道判入袋，避免漏捕滚出台面后卡住
+    private static bool PocketAt(double x, double y)
+    {
+        double cr = POCKET_R * POCKET_CAPTURE_K;
+        double r2 = cr * cr;
+        double G = MOUTH;
+        foreach (var p in POCKETS)
+        {
+            double px = p[0], py = p[1];
+            double dx = x - px, dy = y - py;
+            if (dx * dx + dy * dy < r2) return true;
+            double sx = px == 0 ? -1 : (px == W ? 1 : 0);
+            double sy = py == 0 ? -1 : (py == H ? 1 : 0);
+            if (sx == 0)
+            {
+                if (Math.Abs(dx) <= G && dy * sy > 0) return true;
+            }
+            else
+            {
+                if (dx * sx > 0 && Math.Abs(dy) <= G) return true;
+                if (dy * sy > 0 && Math.Abs(dx) <= G) return true;
+            }
         }
         return false;
     }
@@ -186,7 +212,7 @@ public static class BilliardsPhysics
         int frameIdx = -1;
         int firstContact = -1;
         double D = 2 * R, D2 = D * D;
-        int substeps = 2;
+        int substeps = SUBSTEPS;
 
         Func<bool> moving = () =>
         {
@@ -250,12 +276,7 @@ public static class BilliardsPhysics
                 for (int i = 0; i < 16; i++)
                 {
                     if (!active[i]) continue;
-                    bool pocketed = false;
-                    for (int p = 0; p < POCKETS.Length; p++)
-                    {
-                        double ddx = x[i] - POCKETS[p][0], ddy = y[i] - POCKETS[p][1];
-                        if (ddx * ddx + ddy * ddy < POCKET_R * POCKET_R) { pocketed = true; break; }
-                    }
+                    bool pocketed = PocketAt(x[i], y[i]);
                     if (pocketed)
                     {
                         active[i] = false; vx[i] = 0; vy[i] = 0;
@@ -316,13 +337,7 @@ public static class BilliardsPhysics
                     if (!active[i]) continue;
                     if (x[i] < -2 || x[i] > W + 2 || y[i] < -2 || y[i] > H + 2)
                     {
-                        bool pocketed2 = false;
-                        for (int p = 0; p < POCKETS.Length; p++)
-                        {
-                            double ddx = x[i] - POCKETS[p][0], ddy = y[i] - POCKETS[p][1];
-                            double lim = POCKET_R + 2.5;
-                            if (ddx * ddx + ddy * ddy < lim * lim) { pocketed2 = true; break; }
-                        }
+                        bool pocketed2 = PocketAt(x[i], y[i]);
                         if (pocketed2)
                         {
                             active[i] = false; vx[i] = 0; vy[i] = 0;

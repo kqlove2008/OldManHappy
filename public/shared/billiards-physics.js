@@ -7,13 +7,15 @@ export const BL = {
   R: 1.28,
   POCKET_R: 3.35,
   MOUTH: 3.55,
+  POCKET_CAPTURE_K: 0.95,
   MAX_SPEED: 320,
   FRICTION: 38,
   STOP_EPS: 1.2,
   CUSHION_E: 0.78,
   BALL_E: 0.95,
-  DT: 1 / 120,
+  DT: 1 / 240,
   FRAME_DT: 1 / 60,
+  SUBSTEPS: 4,
   MAX_FRAMES: 900,
   HEAD_X: 25,
   FOOT_X: 72.5,
@@ -65,17 +67,46 @@ export function rackBalls() {
   return balls;
 }
 
+// 库边是否在袋口留出通道：仅当球心进入袋口沿库边的 MOUTH 半宽范围才放行
 function nearPocketMouth(x, y) {
-  // 顶边 / 底边
-  if (y < BL.R * 1.6 || y > BL.H - BL.R * 1.6) {
-    if (x < BL.MOUTH + BL.R || x > BL.W - BL.MOUTH - BL.R) return true;
-    if (Math.abs(x - BL.W / 2) < BL.MOUTH + BL.R) return true;
+  const R = BL.R;
+  const G = BL.MOUTH;
+  // 顶边 / 底边（三个袋口：左角、中袋、右角）
+  if (y < R * 1.6 || y > BL.H - R * 1.6) {
+    if (x <= G || Math.abs(x - BL.W / 2) <= G || x >= BL.W - G) return true;
   }
-  // 左边 / 右边
-  if (x < BL.R * 1.6 || x > BL.W - BL.R * 1.6) {
-    if (y < BL.MOUTH + BL.R || y > BL.H - BL.MOUTH - BL.R) return true;
+  // 左边 / 右边（上下角袋）
+  if (x < R * 1.6 || x > BL.W - R * 1.6) {
+    if (y <= G || y >= BL.H - G) return true;
   }
   return false;
+}
+
+// 判定球是否已入袋：
+// 1) 球心进入袋口捕获圆（略小于袋口半径，避免库边球被“吸”进袋）；
+// 2) 球心越过库边鼻线且仍在袋口宽度内（进入袋口喉部），直接落袋，
+//    避免漏捕后飞出球台又被“兜底”弹回造成卡球/瞬移。
+function pocketAt(x, y) {
+  const R2 = BL.POCKET_R * BL.POCKET_R * BL.POCKET_CAPTURE_K * BL.POCKET_CAPTURE_K;
+  const G = BL.MOUTH;
+  for (let k = 0; k < BL.POCKETS.length; k++) {
+    const px = BL.POCKETS[k][0];
+    const py = BL.POCKETS[k][1];
+    const dx = x - px;
+    const dy = y - py;
+    if (dx * dx + dy * dy < R2) return k;
+    const sx = px === 0 ? -1 : px === BL.W ? 1 : 0;
+    const sy = py === 0 ? -1 : py === BL.H ? 1 : 0;
+    if (sx === 0) {
+      // 上下两个中袋
+      if (Math.abs(dx) <= G && dy * sy > 0) return k;
+    } else {
+      // 四个角袋
+      if (dx * sx > 0 && Math.abs(dy) <= G) return k;
+      if (dy * sy > 0 && Math.abs(dx) <= G) return k;
+    }
+  }
+  return -1;
 }
 
 // 给定球位，计算模拟（纯函数，不修改入参）
@@ -128,7 +159,7 @@ export function simulateShot(balls, shot, { recordFrames = true } = {}) {
   };
 
   const dt = BL.DT;
-  const substeps = Math.round(BL.FRAME_DT / BL.DT);
+  const substeps = BL.SUBSTEPS || Math.round(BL.FRAME_DT / BL.DT);
   const moving = () => {
     for (let i = 0; i < 16; i++) {
       if (active[i] && (vx[i] !== 0 || vy[i] !== 0)) return true;
@@ -198,19 +229,10 @@ export function simulateShot(balls, shot, { recordFrames = true } = {}) {
           }
         }
       }
-      // 3) 袋口检测
+      // 3) 袋口检测（先判入袋，再处理未入袋的库边）
       for (let i = 0; i < 16; i++) {
         if (!active[i]) continue;
-        let pocketed = false;
-        for (const [px, py] of BL.POCKETS) {
-          const ddx = x[i] - px;
-          const ddy = y[i] - py;
-          if (ddx * ddx + ddy * ddy < BL.POCKET_R * BL.POCKET_R) {
-            pocketed = true;
-            break;
-          }
-        }
-        if (pocketed) {
+        if (pocketAt(x[i], y[i]) >= 0) {
           active[i] = 0;
           vx[i] = 0;
           vy[i] = 0;
@@ -257,26 +279,15 @@ export function simulateShot(balls, shot, { recordFrames = true } = {}) {
         // 兜底：极端情况下（袋口没捕获却飞出桌外）强制拉回
         if (!active[i]) continue;
         if (x[i] < -2 || x[i] > W + 2 || y[i] < -2 || y[i] > H + 2) {
-          const px = Math.max(R, Math.min(W - R, x[i]));
-          const py = Math.max(R, Math.min(H - R, y[i]));
-          // 先再尝试入袋
-          let pocketed2 = false;
-          for (const [qx, qy] of BL.POCKETS) {
-            const ddx = x[i] - qx;
-            const ddy = y[i] - qy;
-            if (ddx * ddx + ddy * ddy < (BL.POCKET_R + 2.5) * (BL.POCKET_R + 2.5)) {
-              pocketed2 = true;
-              break;
-            }
-          }
-          if (pocketed2) {
+          // 兜底：极端情况下（袋口没捕获却飞出桌外）就近判入袋或复位回库边
+          if (pocketAt(x[i], y[i]) >= 0) {
             active[i] = 0;
             vx[i] = 0;
             vy[i] = 0;
             potted.push(i);
           } else {
-            x[i] = px;
-            y[i] = py;
+            x[i] = Math.max(R, Math.min(W - R, x[i]));
+            y[i] = Math.max(R, Math.min(H - R, y[i]));
             vx[i] = -vx[i] * 0.5;
             vy[i] = -vy[i] * 0.5;
           }

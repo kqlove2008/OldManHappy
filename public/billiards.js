@@ -1,8 +1,8 @@
 // 台球室：6 个大厅 × 4 张 3D 台球桌 × 2 个座位（简化中式八球）。
 // 对局使用 Three.js 3D 球桌场景（billiards3d.js），WebGL 不可用时退回 2D 画布。
-import { avatarById } from './shared/avatars.js';
+import { avatarImgTag } from './shared/avatars.js';
 import { audio } from './audio.js';
-import { BL, ballGroup, cloneBalls } from './shared/billiards-physics.js?v=98';
+import { BL, ballGroup, cloneBalls } from './shared/billiards-physics.js?v=101';
 
 const SEAT_COUNT = 2;
 const SIDE_NAME = ['1 号位', '2 号位'];
@@ -13,7 +13,7 @@ const BALL_COLORS = {
   9: '#f2bc16', 10: '#1f57d6', 11: '#d92b2b', 12: '#7a2fc2', 13: '#ef6f16',
   14: '#128a4c', 15: '#7c1f24'
 };
-const avatarEmoji = (id) => avatarById(id || 'tiger').emoji;
+const avatarHtml = (id) => avatarImgTag(id);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const phaseText = (phase) => (phase === 'playing' ? '对局中' : phase === 'ended' ? '结算中' : '等待中');
 const isStripe = (id) => id >= 9 && id <= 15;
@@ -187,7 +187,7 @@ export function createBilliardsRoom({ send, toast, haptics, onHallUpdate, onView
       return;
     }
     engineLoading = true;
-    import('./billiards3d.js?v=98')
+    import('./billiards3d.js?v=101')
       .then(({ Billiards3D }) => {
         engineLoading = false;
         engine = new Billiards3D(canvas, { onEvent: onPoolEvent });
@@ -220,7 +220,7 @@ export function createBilliardsRoom({ send, toast, haptics, onHallUpdate, onView
     const f = document.createElement('iframe');
     f.className = 'bl-unity-frame';
     f.title = 'Unity 台球 3D';
-    f.src = 'unity/index.html?v=100';
+    f.src = 'unity/index.html?v=101';
     f.setAttribute('allow', 'autoplay');
     wrap.appendChild(f);
     unityFrame = f;
@@ -438,7 +438,7 @@ export function createBilliardsRoom({ send, toast, haptics, onHallUpdate, onView
             const ready = table.phase === 'lobby' && p.ready;
             seats.push(`<button type="button" class="chk-table-seat bl-table-seat occupied seat-${s} ${sideCls}${mine ? ' mine' : ''}${ready ? ' is-ready' : ''}" data-table="${table.id}" data-seat="${s}">
               <span class="bl-color-dot"></span>
-              <span class="chk-seat-avatar">${esc(avatarEmoji(p.avatar))}</span>
+              <span class="chk-seat-avatar">${avatarHtml(p.avatar)}</span>
               <span class="chk-seat-info"><b>${esc(p.name)}</b><small>${SIDE_NAME[s]}${p.isBot ? ' · 电脑' : ready ? ' · 已就绪' : ''}</small></span>
               ${ready ? '<span class="chk-seat-ready">已就绪</span>' : ''}
             </button>`);
@@ -481,7 +481,7 @@ export function createBilliardsRoom({ send, toast, haptics, onHallUpdate, onView
           if (st.phase === 'lobby' && !ready && !p.isBot) tags.push('<span class="chk-tag">未准备</span>');
           cards.push(`<div class="chk-panel-seat occupied seat-${s} ${sideCls}${mine ? ' me' : ''}${ready ? ' is-ready' : ''}">
             <span class="bl-color-dot"></span>
-            <span class="chk-seat-avatar big">${esc(avatarEmoji(p.avatar))}</span>
+            <span class="chk-seat-avatar big">${avatarHtml(p.avatar)}</span>
             <b>${esc(p.name)}</b>
             <small>${SIDE_NAME[s]}${s === 0 ? ' · 先开球' : ''}</small>
             <div class="chk-seat-tags">${tags.join('')}</div>
@@ -546,7 +546,7 @@ export function createBilliardsRoom({ send, toast, haptics, onHallUpdate, onView
                 ? `${GROUP_LABEL[p.group]} · 打 8 号`
                 : `${GROUP_LABEL[p.group]} · 剩 ${p.remaining} 颗`;
           return `<span class="bl-score-chip bl-${side}${p.seat === you ? ' me' : ''}${isTurn ? ' active-turn' : ''}${st.phase === 'ended' && st.winnerSeat === p.seat ? ' winner' : ''}">
-            <span class="bl-score-avatar">${esc(avatarEmoji(p.avatar))}</span>
+            <span class="bl-score-avatar">${avatarHtml(p.avatar)}</span>
             <b>${esc(p.name)}${p.seat === you ? '（你）' : ''}</b>
             <em>${gtxt}</em>
             ${isTurn ? '<span class="bl-turn-tag">击球中</span>' : ''}
@@ -581,7 +581,7 @@ export function createBilliardsRoom({ send, toast, haptics, onHallUpdate, onView
             if (p.remaining === 0) balls.push('<span class="bl-mini-ball eight" title="8 号球">8</span>');
           }
           return `<div class="bl-player-card bl-${side}${p.seat === you ? ' me' : ''}${isTurn ? ' active' : ''}${isWinner ? ' winner' : ''}">
-            <span class="bl-player-avatar">${esc(avatarEmoji(p.avatar))}</span>
+            <span class="bl-player-avatar">${avatarHtml(p.avatar)}</span>
             <div class="bl-player-info">
               <div class="bl-player-line"><b>${esc(p.name)}</b>${tags.join('')}</div>
               <small>${SIDE_NAME[p.seat]} · ${groupTxt}</small>

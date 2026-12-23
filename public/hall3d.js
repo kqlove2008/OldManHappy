@@ -1,6 +1,8 @@
 ﻿// 大厅 3D 牌桌场景：8 张圆桌 + 每桌 3 把椅子，点击椅子入座
 import * as THREE from './vendor/three.module.js';
-import { avatarById, DEFAULT_AVATAR } from './shared/avatars.js';
+import { AVATARS, avatarById, DEFAULT_AVATAR, canonicalAvatarId } from './shared/avatars.js';
+import { GLTFLoader } from './vendor/GLTFLoader.js?v=101';
+import { clone as cloneSkeleton } from './vendor/SkeletonUtils.js?v=101';
 
 function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
@@ -23,33 +25,6 @@ function disposeSprites(root) {
   });
   for (const m of mats) m.dispose?.();
   for (const t of maps) t.dispose?.();
-}
-
-function makeAvatarSprite(emoji, ready, isBot) {
-  const c = document.createElement('canvas');
-  c.width = 160;
-  c.height = 160;
-  const ctx = c.getContext('2d');
-  const g = ctx.createRadialGradient(80, 58, 10, 80, 80, 76);
-  g.addColorStop(0, isBot ? '#2c4468' : '#3f4566');
-  g.addColorStop(1, '#0a1224');
-  ctx.fillStyle = g;
-  ctx.beginPath();
-  ctx.arc(80, 80, 70, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.lineWidth = 7;
-  ctx.strokeStyle = ready ? '#8ff5bc' : isBot ? '#a8c8ff' : '#ffda7a';
-  ctx.stroke();
-  ctx.font = '76px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(emoji, 80, 86);
-  const tex = new THREE.CanvasTexture(c);
-  if ('colorSpace' in tex) tex.colorSpace = THREE.SRGBColorSpace;
-  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false });
-  const sp = new THREE.Sprite(mat);
-  sp.scale.set(0.78, 0.78, 1);
-  return sp;
 }
 
 function makeEmptySprite() {
@@ -78,10 +53,11 @@ function makeEmptySprite() {
   return sp;
 }
 
-function makeLabelSprite(text, { bg = 'rgba(4, 11, 26, 0.94)', color = '#fff3cf', border = 'rgba(255, 209, 102, 0.88)', fontSize = 38, scaleX = 1.0 } = {}) {
+function makeLabelSprite(text, { bg = 'rgba(4, 11, 26, 0.94)', color = '#fff3cf', border = 'rgba(255, 209, 102, 0.88)', fontSize = 38, scaleX = 1.0, sub = '' } = {}) {
   const c = document.createElement('canvas');
   c.width = 512;
-  c.height = 160;
+  const tall = !!sub;
+  c.height = tall ? 252 : 160;
   const ctx = c.getContext('2d');
   const family = '"Microsoft YaHei","PingFang SC",sans-serif';
   let fs = fontSize;
@@ -95,63 +71,45 @@ function makeLabelSprite(text, { bg = 'rgba(4, 11, 26, 0.94)', color = '#fff3cf'
   }
   const w = Math.min(480, Math.max(120, tw + 64));
   const x = (512 - w) / 2;
-  roundRect(ctx, x, 22, w, 116, 58);
-  ctx.fillStyle = bg;
-  ctx.fill();
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = border;
-  ctx.stroke();
-  ctx.fillStyle = color;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(text, 256, 82);
+  if (tall) {
+    roundRect(ctx, x, 12, w, 108, 54);
+    ctx.fillStyle = bg;
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = border;
+    ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, 256, 68);
+    // 已就绪副标签（并入同一精灵，避免与昵称/人物重叠）
+    ctx.font = `700 46px ${family}`;
+    const sw = ctx.measureText(sub).width + 70;
+    roundRect(ctx, (512 - sw) / 2, 136, sw, 84, 42);
+    ctx.fillStyle = 'rgba(6, 40, 46, 0.94)';
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(127, 243, 214, 0.82)';
+    ctx.stroke();
+    ctx.fillStyle = '#b9fff1';
+    ctx.fillText(sub, 256, 180);
+  } else {
+    roundRect(ctx, x, 22, w, 116, 58);
+    ctx.fillStyle = bg;
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = border;
+    ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, 256, 82);
+  }
   const tex = new THREE.CanvasTexture(c);
   if ('colorSpace' in tex) tex.colorSpace = THREE.SRGBColorSpace;
   const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false });
   const sp = new THREE.Sprite(mat);
-  sp.scale.set(scaleX, scaleX * 0.3125, 1);
-  return sp;
-}
-
-function makeReadySprite(scale = 1) {
-  const c = document.createElement('canvas');
-  c.width = 512;
-  c.height = 192;
-  const ctx = c.getContext('2d');
-  ctx.shadowColor = 'rgba(0,0,0,.55)';
-  ctx.shadowBlur = 18;
-  ctx.shadowOffsetY = 8;
-  const g = ctx.createLinearGradient(0, 22, 0, 170);
-  g.addColorStop(0, 'rgba(228,255,247,0.40)');
-  g.addColorStop(0.5, 'rgba(28,86,92,0.82)');
-  g.addColorStop(1, 'rgba(6,32,46,0.92)');
-  roundRect(ctx, 34, 22, 444, 148, 74);
-  ctx.fillStyle = g;
-  ctx.fill();
-  ctx.shadowColor = 'transparent';
-  ctx.shadowBlur = 0;
-  ctx.shadowOffsetY = 0;
-  ctx.lineWidth = 8;
-  ctx.strokeStyle = 'rgba(190,255,240,0.92)';
-  ctx.stroke();
-  roundRect(ctx, 46, 34, 420, 124, 62);
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = 'rgba(255,255,255,0.38)';
-  ctx.stroke();
-  ctx.font = '900 92px "Microsoft YaHei","PingFang SC",sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.lineWidth = 8;
-  ctx.strokeStyle = 'rgba(3,28,34,0.7)';
-  ctx.strokeText('已就绪', 256, 100);
-  ctx.fillStyle = '#f4fffb';
-  ctx.fillText('已就绪', 256, 100);
-  const tex = new THREE.CanvasTexture(c);
-  if ('colorSpace' in tex) tex.colorSpace = THREE.SRGBColorSpace;
-  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false });
-  const sp = new THREE.Sprite(mat);
-  sp.renderOrder = 8;
-  sp.scale.set(1.78 * scale, 0.6675 * scale, 1);
+  sp.scale.set(scaleX, scaleX * (tall ? 0.492 : 0.3125), 1);
   return sp;
 }
 
@@ -277,33 +235,6 @@ function makeTableDecal(game) {
   return tex;
 }
 
-const X_GAP = 4.5;
-const ROW_GAP = 4.4;
-const TABLE_POS = [];
-for (let i = 0; i < 8; i++) {
-  const col = i % 4;
-  const row = Math.floor(i / 4);
-  TABLE_POS.push({ x: (col - 1.5) * X_GAP, z: row === 0 ? -ROW_GAP / 2 : ROW_GAP / 2 });
-}
-const SEAT_ANGLES = [Math.PI / 2, Math.PI * 7 / 6, Math.PI * 11 / 6];
-
-// 虚拟形象 → 3D 人物配色 / 头饰
-const CHARACTER_STYLES = {
-  tiger:   { skin: '#f2c9a0', hair: '#dd7a2c', shirt: '#d96a2b', pants: '#2b3340', accessory: 'ears', acc: '#8a4a1f' },
-  panda:   { skin: '#f4e8dc', hair: '#1f2328', shirt: '#f0f0f0', pants: '#2a2d32', accessory: 'roundEars', acc: '#1f2328' },
-  fox:     { skin: '#f6d3b0', hair: '#d9712a', shirt: '#e8953a', pants: '#3b2a20', accessory: 'ears', acc: '#f0a050' },
-  rabbit:  { skin: '#f8dcc6', hair: '#ead6de', shirt: '#f49ab8', pants: '#5a3b4a', accessory: 'longEars', acc: '#f6c1d4' },
-  frog:    { skin: '#cfe6a8', hair: '#5aa845', shirt: '#58a94d', pants: '#2d4d2b', accessory: 'frogEyes', acc: '#78c85a' },
-  monkey:  { skin: '#c98b58', hair: '#7a4a2a', shirt: '#b67a3c', pants: '#4a2f22', accessory: 'sideEars', acc: '#7a4a2a' },
-  lion:    { skin: '#f0c28f', hair: '#d98b2b', shirt: '#d9a441', pants: '#5a3a20', accessory: 'mane', acc: '#c97a22' },
-  koala:   { skin: '#d9dde2', hair: '#8d949e', shirt: '#aeb7c2', pants: '#4b5360', accessory: 'roundEars', acc: '#9aa2ad' },
-  penguin: { skin: '#f0e6da', hair: '#1f242b', shirt: '#22272f', pants: '#1b1f25', accessory: 'penguin', acc: '#f2f2f2' },
-  unicorn: { skin: '#f6d9e8', hair: '#c99bf5', shirt: '#b78cff', pants: '#5a4b8a', accessory: 'horn', acc: '#ffd76a' },
-  whale:   { skin: '#cfe2f5', hair: '#4f8fd9', shirt: '#4a8bd8', pants: '#2b3f63', accessory: 'spout', acc: '#a8d8ff' },
-  dragon:  { skin: '#d8e6a8', hair: '#3d8a4a', shirt: '#3f8f4f', pants: '#2a4a30', accessory: 'horns', acc: '#e0c15a' },
-  bot:     { skin: '#8e9bae', hair: '#5a6673', shirt: '#566273', pants: '#3c4654', accessory: 'robot', acc: '#9fb3c8' }
-};
-
 export class Hall3D {
   constructor(canvas, opts = {}) {
     this.canvas = canvas;
@@ -319,7 +250,6 @@ export class Hall3D {
     this.zoom = Math.max(0.4, Math.min(2, Number(opts.zoom) || 1));
     this.camDir = new THREE.Vector3(0, Number(opts.camY) || 0.74, Number(opts.camZ) || 0.78).normalize();
     this.seatRadius = Number(opts.seatRadius) || (this.seatCount >= 6 ? 1.78 : this.seatCount >= 4 ? 1.72 : 1.66);
-    this.readyScale = this.seatCount >= 6 ? 1.16 : this.seatCount >= 4 ? 1.26 : 1.36;
     this.baseCols = this.cols;
     this.baseRows = this.rows;
     this.baseXGap = this.xGap;
@@ -385,24 +315,7 @@ export class Hall3D {
       chairBack: new THREE.BoxGeometry(0.58, 0.58, 0.11),
       backTrim: new THREE.BoxGeometry(0.62, 0.07, 0.06),
       chairLeg: new THREE.CylinderGeometry(0.06, 0.08, 0.42, 10),
-      ring: new THREE.RingGeometry(1.34, 1.42, 48),
-      head: new THREE.SphereGeometry(0.2, 20, 16),
-      hairCap: new THREE.SphereGeometry(0.212, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.55),
-      torso: new THREE.CylinderGeometry(0.17, 0.23, 0.42, 16),
-      arm: new THREE.CylinderGeometry(0.052, 0.058, 0.32, 8),
-      leg: new THREE.CylinderGeometry(0.073, 0.078, 0.3, 8),
-      hand: new THREE.SphereGeometry(0.068, 10, 8),
-      eye: new THREE.SphereGeometry(0.024, 8, 8),
-      mouth: new THREE.BoxGeometry(0.06, 0.016, 0.01),
-      earCone: new THREE.ConeGeometry(0.085, 0.17, 10),
-      earRound: new THREE.SphereGeometry(0.085, 12, 10),
-      longEar: new THREE.CapsuleGeometry(0.045, 0.18, 5, 8),
-      mane: new THREE.TorusGeometry(0.205, 0.068, 8, 20),
-      horn: new THREE.ConeGeometry(0.052, 0.22, 8),
-      robotHead: new THREE.BoxGeometry(0.32, 0.27, 0.26),
-      antenna: new THREE.CylinderGeometry(0.012, 0.012, 0.16, 6),
-      antennaBall: new THREE.SphereGeometry(0.04, 10, 8),
-      halo: new THREE.TorusGeometry(0.35, 0.025, 8, 32)
+      ring: new THREE.RingGeometry(1.34, 1.42, 48)
     };
     this.matCache = new Map();
     this.dimMatCache = new Map();
@@ -424,6 +337,12 @@ export class Hall3D {
     this.raycaster = new THREE.Raycaster();
     this.pointer = new THREE.Vector2();
     this.clickables = [];
+    this.characters = [];
+    this.avatarGlbs = new Map();
+    this.avatarGlbPromises = new Map();
+    this.gltfLoader = new GLTFLoader();
+    this._avatarRefreshTimer = 0;
+    for (const a of AVATARS) this.loadAvatarGlb(a.id);
     this.mouseTarget = new THREE.Vector2(0, 0);
     this.mouseSmooth = new THREE.Vector2(0, 0);
     this.time = 0;
@@ -488,6 +407,7 @@ export class Hall3D {
       disposeSprites(this.tableRoot);
       this.tableRoot.clear();
       this.clickables = [];
+      this.characters = [];
       for (let i = 0; i < this.tables.length && i < this.tablePos.length; i++) {
         this.buildTable(this.tables[i], i);
       }
@@ -558,6 +478,7 @@ export class Hall3D {
     disposeSprites(this.tableRoot);
     this.tableRoot.clear();
     this.clickables = [];
+    this.characters = [];
     for (let i = 0; i < this.tables.length && i < this.tablePos.length; i++) {
       this.buildTable(this.tables[i], i);
     }
@@ -597,79 +518,157 @@ export class Hall3D {
     return m;
   }
 
-  buildCharacter(player, chair, info, dimmed = false) {
-    const av = avatarById(player.avatar || (player.isBot ? 'bot' : DEFAULT_AVATAR));
-    const st = CHARACTER_STYLES[av.id] || CHARACTER_STYLES.tiger;
-    const root = new THREE.Group();
-    const add = (mesh, pos, rot) => {
-      mesh.position.set(pos[0], pos[1], pos[2]);
-      if (rot) mesh.rotation.set(rot[0], rot[1], rot[2]);
-      mesh.userData = info;
-      root.add(mesh);
-      this.clickables.push(mesh);
-      return mesh;
-    };
-    const g = this.geo;
-    const M = (color, opts) => (dimmed ? this.dimMat(color, opts) : this.colorMat(color, opts));
-
-    if (st.accessory === 'robot') {
-      // 机器人：金属方头 + 天线 + 发光眼睛
-      add(new THREE.Mesh(g.torso, M(st.shirt, { metal: 0.55, rough: 0.35 })), [0, 0.94, 0.02]);
-      add(new THREE.Mesh(g.robotHead, M(st.skin, { metal: 0.65, rough: 0.3 })), [0, 1.4, 0.03]);
-      add(new THREE.Mesh(g.eye, M('#7fe3ff', { emissive: '#3bc9ff', ei: 1.4, rough: 0.2 })), [-0.075, 1.43, 0.175]);
-      add(new THREE.Mesh(g.eye, M('#7fe3ff', { emissive: '#3bc9ff', ei: 1.4, rough: 0.2 })), [0.075, 1.43, 0.175]);
-      add(new THREE.Mesh(g.antenna, M('#b7c3d4', { metal: 0.7 })), [0, 1.64, 0]);
-      add(new THREE.Mesh(g.antennaBall, M('#ff9c8f', { emissive: '#ff6b5a', ei: 1.2 })), [0, 1.74, 0]);
-    } else {
-      // 身体与头
-      const torso = add(new THREE.Mesh(g.torso, M(st.shirt)), [0, 0.93, 0.02]);
-      torso.scale.set(1, 1, 0.84);
-      add(new THREE.Mesh(g.head, M(st.skin, { rough: 0.72 })), [0, 1.37, 0.04]);
-      const hair = add(new THREE.Mesh(g.hairCap, M(st.hair, { rough: 0.8 })), [0, 1.385, 0.025]);
-      hair.rotation.x = -0.16;
-      // 眼睛 / 嘴
-      add(new THREE.Mesh(g.eye, M('#1d2a26', { rough: 0.35 })), [-0.07, 1.405, 0.222]);
-      add(new THREE.Mesh(g.eye, M('#1d2a26', { rough: 0.35 })), [0.07, 1.405, 0.222]);
-      add(new THREE.Mesh(g.mouth, M('#b8564f')), [0, 1.315, 0.232]);
-
-      // 手臂搭在桌边、腿坐在椅子上
-      for (const s of [-1, 1]) {
-        add(new THREE.Mesh(g.arm, M(st.shirt)), [s * 0.23, 1.02, 0.13], [1.1, 0, s * -0.12]);
-        add(new THREE.Mesh(g.hand, M(st.skin)), [s * 0.24, 0.88, 0.31]);
-        add(new THREE.Mesh(g.leg, M(st.pants)), [s * 0.105, 0.58, 0.18], [Math.PI / 2, 0, 0]);
-        add(new THREE.Mesh(g.hand, M('#2a2320', { rough: 0.5 })), [s * 0.105, 0.56, 0.35]);
-      }
-
-      // 头饰：全部是有体积的 3D 部件
-      const accMat = M(st.acc, { rough: 0.72 });
-      const acc = st.accessory;
-      if (acc === 'ears') {
-        for (const s of [-1, 1]) add(new THREE.Mesh(g.earCone, accMat), [s * 0.13, 1.59, -0.01], [0, 0, s * -0.25]);
-      } else if (acc === 'roundEars') {
-        for (const s of [-1, 1]) add(new THREE.Mesh(g.earRound, accMat), [s * 0.165, 1.55, -0.01]);
-      } else if (acc === 'longEars') {
-        for (const s of [-1, 1]) add(new THREE.Mesh(g.longEar, accMat), [s * 0.085, 1.74, -0.04], [0.08, 0, s * -0.12]);
-      } else if (acc === 'sideEars') {
-        for (const s of [-1, 1]) add(new THREE.Mesh(g.earRound, accMat), [s * 0.205, 1.4, 0.01]);
-      } else if (acc === 'frogEyes') {
-        for (const s of [-1, 1]) {
-          add(new THREE.Mesh(g.earRound, M(st.acc)), [s * 0.12, 1.58, 0.03]);
-          add(new THREE.Mesh(g.eye, M('#102016')), [s * 0.12, 1.59, 0.115]);
+  // 加载真实 3D 人物 GLB（Ready Player Me 示例人物模型）
+  loadAvatarGlb(id) {
+    if (this.avatarGlbs.has(id)) return Promise.resolve(this.avatarGlbs.get(id));
+    if (this.avatarGlbPromises.has(id)) return this.avatarGlbPromises.get(id);
+    const pr = new Promise((resolve) => {
+      this.gltfLoader.load(`models/avatars/${id}.glb`, (gltf) => {
+        gltf.scene.traverse((o) => {
+          if (o.isMesh || o.isSkinnedMesh) {
+            o.frustumCulled = false;
+            o.castShadow = false;
+            o.receiveShadow = false;
+            if (o.material) {
+              o.material.envMapIntensity = 0.7;
+              const mats = Array.isArray(o.material) ? o.material : [o.material];
+              for (const m of mats) { if (m.map) m.map.colorSpace = THREE.SRGBColorSpace; m.needsUpdate = true; }
+            }
+          }
+        });
+        this.avatarGlbs.set(id, gltf);
+        this.avatarGlbPromises.delete(id);
+        if (this.tables && this.tables.length) {
+          clearTimeout(this._avatarRefreshTimer);
+          this._avatarRefreshTimer = setTimeout(() => {
+            if (this.active && this.tables && this.tables.length) this.update(this.tables, this.tableState);
+          }, 40);
         }
-      } else if (acc === 'mane') {
-        const mane = add(new THREE.Mesh(g.mane, accMat), [0, 1.39, 0.01]);
-        mane.rotation.x = Math.PI / 2;
-      } else if (acc === 'horn') {
-        add(new THREE.Mesh(g.horn, M(st.acc, { metal: 0.5, emissive: '#7a5410', ei: 0.5 })), [0, 1.66, 0.04], [-0.12, 0, 0]);
-      } else if (acc === 'horns') {
-        for (const s of [-1, 1]) add(new THREE.Mesh(g.horn, accMat), [s * 0.11, 1.6, 0], [0, 0, s * -0.35]);
-      } else if (acc === 'spout') {
-        const sp = add(new THREE.Mesh(g.halo, M(st.acc, { transparent: true, opacity: 0.75, emissive: '#2b6fb8', ei: 0.6 })), [0, 1.73, 0.02]);
-        sp.rotation.x = Math.PI / 2;
-      }
+        resolve(gltf);
+      }, undefined, () => {
+        this.avatarGlbPromises.delete(id);
+        resolve(null);
+      });
+    });
+    this.avatarGlbPromises.set(id, pr);
+    return pr;
+  }
+
+  // 用世界（模型局部）目标方向旋转骨骼，兼容不同骨骼局部轴
+  _aimBone(root, boneName, childName, target) {
+    const bone = root.getObjectByName(boneName);
+    const child = root.getObjectByName(childName);
+    if (!bone || !child || !bone.parent) return;
+    root.updateMatrixWorld(true);
+    const bp = bone.getWorldPosition(new THREE.Vector3());
+    const cp = child.getWorldPosition(new THREE.Vector3());
+    const cur = cp.sub(bp).normalize();
+    const tgt = new THREE.Vector3(target[0], target[1], target[2]).normalize();
+    const q = new THREE.Quaternion().setFromUnitVectors(cur, tgt);
+    const pq = bone.parent.getWorldQuaternion(new THREE.Quaternion());
+    const local = bone.quaternion.clone();
+    bone.quaternion.copy(pq.clone().invert()).multiply(q).multiply(pq).multiply(local);
+    root.updateMatrixWorld(true);
+  }
+
+  // 把 Mixamo/RPM 人物 A 字站姿的双臂自然放下
+  relaxArms(root) {
+    root.updateMatrixWorld(true);
+    this._aimBone(root, 'LeftArm', 'LeftForeArm', [0.16, -1, 0.05]);
+    this._aimBone(root, 'RightArm', 'RightForeArm', [-0.16, -1, 0.05]);
+    root.updateMatrixWorld(true);
+  }
+
+  // 坐在椅子上的姿势：大腿向前平放、小腿自然下垂、双手搭在腿上
+  // 必须在 model 未挂到任何带旋转的父节点前调用（此时模型局部坐标轴 = 世界轴，+Z 为人物正前方）
+  sitPose(root) {
+    this.relaxArms(root);
+    this._aimBone(root, 'LeftUpLeg', 'LeftLeg', [0.16, -0.22, 1]);
+    this._aimBone(root, 'RightUpLeg', 'RightLeg', [-0.16, -0.22, 1]);
+    this._aimBone(root, 'LeftLeg', 'LeftFoot', [0.02, -1, -0.08]);
+    this._aimBone(root, 'RightLeg', 'RightFoot', [-0.02, -1, -0.08]);
+    this._aimBone(root, 'LeftFoot', 'LeftToeBase', [0.04, -0.12, 1]);
+    this._aimBone(root, 'RightFoot', 'RightToeBase', [-0.04, -0.12, 1]);
+    // 上臂略向前垂，前臂向腿面收拢
+    this._aimBone(root, 'LeftArm', 'LeftForeArm', [0.2, -0.9, 0.3]);
+    this._aimBone(root, 'RightArm', 'RightForeArm', [-0.2, -0.9, 0.3]);
+    this._aimBone(root, 'LeftForeArm', 'LeftHand', [-0.22, -0.42, 1]);
+    this._aimBone(root, 'RightForeArm', 'RightHand', [0.22, -0.42, 1]);
+    root.updateMatrixWorld(true);
+  }
+
+  buildCharacter(player, chair, info, dimmed = false) {
+    const av = avatarById(player.avatar || (player.isBot ? 'boy_sunny' : DEFAULT_AVATAR));
+    const id = canonicalAvatarId(av.id);
+    const ready = !!player.ready;
+    const holder = new THREE.Group();
+    holder.position.set(0, 0.64, -0.03);
+    chair.add(holder);
+    const build = (gltf) => {
+      if (!gltf || !gltf.scene) return;
+      if (!holder.parent) return;
+      const model = cloneSkeleton(gltf.scene);
+      model.scale.setScalar(0.99);
+      model.updateMatrixWorld(true);
+      this.sitPose(model);
+      // 把骨盆对准椅面高度，并让臀部落在椅面前缘内侧
+      const hips = model.getObjectByName('Hips');
+      const hp = hips ? hips.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3(0, 0.64, 0);
+      const basePos = { x: -hp.x, y: 0.64 - hp.y, z: -0.03 - hp.z };
+      holder.position.set(basePos.x, basePos.y, basePos.z);
+      model.traverse((o) => {
+        if (o.isMesh || o.isSkinnedMesh) {
+          o.userData = info;
+          this.clickables.push(o);
+          o.frustumCulled = false;
+        }
+      });
+      holder.add(model);
+      const head = model.getObjectByName('Head');
+      const spine = model.getObjectByName('Spine2') || model.getObjectByName('Spine1') || model.getObjectByName('Spine');
+      const arms = [model.getObjectByName('LeftArm'), model.getObjectByName('RightArm')];
+      const base = {
+        headQ: head ? head.quaternion.clone() : null,
+        spineQ: spine ? spine.quaternion.clone() : null,
+        armQs: arms.map((a) => (a ? a.quaternion.clone() : null)),
+        phase: ((Number(info.tableId) || 0) * 0.73 + (Number(info.seat) || 0) * 1.61) % 6.28
+      };
+      const qTmp = new THREE.Quaternion();
+      const eTmp = new THREE.Euler();
+      this.characters.push({
+        update: (t) => {
+          const tt = t + base.phase;
+          // 呼吸 / 轻微重心晃动
+          holder.position.y = basePos.y + Math.sin(tt * 1.6) * 0.006;
+          holder.rotation.z = Math.sin(tt * 0.7) * 0.01;
+          if (head && base.headQ) {
+            eTmp.set(Math.sin(tt * 0.85 + 0.4) * 0.035, Math.sin(tt * 0.55) * 0.16, Math.sin(tt * 0.4) * 0.025);
+            head.quaternion.copy(base.headQ).multiply(qTmp.setFromEuler(eTmp));
+          }
+          if (spine && base.spineQ) {
+            eTmp.set(Math.sin(tt * 1.6) * 0.018, Math.sin(tt * 0.5) * 0.06, Math.sin(tt * 0.7) * 0.015);
+            spine.quaternion.copy(base.spineQ).multiply(qTmp.setFromEuler(eTmp));
+          }
+          arms.forEach((arm, i) => {
+            if (!arm || !base.armQs[i]) return;
+            eTmp.set(Math.sin(tt * 1.3 + i * 1.7) * 0.05, 0, Math.sin(tt * 0.9 + i) * 0.025);
+            arm.quaternion.copy(base.armQs[i]).multiply(qTmp.setFromEuler(eTmp));
+          });
+        }
+      });
+    };
+    if (this.avatarGlbs.has(id)) build(this.avatarGlbs.get(id));
+    else {
+      // 模型还在加载：临时显示一个简洁的占位剪影，加载完成后重建大厅
+      const mat = this.colorMat(av.id === 'girl_pink' ? '#f05a8c' : av.id === 'girl_blue' ? '#4c8df7' : av.id === 'girl_elegant' ? '#b78cff' : '#3f7fe6', { rough: 0.55 });
+      const ph = new THREE.Mesh(new THREE.CapsuleGeometry(0.24, 0.62, 4, 10), mat);
+      ph.position.set(0, 0.86, 0.03);
+      ph.userData = info;
+      holder.add(ph);
+      this.clickables.push(ph);
+      this.loadAvatarGlb(id).then(() => {});
     }
-    chair.add(root);
-    return root;
+    return holder;
   }
 
   buildTable(t, index) {
@@ -717,10 +716,10 @@ export class Hall3D {
         border: isMine ? 'rgba(255,224,140,0.95)' : 'rgba(255,209,102,0.55)',
         bg: 'rgba(4, 16, 28, 0.94)',
         fontSize: 84,
-        scaleX: this.seatCount >= 4 ? 2.25 : 2.5
+        scaleX: this.seatCount >= 4 ? 1.95 : 2.25
       }
     );
-    label.position.set(0, 1.36, 0.02);
+    label.position.set(0, 1.16, -0.3);
     g.add(label);
 
     for (let s = 0; s < this.seatCount; s++) {
@@ -731,7 +730,8 @@ export class Hall3D {
       const player = t.players.find((p) => p.seat === s);
       const chair = new THREE.Group();
       chair.position.set(cx, 0, cz);
-      chair.lookAt(0, 0, 0);
+      // 面向本桌中心（不能 lookAt 世界原点，否则偏移桌位的椅子会歪向场景中央）
+      chair.rotation.y = Math.atan2(-cx, -cz);
       g.add(chair);
 
       const leg = new THREE.Mesh(this.geo.chairLeg, this.mats.wood);
@@ -753,6 +753,7 @@ export class Hall3D {
       this.clickables.push(cushion, back);
 
       if (player) {
+        // 入座玩家：保留座椅，真实 3D 人物坐在椅子上
         const ready = !!player.ready;
         this.buildCharacter(player, chair, info, ready);
         const nm = makeLabelSprite(player.name, {
@@ -760,19 +761,13 @@ export class Hall3D {
           border: ready ? 'rgba(127,243,214,0.75)' : 'rgba(255,209,102,0.52)',
           bg: 'rgba(3, 18, 24, 0.9)',
           fontSize: 76,
-          scaleX: this.seatCount >= 4 ? 1.72 : 2.08
+          scaleX: this.seatCount >= 4 ? 1.72 : 2.08,
+          sub: ready ? '✓ 已就绪' : ''
         });
-        nm.position.set(0, 2.2, 0.03);
+        nm.position.set(0, ready ? 1.9 : 1.8, 0.06);
         nm.userData = info;
         chair.add(nm);
         this.clickables.push(nm);
-        if (ready) {
-          const readySp = makeReadySprite(this.readyScale);
-          readySp.position.set(0, 1.32, 0.15);
-          readySp.userData = info;
-          chair.add(readySp);
-          this.clickables.push(readySp);
-        }
       } else {
         const sp = makeEmptySprite();
         sp.position.set(0, 1.06, 0.02);
@@ -813,6 +808,7 @@ export class Hall3D {
       this.myRing.scale.set(k, k, 1);
       this.myRing.material.opacity = 0.45 + Math.sin(this.time * 2.8) * 0.15;
     }
+    for (let i = 0; i < this.characters.length; i++) this.characters[i].update(this.time);
     this.renderer.render(this.scene, this.camera);
     this.raf = requestAnimationFrame(this.loop);
   }

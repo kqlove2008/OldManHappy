@@ -12,7 +12,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b3b2c'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23f0c96b'%3E%E6%96%97%3C/text%3E%3C/svg%3E">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="style.css?v=100">
+  <link rel="stylesheet" href="style.css?v=102">
 </head>
 <body>
   <section id="lobby" class="screen">
@@ -382,6 +382,66 @@
               </svg>
             </span>
             <span class="room-name">台球室</span>
+            <span class="room-enter">进入</span>
+          </button>
+          <button id="btnRoomFeixing" class="room-card room-feixing" type="button">
+            <span class="room-art room-art-feixing" aria-hidden="true">
+              <svg viewBox="0 0 260 190" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="v101FxSky" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#4eb7ff"/><stop offset="52%" stop-color="#2a6ed6"/><stop offset="100%" stop-color="#15356f"/>
+                  </linearGradient>
+                  <radialGradient id="v101FxGlow" cx="50%" cy="42%" r="62%">
+                    <stop offset="0%" stop-color="rgba(255,255,255,.42)"/><stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+                  </radialGradient>
+                  <filter id="v101FxShadow" x="-20%" y="-20%" width="140%" height="150%">
+                    <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#000" flood-opacity="0.42"/>
+                  </filter>
+                </defs>
+                <ellipse cx="130" cy="174" rx="98" ry="12" fill="rgba(0,0,0,.35)"/>
+                <g filter="url(#v101FxShadow)">
+                  <rect x="44" y="12" width="172" height="164" rx="26" fill="url(#v101FxSky)" stroke="#ffe08a" stroke-width="4"/>
+                  <rect x="62" y="30" width="136" height="128" rx="16" fill="#0d2148" stroke="rgba(255,255,255,.34)" stroke-width="2"/>
+                  <rect x="62" y="30" width="136" height="128" rx="16" fill="url(#v101FxGlow)"/>
+                  <g>
+                    <rect x="74" y="41" width="22" height="22" rx="7" fill="#f05a4a"/>
+                    <rect x="98" y="41" width="22" height="22" rx="7" fill="#ffc340"/>
+                    <rect x="122" y="41" width="22" height="22" rx="7" fill="#4c8df7"/>
+                    <rect x="146" y="41" width="22" height="22" rx="7" fill="#37d6c4"/>
+                    <rect x="170" y="41" width="18" height="22" rx="7" fill="#f05a4a"/>
+                    <rect x="74" y="131" width="20" height="22" rx="7" fill="#ffc340"/>
+                    <rect x="96" y="131" width="22" height="22" rx="7" fill="#4c8df7"/>
+                    <rect x="120" y="131" width="22" height="22" rx="7" fill="#37d6c4"/>
+                    <rect x="144" y="131" width="22" height="22" rx="7" fill="#f05a4a"/>
+                    <rect x="168" y="131" width="20" height="22" rx="7" fill="#ffc340"/>
+                    <rect x="70" y="66" width="20" height="22" rx="7" fill="#37d6c4"/>
+                    <rect x="70" y="90" width="20" height="22" rx="7" fill="#f05a4a"/>
+                    <rect x="70" y="112" width="18" height="16" rx="6" fill="#ffc340"/>
+                    <rect x="170" y="66" width="20" height="22" rx="7" fill="#4c8df7"/>
+                    <rect x="170" y="90" width="20" height="22" rx="7" fill="#37d6c4"/>
+                    <rect x="172" y="112" width="18" height="16" rx="6" fill="#f05a4a"/>
+                  </g>
+                  <!-- 中央航线与飞机 -->
+                  <circle cx="130" cy="92" r="37" fill="rgba(10,28,62,.72)" stroke="rgba(255,224,150,.65)" stroke-width="2"/>
+                  <g transform="rotate(36 130 92)">
+                    <path d="M130 56 L143 91 L130 86 L117 91 Z" fill="#fff8e6"/>
+                    <path d="M130 78 L166 98 L146 99 L130 110 L114 99 L94 98 Z" fill="#ffe08a"/>
+                    <path d="M130 56 L134 84 L126 84 Z" fill="#ffd166"/>
+                  </g>
+                  <circle cx="109" cy="70" r="6" fill="#37d6c4" stroke="#fff" stroke-width="1.5"/>
+                  <circle cx="153" cy="112" r="6" fill="#f05a4a" stroke="#fff" stroke-width="1.5"/>
+                  <circle cx="104" cy="110" r="6" fill="#ffc340" stroke="#fff" stroke-width="1.5"/>
+                </g>
+                <!-- 骰子 -->
+                <g transform="rotate(-12 206 132)">
+                  <rect x="188" y="114" width="46" height="46" rx="11" fill="#fffaf0" stroke="#ffd166" stroke-width="3"/>
+                  <circle cx="201" cy="127" r="4.2" fill="#1f2b46"/><circle cx="221" cy="127" r="4.2" fill="#1f2b46"/>
+                  <circle cx="211" cy="137" r="4.2" fill="#e25043"/>
+                  <circle cx="201" cy="147" r="4.2" fill="#1f2b46"/><circle cx="221" cy="147" r="4.2" fill="#1f2b46"/>
+                </g>
+              </svg>
+            </span>
+            <span class="room-name">飞行棋室</span>
             <span class="room-enter">进入</span>
           </button>
         </div>
@@ -788,23 +848,122 @@
       </div>
     </section>
 
+    <section id="feixingRoom" class="feixing-room hidden">
+      <div class="fx-shell">
+        <header class="fx-head">
+          <button id="btnFxBack" class="btn ghost fx-back" type="button">← 返回老头乐</button>
+          <div class="fx-title"><h1>飞行棋室</h1></div>
+          <button id="btnFxMyTable" class="btn ghost fx-my-table hidden" type="button">回到我的棋桌</button>
+        </header>
+
+        <div id="fxHallView" class="fx-hall-view">
+          <div id="fxHallTabs" class="hall-tabs" role="tablist" aria-label="飞行棋大厅"></div>
+          <div class="fx-tables-bar">
+            <span>每桌 4 个座位 · 掷骰起飞 / 跳格 / 飞棋 / 撞子</span>
+            <span id="fxOnlineHint" class="fx-online-hint"></span>
+          </div>
+          <div id="fxHall3dWrap" class="hall-3d-wrap fx-hall-3d-wrap">
+            <canvas id="fxHall3d" class="hall-3d" aria-label="3D 飞行棋大厅"></canvas>
+            <div class="hall-3d-hint">点击 3D 飞行棋桌上的空椅子入座</div>
+          </div>
+          <div id="fxTablesGrid" class="chk-tables-grid fx-tables-grid hidden"></div>
+        </div>
+
+        <div id="fxTablePanel" class="chk-lobby-panel fx-lobby-panel hidden">
+          <div class="chk-panel-head">
+            <div class="chk-panel-title-wrap">
+              <b id="fxPanelTitle">飞行棋桌 #1</b>
+              <span id="fxPanelStatus" class="chk-panel-status"></span>
+            </div>
+            <button id="fxPanelBack" class="btn tiny ghost" type="button">返回棋桌列表</button>
+          </div>
+          <div id="fxPanelSeats" class="chk-panel-seats fx-panel-seats"></div>
+          <div class="chk-panel-actions">
+            <button id="fxReadyBtn" class="btn primary" type="button">准备</button>
+            <button id="fxFillBtn" class="btn ghost" type="button">直接补充人机并开局</button>
+            <button id="fxPanelTalk" class="voice-trigger talk-trigger" type="button" title="按住说话（V 键）" aria-label="按住说话" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12h-2zm-1.5-6a.5.5 0 0 1 1 0v6a.5.5 0 0 1-1 0V6z"/></svg>
+              <span class="talk-label">按住说话</span>
+            </button>
+            <button id="fxLeaveBtn" class="btn ghost" type="button">离开棋桌</button>
+          </div>
+        </div>
+
+        <div id="fxGameView" class="fx-game-view hidden">
+          <div class="fx-game-head">
+            <div class="fx-game-meta">
+              <span id="fxHandLabel">飞行棋</span>
+              <span id="fxRuleLabel">4 人 · 经典飞行棋</span>
+            </div>
+            <div id="fxScoreboard" class="fx-scoreboard"></div>
+          </div>
+          <div class="fx-game-layout">
+            <div class="fx-board-wrap">
+              <canvas id="fxFallbackCanvas" class="fx-fallback hidden" aria-label="飞行棋棋盘"></canvas>
+              <div id="fxResultOverlay" class="fx-result-overlay hidden"></div>
+            </div>
+            <aside class="fx-game-side">
+              <div class="fx-turn-card">
+                <span id="fxTurnDot" class="fx-turn-dot seat-0"></span>
+                <div>
+                  <span class="fx-label">当前回合</span>
+                  <b id="fxTurnName">等待开局</b>
+                </div>
+              </div>
+              <div id="fxPlayersList" class="fx-players-list"></div>
+              <div class="fx-dice-panel">
+                <div id="fxDice" class="fx-dice" data-value="1" aria-label="骰子"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                <div class="fx-dice-info">
+                  <b id="fxDiceHint">准备开始</b>
+                  <small id="fxLastNote">掷出 6 点可起飞并再投一次</small>
+                </div>
+              </div>
+              <button id="fxRollBtn" class="btn primary fx-roll-btn" type="button">投掷骰子</button>
+              <div id="fxMoves" class="fx-moves"></div>
+              <div class="fx-actions">
+                <button id="fxTalk" class="voice-trigger talk-trigger" type="button" title="按住说话（V 键）" aria-label="按住说话" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12h-2zm-1.5-6a.5.5 0 0 1 1 0v6a.5.5 0 0 1-1 0V6z"/></svg>
+                  <span class="talk-label">按住说话</span>
+                </button>
+                <button id="fxLeaveGame" class="btn ghost" type="button">离开棋桌</button>
+              </div>
+              <div id="fxActionHint" class="fx-action-hint"></div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <footer class="lobby-foot">老头乐</footer>
   </section>
 
-  <section id="game" class="screen hidden">
-    <header class="topbar">
-      <div class="brand">
-        <span class="brand-mark">斗</span>
-        <span class="brand-text">斗地主</span>
-      </div>
+  <section id="game" class="screen ddz-v2 hidden">
+    <div class="ddz-world" aria-hidden="true">
+      <div class="ddz-sky"></div>
+      <div class="ddz-sun"></div>
+      <img class="ddz-char char-boy" src="chars/ddz-boy.png" alt="" draggable="false">
+      <img class="ddz-char char-girl-r" src="chars/ddz-girl-right.png" alt="" draggable="false">
+    </div>
 
-      <div class="topstats">
-        <div class="stat"><span>底分</span><b id="baseScore">—</b></div>
-        <div class="stat"><span>倍数</span><b id="multi">1</b></div>
-      </div>
-
-      <div class="top-actions">
+    <header class="topbar ddz-top">
+      <div class="ddz-top-left">
+        <button id="btnLeave" class="ddz-leave" type="button" title="离开牌局" aria-label="离开牌局">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>离开</span>
+        </button>
+        <div class="brand ddz-brand">
+          <span class="brand-mark">斗</span>
+          <span class="brand-text">斗地主</span>
+        </div>
+        <div class="topstats ddz-stats">
+          <div class="stat"><span>底分</span><b id="baseScore">—</b></div>
+          <div class="stat"><span>倍数</span><b id="multi">1</b></div>
+        </div>
         <span id="turnHint" class="turn-hint"></span>
+      </div>
+
+      <div class="top-actions ddz-top-actions">
+        <button id="btnAuto" class="btn tiny ghost auto-btn" title="托管：自动叫分和出牌">托管</button>
         <button id="audioGame" class="audio-toggle on" title="背景音乐开关" aria-label="背景音乐开关">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/>
@@ -821,19 +980,15 @@
             <path d="M4 9V4h5v2H6v3H4zm11-5h5v5h-2V6h-3V4zM4 15h2v3h3v2H4v-5zm14 0h2v5h-5v-2h3v-3z"/>
           </svg>
         </button>
-        <button id="btnAuto" class="btn tiny ghost auto-btn" title="托管：自动叫分和出牌">托管</button>
-        <button id="btnLeave" class="btn tiny ghost">离开</button>
       </div>
     </header>
 
-    <main class="table-wrap">
+    <main class="table-wrap ddz-stage">
       <section class="table" id="table">
-        <canvas id="scene3d" class="scene3d hidden" aria-hidden="true"></canvas>
-        <div class="table-aura"></div>
-        <div class="table-grain" aria-hidden="true"></div>
-        <div class="table-spotlight" id="tableSpotlight" aria-hidden="true"></div>
-        <div class="table-mark" aria-hidden="true">
-          <span>♠</span><span>♥</span><span>♣</span><span>♦</span>
+        <div class="ddz-table-ellipse" aria-hidden="true">
+          <div class="ddz-felt">
+            <div class="ddz-felt-mark">欢 乐 斗 地 主</div>
+          </div>
         </div>
 
         <div class="bottom-zone">
@@ -841,36 +996,46 @@
           <div id="bottomCards" class="bottom-cards"></div>
         </div>
 
-        <div id="status3d" class="status3d"></div>
+        <div id="status3d" class="status3d hidden"></div>
+        <div id="tableCenter" class="table-center"></div>
 
         <div id="seatLeft" class="seat left"></div>
         <div id="seatRight" class="seat right"></div>
-
-        <div id="tableCenter" class="table-center"></div>
 
         <div id="playLeft" class="play-zone left"></div>
         <div id="playRight" class="play-zone right"></div>
         <div id="playMine" class="play-zone mine"></div>
       </section>
 
-      <div id="banner" class="banner"></div>
+      <img class="ddz-char char-girl-l" src="chars/ddz-girl-left.png" alt="" draggable="false" aria-hidden="true">
 
-      <section class="me" id="meArea">
-        <div id="meHead" class="me-head">
-          <div class="avatar-wrap">
-            <div id="meAvatar" class="avatar a0">我</div>
-            <span id="meCrown" class="crown hidden">♛</span>
-            <div class="timer-bar"><i></i></div>
+      <div id="banner" class="banner"></div>
+      <div id="selection" class="selection"></div>
+      <div id="hand" class="hand"></div>
+
+      <footer class="ddz-dock">
+        <section class="me" id="meArea">
+          <div id="meHead" class="me-head">
+            <div class="avatar-wrap">
+              <div id="meAvatar" class="avatar a0">我</div>
+              <span id="meCrown" class="crown hidden">♛</span>
+              <div class="timer-bar"><i></i></div>
+            </div>
+            <div class="me-meta">
+              <span id="meName" class="me-name">我</span>
+              <span id="meLevel" class="level-badge">Lv.1</span>
+              <span id="meRole" class="role-badge hidden">地主</span>
+              <span id="meTitle" class="me-title">人机认证失败者</span>
+              <span id="meCoins" class="me-coins">10000 撒币</span>
+            </div>
+            <span id="meBubble" class="bubble hidden"></span>
+            <span id="meTurnBadge" class="turn-badge me-turn-badge hidden">轮到你出牌</span>
           </div>
-          <div class="me-meta">
-            <span id="meName" class="me-name">我</span>
-            <span id="meLevel" class="level-badge">Lv.1</span>
-            <span id="meRole" class="role-badge hidden">地主</span>
-            <span id="meTitle" class="me-title">人机认证失败者</span>
-            <span id="meCoins" class="me-coins">10000 撒币</span>
-          </div>
-          <span id="meBubble" class="bubble hidden"></span>
-          <span id="meTurnBadge" class="turn-badge me-turn-badge hidden">轮到你出牌</span>
+        </section>
+
+        <div id="actionbar" class="actionbar"></div>
+
+        <div class="ddz-dock-voice">
           <button id="btnVoice" class="voice-trigger" title="快捷语音" aria-label="快捷语音">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-7.2L8 21v-4H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm3 5.2a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zm5 0a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zm5 0a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2z"/>
@@ -884,11 +1049,7 @@
             <span class="talk-label">按住说话</span>
           </button>
         </div>
-
-        <div id="hand" class="hand"></div>
-        <div id="selection" class="selection"></div>
-        <div id="actionbar" class="actionbar"></div>
-      </section>
+      </footer>
     </main>
 
     <div id="voicePanel" class="voice-panel hidden">
@@ -1087,6 +1248,6 @@
     </div>
   </div>
 
-  <script type="module" src="app.js?v=100"></script>
+  <script type="module" src="app.js?v=102"></script>
 </body>
 </html>
