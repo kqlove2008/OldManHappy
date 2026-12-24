@@ -227,6 +227,157 @@ function makeTableDecal(game) {
     ctx.font = '900 46px "Microsoft YaHei","PingFang SC",sans-serif';
     ctx.fillStyle = 'rgba(255,226,150,0.95)';
     ctx.fillText('台球', 96, 128);
+  } else if (game === 'xq') {
+    // 象棋桌贴图：木纹棋盘 + 楚河汉界 + 红黑将帅
+    roundRect(ctx, 24, 24, 208, 208, 24);
+    ctx.fillStyle = 'rgba(244,222,170,0.95)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(104,62,20,0.92)';
+    ctx.lineWidth = 7;
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(96,56,18,0.62)';
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 8; i++) {
+      const p = 46 + i * 23;
+      ctx.beginPath(); ctx.moveTo(p, 46); ctx.lineTo(p, 210); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(46, p); ctx.lineTo(210, p); ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(120,74,24,0.24)';
+    ctx.fillRect(46, 114, 164, 28);
+    ctx.strokeStyle = 'rgba(96,56,18,0.55)';
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(46, 46, 164, 164);
+    for (const [cx, cy, col, txt] of [[82, 80, '#b3261b', '帅'], [172, 176, '#1f2a33', '将'], [174, 80, '#1f2a33', '马'], [82, 176, '#b3261b', '炮']]) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, 23, 0, Math.PI * 2);
+      ctx.fillStyle = '#f8e4bb';
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = col;
+      ctx.stroke();
+      ctx.font = '900 27px "KaiTi","STKaiti","Microsoft YaHei",sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = col;
+      ctx.fillText(txt, cx, cy + 2);
+    }
+  } else if (game === 'gm') {
+    // 五子棋桌贴图：木纹 15 路棋盘 + 黑白棋子
+    roundRect(ctx, 22, 22, 212, 212, 24);
+    ctx.fillStyle = 'rgba(244,222,170,0.95)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(104,62,20,0.92)';
+    ctx.lineWidth = 7;
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(96,56,18,0.62)';
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 8; i++) {
+      const p = 42 + i * 25.14;
+      ctx.beginPath(); ctx.moveTo(p, 42); ctx.lineTo(p, 218); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(42, p); ctx.lineTo(218, p); ctx.stroke();
+    }
+    for (const [cx, cy, col] of [[118, 118, 1], [143, 143, 2], [93, 143, 1], [143, 93, 2], [168, 168, 1], [118, 168, 2], [168, 118, 1]]) {
+      const g = ctx.createRadialGradient(cx - 4, cy - 5, 2, cx, cy, 15);
+      if (col === 1) { g.addColorStop(0, '#6c7682'); g.addColorStop(0.45, '#242c35'); g.addColorStop(1, '#05080b'); }
+      else { g.addColorStop(0, '#ffffff'); g.addColorStop(0.55, '#f1ece0'); g.addColorStop(1, '#bdb39f'); }
+      ctx.beginPath();
+      ctx.arc(cx, cy, 14, 0, Math.PI * 2);
+      ctx.fillStyle = g;
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = col === 1 ? 'rgba(0,0,0,0.6)' : 'rgba(120,108,86,0.6)';
+      ctx.stroke();
+    }
+  } else if (game === 'go') {
+    // 围棋桌贴图：9 路棋盘 + 黑白棋子
+    roundRect(ctx, 22, 22, 212, 212, 24);
+    ctx.fillStyle = 'rgba(243,216,160,0.95)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(104,62,20,0.92)';
+    ctx.lineWidth = 7;
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(96,56,18,0.62)';
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 7; i++) {
+      const p = 46 + i * 27.34;
+      ctx.beginPath(); ctx.moveTo(p, 46); ctx.lineTo(p, 210); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(46, p); ctx.lineTo(210, p); ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(56,30,6,0.85)';
+    for (const p of [[73.3, 73.3], [182.7, 73.3], [128, 128], [73.3, 182.7], [182.7, 182.7]]) {
+      ctx.beginPath(); ctx.arc(p[0], p[1], 4, 0, Math.PI * 2); ctx.fill();
+    }
+    for (const [cx, cy, col] of [[128, 128, 1], [155, 155, 2], [101, 155, 1], [155, 101, 2], [182, 182, 1], [101, 101, 2], [182, 101, 1], [73, 128, 2]]) {
+      const g = ctx.createRadialGradient(cx - 5, cy - 6, 2, cx, cy, 17);
+      if (col === 1) { g.addColorStop(0, '#6c7682'); g.addColorStop(0.45, '#242c35'); g.addColorStop(1, '#05080b'); }
+      else { g.addColorStop(0, '#ffffff'); g.addColorStop(0.55, '#f1ece0'); g.addColorStop(1, '#bdb39f'); }
+      ctx.beginPath();
+      ctx.arc(cx, cy, 16, 0, Math.PI * 2);
+      ctx.fillStyle = g;
+      ctx.fill();
+      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = col === 1 ? 'rgba(0,0,0,0.6)' : 'rgba(120,108,86,0.6)';
+      ctx.stroke();
+    }
+  } else if (game === 'sh') {
+    // 梭哈桌贴图：红绒台面 + 三张扑克 + 筹码
+    roundRect(ctx, 20, 42, 216, 172, 28);
+    const g = ctx.createRadialGradient(128, 120, 10, 128, 128, 130);
+    g.addColorStop(0, 'rgba(190,58,62,0.96)');
+    g.addColorStop(0.7, 'rgba(122,26,36,0.96)');
+    g.addColorStop(1, 'rgba(66,12,20,0.98)');
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,214,130,0.9)';
+    ctx.lineWidth = 6;
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,224,150,0.42)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(128, 128, 72, 0, Math.PI * 2);
+    ctx.stroke();
+    const drawCard = (cx, cy, rot, rank, suit, red) => {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rot);
+      roundRect(ctx, -27, -39, 54, 78, 7);
+      ctx.fillStyle = '#fffaf0';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#f0c96b';
+      ctx.stroke();
+      ctx.fillStyle = red ? '#c22f2c' : '#1b2b3c';
+      ctx.font = '900 26px Georgia,serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(rank, 0, -16);
+      ctx.font = '26px "Segoe UI Symbol","Microsoft YaHei",sans-serif';
+      ctx.fillText(suit, 0, 12);
+      ctx.restore();
+    };
+    drawCard(96, 128, -0.22, 'A', '♠', false);
+    drawCard(128, 124, 0, 'K', '♥', true);
+    drawCard(160, 128, 0.22, 'Q', '♦', true);
+    for (const [cx, cy] of [[66, 170], [190, 170]]) {
+      const cg = ctx.createRadialGradient(cx - 4, cy - 5, 2, cx, cy, 18);
+      cg.addColorStop(0, '#ffe89a');
+      cg.addColorStop(0.55, '#f3b73c');
+      cg.addColorStop(1, '#9a5a0c');
+      ctx.beginPath();
+      ctx.arc(cx, cy, 17, 0, Math.PI * 2);
+      ctx.fillStyle = cg;
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#fff2c4';
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx, cy, 9, 0, Math.PI * 2);
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = 'rgba(96,52,6,0.6)';
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
   } else {
     return null;
   }
@@ -469,6 +620,21 @@ export class Hall3D {
       cancelAnimationFrame(this.raf);
       this.raf = 0;
     }
+  }
+
+  // 切换大厅所属游戏（象棋/五子棋/围棋/梭哈共用同一个 3D 大厅，仅更换桌面贴图）
+  setGame(game) {
+    if (!game || game === this.game) return;
+    this.game = game;
+    const oldMat = this.decalMat;
+    const oldTex = this.decalTex;
+    this.decalTex = makeTableDecal(game);
+    this.decalMat = this.decalTex
+      ? new THREE.MeshBasicMaterial({ map: this.decalTex, transparent: true, opacity: 0.92, depthWrite: false })
+      : null;
+    try { oldMat?.dispose?.(); } catch {}
+    try { oldTex?.dispose?.(); } catch {}
+    if (Array.isArray(this.tables)) this.update(this.tables, this.tableState);
   }
 
   update(tables, tableState) {

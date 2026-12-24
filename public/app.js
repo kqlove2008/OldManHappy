@@ -41,7 +41,7 @@ import { createGongzhuRoom } from './gongzhu.js?v=101';
 import { createDoushouRoom } from './doushou.js?v=101';
 import { createBilliardsRoom } from './billiards.js?v=101';
 import { createFeixingRoom } from './feixing.js?v=101';
-import { createExtraRoom, EXTRA_GAMES } from './extra.js?v=111';
+import { createExtraRoom, EXTRA_GAMES } from './extra.js?v=112';
 
 const $ = (id) => document.getElementById(id);
 
@@ -1666,7 +1666,7 @@ function initHall3D() {
     hall3dFailed = true;
     return;
   }
-  hall3dPromise = import('./hall3d.js?v=101')
+  hall3dPromise = import('./hall3d.js?v=112')
     .then(({ Hall3D }) => {
       hall3d = new Hall3D(canvas, {
         onSeatClick: (data) => onHall3DSeatClick(data)
@@ -1752,7 +1752,7 @@ function initCheckersHall3D() {
     chkHall3dFailed = true;
     return;
   }
-  chkHall3dPromise = import('./hall3d.js?v=101')
+  chkHall3dPromise = import('./hall3d.js?v=112')
     .then(({ Hall3D }) => {
       chkHall3d = new Hall3D(canvas, {
         game: 'checkers',
@@ -1829,7 +1829,7 @@ function initGzHall3D() {
     gzHall3dFailed = true;
     return;
   }
-  gzHall3dPromise = import('./hall3d.js?v=101')
+  gzHall3dPromise = import('./hall3d.js?v=112')
     .then(({ Hall3D }) => {
       gzHall3d = new Hall3D(canvas, {
         game: 'gongzhu',
@@ -1944,7 +1944,7 @@ function initDsHall3D() {
     dsHall3dFailed = true;
     return;
   }
-  dsHall3dPromise = import('./hall3d.js?v=101')
+  dsHall3dPromise = import('./hall3d.js?v=112')
     .then(({ Hall3D }) => {
       dsHall3d = new Hall3D(canvas, {
         game: 'doushou',
@@ -2076,7 +2076,7 @@ function initBlHall3D() {
     blHall3dFailed = true;
     return;
   }
-  blHall3dPromise = import('./hall3d.js?v=101')
+  blHall3dPromise = import('./hall3d.js?v=112')
     .then(({ Hall3D }) => {
       blHall3d = new Hall3D(canvas, {
         game: 'billiards',
@@ -2209,7 +2209,7 @@ function initFxHall3D() {
     updateFxHall3D(latestFxTables);
     return;
   }
-  fxHall3dPromise = import('./hall3d.js?v=101')
+  fxHall3dPromise = import('./hall3d.js?v=112')
     .then(({ Hall3D }) => {
       fxHall3d = new Hall3D(canvas, {
         game: 'feixing',

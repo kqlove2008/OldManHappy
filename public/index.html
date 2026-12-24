@@ -12,7 +12,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b3b2c'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23f0c96b'%3E%E6%96%97%3C/text%3E%3C/svg%3E">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="style.css?v=111">
+  <link rel="stylesheet" href="style.css?v=112">
 </head>
 <body>
   <section id="lobby" class="screen">
@@ -1127,6 +1127,10 @@
             <span id="extraHallRule">9×10 棋盘 · 红先黑后</span>
             <span id="extraOnlineHint" class="chk-online-hint"></span>
           </div>
+          <div id="extraHall3dWrap" class="hall-3d-wrap extra-hall-3d-wrap hidden">
+            <canvas id="extraHall3d" class="hall-3d" aria-label="3D 棋牌桌大厅"></canvas>
+            <div class="hall-3d-hint">点击 3D 桌子上的空椅入座</div>
+          </div>
           <div id="extraTablesGrid" class="chk-tables-grid extra-tables-grid"></div>
         </div>
 
@@ -1156,9 +1160,14 @@
           </div>
           <div class="extra-game-layout">
             <div class="extra-board-wrap">
-              <div id="extraBoardStage" class="extra-board-stage">
-                <canvas id="extraBoard" class="extra-board-canvas" aria-label="棋盘"></canvas>
-                <div id="extraSh" class="extra-sh hidden"></div>
+              <div class="extra-table-set">
+                <div class="extra-table-top">
+                  <div id="extraBoardStage" class="extra-board-stage">
+                    <canvas id="extraBoard" class="extra-board-canvas" aria-label="棋盘"></canvas>
+                    <div id="extraSh" class="extra-sh hidden"></div>
+                  </div>
+                </div>
+                <div class="extra-table-legs" aria-hidden="true"><i></i><i></i></div>
               </div>
               <div id="extraResultOverlay" class="extra-result-overlay hidden"></div>
             </div>
@@ -1503,6 +1512,6 @@
     </div>
   </div>
 
-  <script type="module" src="app.js?v=111"></script>
+  <script type="module" src="app.js?v=112"></script>
 </body>
 </html>

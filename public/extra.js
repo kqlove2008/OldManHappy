@@ -117,6 +117,7 @@ export function createExtraRoom({ send, toast, haptics, isLoggedIn, needLogin } 
     title: $('extraTitle'), subtitle: $('extraSubtitle'), back: $('btnExtraBack'),
     myTable: $('btnExtraMyTable'),
     tabs: $('extraHallTabs'), grid: $('extraTablesGrid'), online: $('extraOnlineHint'), hallRule: $('extraHallRule'),
+    hall3dWrap: $('extraHall3dWrap'), hall3dCanvas: $('extraHall3d'),
     panelTitle: $('extraPanelTitle'), panelStatus: $('extraPanelStatus'), panelSeats: $('extraPanelSeats'),
     panelBack: $('extraPanelBack'), readyBtn: $('extraReadyBtn'), fillBtn: $('extraFillBtn'), leaveBtn: $('extraLeaveBtn'),
     gameLabel: $('extraGameLabel'), ruleLabel: $('extraRuleLabel'), scoreboard: $('extraScoreboard'),
@@ -142,6 +143,10 @@ export function createExtraRoom({ send, toast, haptics, isLoggedIn, needLogin } 
   let hoverSig = '';
   let pending = false;
   let pendingTimer = 0;
+  // 与其它游戏室一致的 3D 牌桌大厅（同一个 Hall3D 实例按游戏切换桌面贴图）
+  let hall3d = null;
+  let hall3dPromise = null;
+  let hall3dFailed = false;
 
   const cfg = () => EXTRA_GAMES[key] || EXTRA_GAMES.xq;
   const me = () => (tableState ? tableState.players.find((p) => p.seat === tableState.you) : null);
@@ -170,6 +175,79 @@ export function createExtraRoom({ send, toast, haptics, isLoggedIn, needLogin } 
   }
   function listTablesForHall(arr) {
     return (arr || []).filter((t) => (t.hallId || 1) === hallNo);
+  }
+
+  /* =====================================================================
+     3D 大厅：真实 3D 桌子 + 椅子 + 3D 人物头像，失败时回退 2D 列表
+     ===================================================================== */
+  function syncHallMode() {
+    const use3d = !!hall3d;
+    el.hall3dWrap?.classList.toggle('hidden', !use3d);
+    el.grid?.classList.toggle('hidden', use3d);
+  }
+
+  function on3DSeatClick(data) {
+    if (!data || !key) return;
+    if (data.player) {
+      if (tableState && tableState.you != null && tableState.tableId === data.tableId) {
+        view = tableState.phase === 'lobby' ? 'panel' : 'game';
+        renderAll();
+        return;
+      }
+      const p = data.player;
+      const extra = p.isBot ? ' · 电脑' : data.phase === 'lobby' ? (p.ready ? ' · 已准备' : ' · 未准备') : '';
+      toast(`${p.name} · Lv.${p.level || 1}${extra}`, 1800);
+      return;
+    }
+    if (data.phase !== 'lobby') {
+      toast('这张棋桌正在对局中，请选择其他棋桌', 2200);
+      return;
+    }
+    if (isLoggedIn && !isLoggedIn()) {
+      needLogin?.();
+      return;
+    }
+    haptics?.tap?.();
+    send?.({ t: key + 'Sit', tableId: data.tableId, seat: data.seat });
+  }
+
+  function ensureHall3D() {
+    if (hall3d || hall3dPromise || hall3dFailed) return;
+    if (!el.hall3dCanvas || !window.WebGLRenderingContext) {
+      hall3dFailed = true;
+      syncHallMode();
+      return;
+    }
+    const initGame = key || 'xq';
+    hall3dPromise = import('./hall3d.js?v=112')
+      .then(({ Hall3D }) => {
+        hall3d = new Hall3D(el.hall3dCanvas, {
+          game: initGame,
+          seatCount: 2,
+          cols: 2,
+          rows: 2,
+          xGap: 6.4,
+          rowGap: 5.8,
+          labelPrefix: cfg().label,
+          onSeatClick: (data) => on3DSeatClick(data)
+        });
+        hall3dPromise = null;
+        window.__ddzExtraHall3d = hall3d;
+        syncHallMode();
+        if (key) {
+          hall3d.setGame(key);
+          hall3d.labelPrefix = cfg().label;
+          hall3d.update(listTablesForHall(tables), tableState);
+          hall3d.setActive(isOpen && view === 'hall');
+        }
+      })
+      .catch((err) => {
+        console.warn('新增游戏 3D 大厅初始化失败，使用 2D 棋桌列表', err);
+        hall3dPromise = null;
+        hall3dFailed = true;
+        hall3d = null;
+        syncHallMode();
+      });
   }
 
   /* =====================================================================
@@ -210,8 +288,14 @@ export function createExtraRoom({ send, toast, haptics, isLoggedIn, needLogin } 
     if (!el.grid) return;
     const c = cfg();
     if (el.hallRule) el.hallRule.textContent = c.rule;
-    if (el.online) el.online.textContent = `本厅在线 ${online} 人 · 点击空位入座`;
+    if (el.online) el.online.textContent = `本厅在线 ${online} 人 · 点击 3D 桌子上的空椅或空位入座`;
     const list = listTablesForHall(tables);
+    if (hall3d) {
+      hall3d.setGame(key);
+      hall3d.labelPrefix = c.label;
+      hall3d.update(list, tableState);
+    }
+    syncHallMode();
     if (!list.length) {
       el.grid.innerHTML = `<div class="extra-empty">当前大厅暂无棋桌数据，请稍候…</div>`;
       return;
@@ -869,9 +953,18 @@ export function createExtraRoom({ send, toast, haptics, isLoggedIn, needLogin } 
     el.panel.classList.toggle('hidden', view !== 'panel');
     el.gameView.classList.toggle('hidden', view !== 'game');
     if (el.myTable) el.myTable.classList.toggle('hidden', !(seated && view === 'hall'));
-    if (view === 'hall') { renderTabs(); renderHall(); }
-    else if (view === 'panel') renderPanel();
-    else renderGame();
+    if (el.gameView) el.gameView.dataset.game = key;
+    if (view === 'hall') {
+      ensureHall3D();
+      renderTabs();
+      renderHall();
+      if (hall3d) hall3d.setActive(isOpen);
+    } else {
+      syncHallMode();
+      if (hall3d) hall3d.setActive(false);
+      if (view === 'panel') renderPanel();
+      else renderGame();
+    }
   }
 
   /* =====================================================================
@@ -1020,6 +1113,7 @@ export function createExtraRoom({ send, toast, haptics, isLoggedIn, needLogin } 
     selectedFrom = null;
     hoverCell = null;
     hoverSig = '';
+    hall3d?.setActive(false);
   }
 
   function leave() {
