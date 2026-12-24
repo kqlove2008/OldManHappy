@@ -9,7 +9,7 @@
   cardRank,
   cardSuit
 } from './shared/rules.js?v=73';
-import { audio } from './audio.js?v=105';
+import { audio } from './audio.js?v=110';
 import { voice } from './voice.js?v=69';
 import { haptics } from './haptics.js';
 import { rtc } from './rtc.js?v=105';
@@ -19,7 +19,9 @@ import {
   DEFAULT_CHARACTER,
   characterById,
   characterLine,
-  normalizeCharacter
+  normalizeCharacter,
+  RECORDING_LINE_IDS,
+  FIXED_LINES
 } from './shared/characters.js';
 import {
   INITIAL_COINS,
@@ -223,6 +225,21 @@ function showAuthMsg(text, ok = false) {
   el.classList.toggle('ok', !!ok);
 }
 
+// 角色试听轮询：每点击一次依次播放该口音的下一条语音（25 条循环，sample → 快捷语音 → 牌型播报）
+let charPreview = { id: '', index: -1 };
+function previewCharacterLine(id) {
+  const c = characterById(id);
+  if (charPreview.id !== c.id) charPreview = { id: c.id, index: -1 };
+  charPreview.index = (charPreview.index + 1) % RECORDING_LINE_IDS.length;
+  const lineId = RECORDING_LINE_IDS[charPreview.index];
+  const text =
+    lineId === 'sample'
+      ? c.sample
+      : characterLine(c.id, lineId) || FIXED_LINES[lineId] || c.sample;
+  voice.playLine(c.id, lineId);
+  toast(`试听 ${c.name}（${charPreview.index + 1}/${RECORDING_LINE_IDS.length}）：${text}`, 2400);
+}
+
 function renderCharacterGrid(el, current, onPick) {
   if (!el) return;
   el.innerHTML = '';
@@ -231,11 +248,12 @@ function renderCharacterGrid(el, current, onPick) {
     btn.type = 'button';
     btn.className = 'character-card' + (c.id === current ? ' active' : '');
     btn.dataset.character = c.id;
+    btn.title = '每次点击试听该口音的下一条语音（循环全部 25 条）';
     btn.innerHTML = `<span class="char-emoji">${c.emoji}</span><span class="char-text"><span class="char-name">${c.name}</span><span class="char-desc">${c.desc}</span></span>`;
     btn.addEventListener('click', () => {
       onPick(c.id);
       haptics.tap();
-      voice.playSample(c.id);
+      previewCharacterLine(c.id);
     });
     el.append(btn);
   }
@@ -2622,7 +2640,117 @@ function openPlayerMenu(seat) {
   });
 }
 
+function visiblePlayerAnchor(seat) {
+  const mine = myCurrentSeat();
+  if (seat === mine) {
+    const el = document.querySelector('#meAvatar, .me .avatar');
+    if (el) {
+      const r = el.getBoundingClientRect();
+      if (r.width > 8 && r.height > 8) return el;
+    }
+  }
+  for (const el of document.querySelectorAll(`[data-seat="${seat}"]`)) {
+    const r = el.getBoundingClientRect();
+    if (r.width > 8 && r.height > 8) return el;
+  }
+  return null;
+}
+
+function ensureActionFxLayer() {
+  let layer = document.getElementById('actionFxLayer');
+  if (!layer) {
+    layer = document.createElement('div');
+    layer.id = 'actionFxLayer';
+    layer.className = 'action-fx-layer';
+    layer.setAttribute('aria-hidden', 'true');
+    document.body.append(layer);
+  }
+  return layer;
+}
+
+const ACTION_FX_TEXT = { naogua: '脑瓜崩', qiannian: '千年杀', dabidao: '大比兜', baiyan: '白眼', pai: '拍了拍' };
+
+// 动作特效：出手者前冲 + emoji 飞行轨迹 + 命中爆点冲击圈（对电脑和真人都生效）
+function playActionDomFx(msg) {
+  const layer = ensureActionFxLayer();
+  const actionId = msg.actionId || 'pai';
+  const emoji = msg.emoji || '✨';
+  const targetEl = visiblePlayerAnchor(msg.toSeat);
+  const originEl = visiblePlayerAnchor(msg.fromSeat);
+  const tr = targetEl ? targetEl.getBoundingClientRect() : null;
+  const or = originEl ? originEl.getBoundingClientRect() : null;
+  const tx = tr ? tr.left + tr.width / 2 : window.innerWidth / 2;
+  const ty = tr ? tr.top + tr.height / 2 : window.innerHeight * 0.36;
+  const ox = or ? or.left + or.width / 2 : window.innerWidth / 2;
+  const oy = or ? or.top + or.height / 2 : window.innerHeight * 0.84;
+  if (originEl) {
+    originEl.classList.remove('action-throw');
+    void originEl.offsetWidth;
+    originEl.classList.add('action-throw');
+    setTimeout(() => originEl.classList.remove('action-throw'), 540);
+  }
+  const fly = document.createElement('div');
+  fly.className = `action-fx fx-${actionId}`;
+  fly.textContent = emoji;
+  fly.style.left = `${ox}px`;
+  fly.style.top = `${oy}px`;
+  layer.append(fly);
+  const dx = tx - ox;
+  const dy = ty - oy;
+  let anims;
+  if (actionId === 'pai') {
+    anims = [
+      { transform: 'translate(-50%,-50%) scale(0.6) rotate(-12deg)', opacity: 0.6 },
+      { transform: `translate(calc(-50% + ${dx * 0.55}px), calc(-50% + ${dy * 0.55 - 26}px)) scale(1.1) rotate(6deg)`, opacity: 1, offset: 0.5 },
+      { transform: `translate(calc(-50% + ${dx * 0.8}px), calc(-50% + ${dy * 0.8 - 8}px)) scale(0.95) rotate(-5deg)`, opacity: 0.95, offset: 0.68 },
+      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1.35) rotate(8deg)`, opacity: 0 }
+    ];
+  } else if (actionId === 'baiyan') {
+    anims = [
+      { transform: 'translate(-50%,-50%) scale(0.6) rotate(-10deg)', opacity: 0.5 },
+      { transform: `translate(calc(-50% + ${dx * 0.6}px), calc(-50% + ${dy * 0.55 - 36}px)) scale(1.15) rotate(15deg)`, opacity: 1, offset: 0.55 },
+      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy - 20}px)) scale(1.5) rotate(-6deg)`, opacity: 0 }
+    ];
+  } else {
+    anims = [
+      { transform: 'translate(-50%,-50%) scale(0.45) rotate(-28deg)', opacity: 0.4 },
+      { transform: `translate(calc(-50% + ${dx * 0.22}px), calc(-50% + ${dy * 0.22 - 30}px)) scale(1.25) rotate(16deg)`, opacity: 1, offset: 0.3 },
+      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1.85) rotate(0deg)`, opacity: 0.2 }
+    ];
+  }
+  const flyDur = actionId === 'baiyan' ? 760 : actionId === 'pai' ? 620 : 520;
+  let removed = false;
+  const dropFly = () => { if (!removed) { removed = true; fly.remove(); } };
+  try {
+    const anim = fly.animate(anims, { duration: flyDur, easing: 'cubic-bezier(.2,.75,.25,1)', fill: 'forwards' });
+    anim.onfinish = dropFly;
+  } catch {}
+  setTimeout(dropFly, flyDur + 120);
+  setTimeout(() => {
+    if (!layer.isConnected) return;
+    const burst = document.createElement('div');
+    burst.className = `action-burst fx-${actionId}`;
+    burst.style.left = `${tx}px`;
+    burst.style.top = `${ty}px`;
+    burst.innerHTML = `<span class="ab-ring"></span><b class="ab-emoji">${emoji}</b><span class="ab-label">${esc(ACTION_FX_TEXT[actionId] || msg.label || '动作')}</span>`;
+    layer.append(burst);
+    try {
+      const anim = burst.animate(
+        [
+          { transform: 'translate(-50%,-50%) scale(0.35)', opacity: 0.2 },
+          { transform: 'translate(-50%,-50%) scale(1.12)', opacity: 1, offset: 0.45 },
+          { transform: 'translate(-50%,-50%) scale(1.35)', opacity: 0 }
+        ],
+        { duration: 820, easing: 'cubic-bezier(.2,.9,.3,1)' }
+      );
+      anim.onfinish = () => burst.remove();
+    } catch {}
+    setTimeout(() => burst.remove(), 900);
+  }, Math.max(0, flyDur - 140));
+}
+
 function flashAction(seat, msg) {
+  audio.playSfx(msg.actionId || 'pai');
   document.querySelectorAll(`[data-seat="${seat}"]`).forEach((el) => {
     el.classList.remove('action-hit');
     void el.offsetWidth;
@@ -2630,17 +2758,23 @@ function flashAction(seat, msg) {
     setTimeout(() => el.classList.remove('action-hit'), 900);
   });
   const float = $('actionFloat');
-  if (!float) return;
-  float.innerHTML = `<b>${msg.emoji || '👉'} ${esc(msg.label || '动作')}</b><span>${esc(msg.fromName)} → ${esc(
-    msg.toName
-  )}</span>`;
-  float.classList.remove('hidden');
-  float.classList.add('show');
-  clearTimeout(actionFloatTimer);
-  actionFloatTimer = setTimeout(() => {
-    float.classList.remove('show');
-    setTimeout(() => float.classList.add('hidden'), 250);
-  }, 1600);
+  if (float) {
+    float.innerHTML = `<b>${msg.emoji || '👉'} ${esc(msg.label || '动作')}</b><span>${esc(msg.fromName)} → ${esc(
+      msg.toName
+    )}</span>`;
+    float.classList.remove('hidden');
+    float.classList.add('show');
+    clearTimeout(actionFloatTimer);
+    actionFloatTimer = setTimeout(() => {
+      float.classList.remove('show');
+      setTimeout(() => float.classList.add('hidden'), 250);
+    }, 1600);
+  }
+  // 3D 人物动作：出手者挥臂 + 目标后仰/抖动 + 头顶 emoji 特效
+  try {
+    scene3d?.playAction?.(msg.fromSeat, msg.toSeat, msg.actionId || 'pai', msg.emoji || '✨');
+  } catch {}
+  playActionDomFx(msg);
   haptics.tap();
 }
 
@@ -3087,7 +3221,7 @@ function initDdz3dScene() {
   if (!window.WebGLRenderingContext) return null;
   const canvas = $('ddzScene');
   if (!canvas) return null;
-  scene3dPromise = import('./ddz3d.js?v=109')
+  scene3dPromise = import('./ddz3d.js?v=110')
     .then(({ DdzScene3D }) => {
       const instance = new DdzScene3D(canvas, {
         onFail: (reason) => fallbackDdz3d(reason)

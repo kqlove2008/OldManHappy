@@ -95,40 +95,22 @@ export const CHARACTERS = [
     sample: '快点儿吧，等着看牌呢'
   },
   {
-    id: 'shaanxi_male',
-    name: '陕西男声',
-    emoji: '🍜',
-    desc: '陕西口音 · 耿直男声',
-    pitch: 0.84,
-    rate: 0.96,
-    sample: '额滴神呀，这牌打得嫽扎咧'
-  },
-  {
-    id: 'shaanxi_female',
-    name: '陕西女声',
-    emoji: '🍎',
-    desc: '陕西口音 · 爽直女声',
-    pitch: 1.1,
+    id: 'beijing_male',
+    name: '北京男声',
+    emoji: '🏮',
+    desc: '北京口音 · 京味儿男声',
+    pitch: 0.92,
     rate: 1.0,
-    sample: '来咧来咧，这牌打得嫽得很'
+    sample: '得嘞，您瞧好儿吧，这牌打得地道'
   },
   {
-    id: 'sichuan_male',
-    name: '四川男声',
-    emoji: '🌶️',
-    desc: '四川口音 · 耿直男声',
-    pitch: 0.96,
-    rate: 1.04,
-    sample: '莫慌嘛，这牌打得巴适得板'
-  },
-  {
-    id: 'sichuan_female',
-    name: '四川女声',
-    emoji: '🍲',
-    desc: '四川口音 · 火辣女声',
-    pitch: 1.14,
-    rate: 1.04,
-    sample: '要得嘛，这牌打得真巴适'
+    id: 'beijing_female',
+    name: '北京女声',
+    emoji: '🎐',
+    desc: '北京口音 · 爽利女声',
+    pitch: 1.1,
+    rate: 1.02,
+    sample: '哎哟喂，您这牌打得可真讲究'
   },
   {
     id: 'yue_male',
@@ -312,57 +294,31 @@ const CHARACTER_LINES = {
     thanks: '承让啦，客气啥',
     again: '再来一局，多好玩儿'
   },
-  shaanxi_male: {
-    hurry: '快些儿嘛，额都等急咧',
-    fight: '甭走嘛，再耍两把',
-    praise: '嫽扎咧，这牌打得好得很',
-    grab: '这地主，额来当',
+  beijing_male: {
+    hurry: '劳驾您快着点儿，我这都等半天了',
+    fight: '别介呀，再陪我玩儿两把',
+    praise: '得嘞，您这牌打得可真地道',
+    grab: '这地主归我了，您擎好儿吧',
     pass: '不要，过',
-    cantbeat: '要不起，额没招咧',
-    bomb: '炸弹！炸咧',
-    rocket: '王炸！看你还咋接',
-    stable: '这局稳咧，放一百个心',
-    thanks: '承让承让，客气啥哩',
-    again: '再来一把，耍美咧'
+    cantbeat: '要不起，真没辙了',
+    bomb: '炸弹！给您来个响儿的',
+    rocket: '王炸！这回没跑儿了吧',
+    stable: '这局稳了，您就放宽心吧',
+    thanks: '承让承让，您客气了',
+    again: '再来一把，咱接着玩儿'
   },
-  shaanxi_female: {
-    hurry: '快点儿嘛，等得额都心急咧',
-    fight: '甭走甭走，再耍会儿',
-    praise: '哎呀，这牌打得真嫽',
-    grab: '这地主，额来当咧',
+  beijing_female: {
+    hurry: '哎哟喂，您倒是快点儿呀',
+    fight: '别走呀，再玩会儿嘛',
+    praise: '哟，您这牌打得真漂亮',
+    grab: '这地主我来当，您瞧好儿吧',
     pass: '不要，过',
-    cantbeat: '要不起呀，没法儿咧',
-    bomb: '炸弹！嘹咋咧',
-    rocket: '王炸！看你还咋办',
-    stable: '这局稳当得很',
-    thanks: '承让咧，甭客气',
-    again: '再来一把，热闹得很'
-  },
-  sichuan_male: {
-    hurry: '搞快点嘛，等到花儿都谢了',
-    fight: '莫走嘛，再整两把噻',
-    praise: '巴适得板，这牌打得好凶',
-    grab: '这个地主，我来当噻',
-    pass: '不要，过噻',
-    cantbeat: '要不起，莫得办法',
-    bomb: '炸弹！炸起',
-    rocket: '王炸！看你还爪子',
-    stable: '这把稳得很，莫慌',
-    thanks: '承让承让，莫客气',
-    again: '再来一把，巴适'
-  },
-  sichuan_female: {
-    hurry: '快点儿噻，等得好着急哦',
-    fight: '莫走哦，再耍一会儿嘛',
-    praise: '安逸，这牌打得真好',
-    grab: '地主我来当，要得',
-    pass: '不要，过咯',
-    cantbeat: '要不起，没得法咯',
-    bomb: '炸弹！安得儿逸',
-    rocket: '王炸！看你咋个办',
-    stable: '这局稳当得板',
-    thanks: '承让咯，谢啦',
-    again: '再来一局嘛，好耍'
+    cantbeat: '要不起，真没办法',
+    bomb: '炸弹！吓您一跳吧',
+    rocket: '王炸！看您还怎么接',
+    stable: '这局稳了，您放心吧',
+    thanks: '承让啦，谢谢您嘞',
+    again: '再来一局吧，多有意思呀'
   },
   yue_male: {
     hurry: '快啲啦，等到颈都长埋',

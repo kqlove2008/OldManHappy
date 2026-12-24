@@ -175,6 +175,8 @@ export class DdzScene3D {
     this.time = 0;
     this.shake = 0;
     this.flights = [];
+    this.actionFx = [];
+    this.emojiTex = new Map();
     this.running = false;
     this.raf = 0;
     this.lastTs = 0;
@@ -559,7 +561,7 @@ export class DdzScene3D {
   _gesture(slot, type, payload = {}) {
     const ch = this.chars[slot];
     if (!ch) return;
-    const dur = { play: 0.6, pass: 0.52, bid: 0.62, cheer: 1.7, slump: 1.5 }[type] || 0.6;
+    const dur = { play: 0.6, pass: 0.52, bid: 0.62, cheer: 1.7, slump: 1.5, action: 0.8 }[type] || 0.6;
     ch.anim = { ...payload, type, t: 0, dur };
   }
 
@@ -639,6 +641,85 @@ export class DdzScene3D {
     if (bo.rFore && b.rFore) bo.rFore.quaternion.copy(b.rFore);
   }
 
+  /* ---------- 针对电脑/玩家的互动动作：双方 3D 人物动作 + 头顶 emoji 特效 ---------- */
+  _emojiTexture(emoji) {
+    const key = String(emoji || '✨');
+    if (this.emojiTex.has(key)) return this.emojiTex.get(key);
+    const c = document.createElement('canvas');
+    c.width = 160;
+    c.height = 160;
+    const ctx = c.getContext('2d');
+    ctx.font = '120px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(key, 80, 86);
+    const tex = new THREE.CanvasTexture(c);
+    if ('colorSpace' in tex) tex.colorSpace = THREE.SRGBColorSpace;
+    this.emojiTex.set(key, tex);
+    return tex;
+  }
+
+  playAction(fromSeat, toSeat, actionId, emoji) {
+    const you = this.state?.you ?? 0;
+    const slotOf = (seat) =>
+      seat === you ? 'self' : seat === (you + 1) % 3 ? 'left' : seat === (you + 2) % 3 ? 'right' : null;
+    const aSlot = slotOf(Number(fromSeat));
+    const tSlot = slotOf(Number(toSeat));
+    const act = String(actionId || 'pai');
+    if (aSlot && this.chars[aSlot]) this._gesture(aSlot, 'action', { actionId: act, role: 'actor' });
+    const target = tSlot ? this.chars[tSlot] : null;
+    if (target) {
+      this._gesture(tSlot, 'action', { actionId: act, role: 'target' });
+      this._spawnActionSprite(target, emoji || '✨', act);
+    }
+  }
+
+  _spawnActionSprite(ch, emoji, actionId) {
+    try {
+      const head = ch.bones.head;
+      const p = new THREE.Vector3();
+      if (head) head.getWorldPosition(p);
+      else p.copy(ch.holder.position).add(new THREE.Vector3(0, 1.6, 0));
+      ch.holder.updateMatrixWorld(true);
+      const mat = new THREE.SpriteMaterial({
+        map: this._emojiTexture(emoji),
+        transparent: true,
+        depthTest: false,
+        depthWrite: false
+      });
+      const sp = new THREE.Sprite(mat);
+      const scale = 0.52 * ((ch.def?.scale || 1.9) / 1.8);
+      sp.scale.setScalar(scale);
+      sp.position.copy(p).add(new THREE.Vector3(0, 0.62, 0.12));
+      sp.renderOrder = 60;
+      this.fxGroup.add(sp);
+      this.actionFx.push({ sprite: sp, start: sp.position.clone(), t: -0.05, dur: 1.0, scale, actionId });
+    } catch {}
+  }
+
+  _updateActionFx(dt) {
+    for (let i = this.actionFx.length - 1; i >= 0; i--) {
+      const f = this.actionFx[i];
+      const sp = f.sprite;
+      f.t += dt;
+      if (f.t < 0) { sp.visible = false; continue; }
+      sp.visible = true;
+      const u = clamp(f.t / f.dur, 0, 1);
+      const e = easeOut(u);
+      sp.position.copy(f.start);
+      sp.position.y += e * 0.62;
+      const pop = 0.55 + 0.65 * easeOut(Math.min(1, u * 3.2));
+      sp.scale.setScalar(f.scale * pop * (f.actionId === 'dabidao' || f.actionId === 'qiannian' ? 1.18 : 1));
+      sp.material.rotation = Math.sin(u * Math.PI * 4) * 0.16;
+      sp.material.opacity = u < 0.55 ? 1 : Math.max(0, 1 - (u - 0.55) / 0.45);
+      if (u >= 1) {
+        this.fxGroup.remove(sp);
+        sp.material.dispose();
+        this.actionFx.splice(i, 1);
+      }
+    }
+  }
+
   _animateChar(ch, dt, t) {
     const rm = this.reducedMotion ? 0.45 : 1;
     const def = ch.def;
@@ -666,6 +747,7 @@ export class DdzScene3D {
     let fanExtraZ = 0;
     let fanDrop = 0;
     let holderLift = 0;
+    let actionTilt = 0;
 
     if (anim) {
       const u = clamp(anim.t / anim.dur, 0, 1);
@@ -741,13 +823,57 @@ export class DdzScene3D {
         if (bo.head && base.head) addQ(bo.head, base.head, 0.22 * env, 0, Math.sin(tt * 0.5) * 0.04);
         if (bo.spine && base.spine) addQ(bo.spine, base.spine, 0.08 * env, 0, 0);
         fanScale = 1 - 0.12 * env;
+      } else if (anim.type === 'action') {
+        const act = anim.actionId || 'pai';
+        const role = anim.role || 'target';
+        if (role === 'actor') {
+          if (act === 'baiyan') {
+            holderLift = Math.sin(u * Math.PI) * 0.025;
+            if (bo.head && base.head) addQ(bo.head, base.head, 0, Math.sin(u * Math.PI * 2) * 0.24 * rm, 0);
+            fanScale = 1 - 0.08 * Math.sin(u * Math.PI);
+          } else {
+            // 抬手蓄力 → 朝目标挥下/戳/拍 → 收回
+            if (u < 0.26) {
+              const k = easeOut(u / 0.26);
+              this._applyArmPose(ch, 'right', [-0.34, 0.05 + 0.4 * k, 0.45 + 0.32 * k], [0.22, 0.62 + 0.12 * k, 0.5], k * 0.9);
+              fanScale = 1 + 0.06 * k;
+            } else {
+              const k = envelope(u, 0.1, 0.55, 1);
+              const reach = act === 'pai' ? 0.35 : 0.48;
+              const upper = [-0.12, -0.55 - reach * 0.4, 0.9 + reach * 0.1];
+              const fore = [0.08, -0.3 + (act === 'pai' ? 0.25 : 0.12), 1.0];
+              this._applyArmPose(ch, 'right', upper, fore, k * 0.95);
+              fanScale = 1 - 0.15 * k;
+            }
+            armUsed = true;
+            holderLift = Math.sin(u * Math.PI) * 0.035;
+            if (bo.spine && base.spine) addQ(bo.spine, base.spine, 0.1 * Math.sin(u * Math.PI) * rm, 0, 0);
+            if (bo.head && base.head) addQ(bo.head, base.head, 0.05 * Math.sin(u * Math.PI), Math.sin(tt * 0.52) * 0.1 * rm, 0);
+          }
+        } else if (act === 'baiyan') {
+          if (bo.head && base.head) addQ(bo.head, base.head, 0.02, Math.sin(u * Math.PI * 2) * 0.3, Math.sin(u * Math.PI) * 0.13);
+          holderLift = Math.sin(u * Math.PI) * 0.02;
+          fanScale = 1 + 0.07 * Math.sin(u * Math.PI);
+        } else if (act === 'pai') {
+          holderLift = Math.abs(Math.sin(u * Math.PI * 3)) * 0.035;
+          if (bo.head && base.head) addQ(bo.head, base.head, Math.sin(u * Math.PI * 3) * 0.08, 0, Math.sin(u * Math.PI * 4) * 0.12);
+          fanScale = 1 - 0.08 * Math.sin(u * Math.PI);
+        } else {
+          // 被脑瓜崩/千年杀/大比兜：猛地后仰抖动、头歪、牌扇下压
+          const k = Math.max(0, Math.sin(Math.min(1, u * 1.5) * Math.PI));
+          holderLift = -0.05 * k;
+          actionTilt = 0.18 * k;
+          if (bo.spine && base.spine) addQ(bo.spine, base.spine, 0.2 * k * (act === 'qiannian' ? 1.25 : 1), 0, -0.1 * k);
+          if (bo.head && base.head) addQ(bo.head, base.head, 0.3 * k, Math.sin(u * Math.PI * 8) * 0.22 * k, 0.14 * k);
+          fanScale = 1 - 0.1 * k;
+        }
       }
     }
     if (!armUsed) this._resetArms(ch);
 
     // 呼吸 / 重心
     ch.holder.position.y = holderLift + Math.sin(tt * 1.5) * 0.006 * rm;
-    ch.holder.rotation.z = Math.sin(tt * 0.7) * 0.008 * rm;
+    ch.holder.rotation.z = Math.sin(tt * 0.7) * 0.008 * rm + actionTilt;
 
     // 牌扇：数量随剩余手牌变化；位置/朝向由右手骨骼带动，这里只做缩放反馈
     const n = clamp(ch.fanCount || 5, 2, FAN_MAX);
@@ -928,6 +1054,7 @@ export class DdzScene3D {
 
     for (const ch of Object.values(this.chars)) this._animateChar(ch, dt, t);
     this._updateFlights(dt);
+    this._updateActionFx(dt);
 
     // 炸弹震屏
     if (this.shake > 0) {

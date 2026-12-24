@@ -330,24 +330,24 @@ node tools/import-voices.mjs
 | `type_four_two_single.mp3` | 出牌播报：四带二 |
 | `type_four_two_pair.mp3` | 出牌播报：四带两对 |
 
-## 陕西男声（shaanxi_male）
+## 北京男声（beijing_male）
 
-目录：`voice-raw/shaanxi_male/`
+目录：`voice-raw/beijing_male/`
 
 | 文件名 | 使用场景/台词 |
 | --- | --- |
-| `sample.mp3` | 角色试听（选择角色时播放）：额滴神呀，这牌打得嫽扎咧 |
-| `hurry.mp3` | 快捷语音·催快点：快些儿嘛，额都等急咧 |
-| `fight.mp3` | 快捷语音·别走继续：甭走嘛，再耍两把 |
-| `praise.mp3` | 快捷语音·夸对手：嫽扎咧，这牌打得好得很 |
-| `grab.mp3` | 快捷语音·抢地主：这地主，额来当 |
+| `sample.mp3` | 角色试听（选择角色时播放）：得嘞，您瞧好儿吧，这牌打得地道 |
+| `hurry.mp3` | 快捷语音·催快点：劳驾您快着点儿，我这都等半天了 |
+| `fight.mp3` | 快捷语音·别走继续：别介呀，再陪我玩儿两把 |
+| `praise.mp3` | 快捷语音·夸对手：得嘞，您这牌打得可真地道 |
+| `grab.mp3` | 快捷语音·抢地主：这地主归我了，您擎好儿吧 |
 | `pass.mp3` | 快捷语音/不要：不要，过 |
-| `cantbeat.mp3` | 快捷语音/要不起：要不起，额没招咧 |
-| `bomb.mp3` | 炸弹：炸弹！炸咧 |
-| `rocket.mp3` | 王炸：王炸！看你还咋接 |
-| `stable.mp3` | 快捷语音·稳了：这局稳咧，放一百个心 |
-| `thanks.mp3` | 快捷语音·承让/胜利：承让承让，客气啥哩 |
-| `again.mp3` | 快捷语音·再来一局/失败：再来一把，耍美咧 |
+| `cantbeat.mp3` | 快捷语音/要不起：要不起，真没辙了 |
+| `bomb.mp3` | 炸弹：炸弹！给您来个响儿的 |
+| `rocket.mp3` | 王炸：王炸！这回没跑儿了吧 |
+| `stable.mp3` | 快捷语音·稳了：这局稳了，您就放宽心吧 |
+| `thanks.mp3` | 快捷语音·承让/胜利：承让承让，您客气了 |
+| `again.mp3` | 快捷语音·再来一局/失败：再来一把，咱接着玩儿 |
 | `start.mp3` | 其他玩家成为地主时：地主已产生，开始出牌 |
 | `type_single.mp3` | 出牌播报：单张 |
 | `type_pair.mp3` | 出牌播报：对子 |
@@ -362,88 +362,24 @@ node tools/import-voices.mjs
 | `type_four_two_single.mp3` | 出牌播报：四带二 |
 | `type_four_two_pair.mp3` | 出牌播报：四带两对 |
 
-## 陕西女声（shaanxi_female）
+## 北京女声（beijing_female）
 
-目录：`voice-raw/shaanxi_female/`
+目录：`voice-raw/beijing_female/`
 
 | 文件名 | 使用场景/台词 |
 | --- | --- |
-| `sample.mp3` | 角色试听（选择角色时播放）：来咧来咧，这牌打得嫽得很 |
-| `hurry.mp3` | 快捷语音·催快点：快点儿嘛，等得额都心急咧 |
-| `fight.mp3` | 快捷语音·别走继续：甭走甭走，再耍会儿 |
-| `praise.mp3` | 快捷语音·夸对手：哎呀，这牌打得真嫽 |
-| `grab.mp3` | 快捷语音·抢地主：这地主，额来当咧 |
+| `sample.mp3` | 角色试听（选择角色时播放）：哎哟喂，您这牌打得可真讲究 |
+| `hurry.mp3` | 快捷语音·催快点：哎哟喂，您倒是快点儿呀 |
+| `fight.mp3` | 快捷语音·别走继续：别走呀，再玩会儿嘛 |
+| `praise.mp3` | 快捷语音·夸对手：哟，您这牌打得真漂亮 |
+| `grab.mp3` | 快捷语音·抢地主：这地主我来当，您瞧好儿吧 |
 | `pass.mp3` | 快捷语音/不要：不要，过 |
-| `cantbeat.mp3` | 快捷语音/要不起：要不起呀，没法儿咧 |
-| `bomb.mp3` | 炸弹：炸弹！嘹咋咧 |
-| `rocket.mp3` | 王炸：王炸！看你还咋办 |
-| `stable.mp3` | 快捷语音·稳了：这局稳当得很 |
-| `thanks.mp3` | 快捷语音·承让/胜利：承让咧，甭客气 |
-| `again.mp3` | 快捷语音·再来一局/失败：再来一把，热闹得很 |
-| `start.mp3` | 其他玩家成为地主时：地主已产生，开始出牌 |
-| `type_single.mp3` | 出牌播报：单张 |
-| `type_pair.mp3` | 出牌播报：对子 |
-| `type_trio.mp3` | 出牌播报：三张 |
-| `type_trio_single.mp3` | 出牌播报：三带一 |
-| `type_trio_pair.mp3` | 出牌播报：三带二 |
-| `type_straight.mp3` | 出牌播报：顺子 |
-| `type_straight_pair.mp3` | 出牌播报：连对 |
-| `type_plane.mp3` | 出牌播报：飞机 |
-| `type_plane_single.mp3` | 出牌播报：飞机带单 |
-| `type_plane_pair.mp3` | 出牌播报：飞机带对 |
-| `type_four_two_single.mp3` | 出牌播报：四带二 |
-| `type_four_two_pair.mp3` | 出牌播报：四带两对 |
-
-## 四川男声（sichuan_male）
-
-目录：`voice-raw/sichuan_male/`
-
-| 文件名 | 使用场景/台词 |
-| --- | --- |
-| `sample.mp3` | 角色试听（选择角色时播放）：莫慌嘛，这牌打得巴适得板 |
-| `hurry.mp3` | 快捷语音·催快点：搞快点嘛，等到花儿都谢了 |
-| `fight.mp3` | 快捷语音·别走继续：莫走嘛，再整两把噻 |
-| `praise.mp3` | 快捷语音·夸对手：巴适得板，这牌打得好凶 |
-| `grab.mp3` | 快捷语音·抢地主：这个地主，我来当噻 |
-| `pass.mp3` | 快捷语音/不要：不要，过噻 |
-| `cantbeat.mp3` | 快捷语音/要不起：要不起，莫得办法 |
-| `bomb.mp3` | 炸弹：炸弹！炸起 |
-| `rocket.mp3` | 王炸：王炸！看你还爪子 |
-| `stable.mp3` | 快捷语音·稳了：这把稳得很，莫慌 |
-| `thanks.mp3` | 快捷语音·承让/胜利：承让承让，莫客气 |
-| `again.mp3` | 快捷语音·再来一局/失败：再来一把，巴适 |
-| `start.mp3` | 其他玩家成为地主时：地主已产生，开始出牌 |
-| `type_single.mp3` | 出牌播报：单张 |
-| `type_pair.mp3` | 出牌播报：对子 |
-| `type_trio.mp3` | 出牌播报：三张 |
-| `type_trio_single.mp3` | 出牌播报：三带一 |
-| `type_trio_pair.mp3` | 出牌播报：三带二 |
-| `type_straight.mp3` | 出牌播报：顺子 |
-| `type_straight_pair.mp3` | 出牌播报：连对 |
-| `type_plane.mp3` | 出牌播报：飞机 |
-| `type_plane_single.mp3` | 出牌播报：飞机带单 |
-| `type_plane_pair.mp3` | 出牌播报：飞机带对 |
-| `type_four_two_single.mp3` | 出牌播报：四带二 |
-| `type_four_two_pair.mp3` | 出牌播报：四带两对 |
-
-## 四川女声（sichuan_female）
-
-目录：`voice-raw/sichuan_female/`
-
-| 文件名 | 使用场景/台词 |
-| --- | --- |
-| `sample.mp3` | 角色试听（选择角色时播放）：要得嘛，这牌打得真巴适 |
-| `hurry.mp3` | 快捷语音·催快点：快点儿噻，等得好着急哦 |
-| `fight.mp3` | 快捷语音·别走继续：莫走哦，再耍一会儿嘛 |
-| `praise.mp3` | 快捷语音·夸对手：安逸，这牌打得真好 |
-| `grab.mp3` | 快捷语音·抢地主：地主我来当，要得 |
-| `pass.mp3` | 快捷语音/不要：不要，过咯 |
-| `cantbeat.mp3` | 快捷语音/要不起：要不起，没得法咯 |
-| `bomb.mp3` | 炸弹：炸弹！安得儿逸 |
-| `rocket.mp3` | 王炸：王炸！看你咋个办 |
-| `stable.mp3` | 快捷语音·稳了：这局稳当得板 |
-| `thanks.mp3` | 快捷语音·承让/胜利：承让咯，谢啦 |
-| `again.mp3` | 快捷语音·再来一局/失败：再来一局嘛，好耍 |
+| `cantbeat.mp3` | 快捷语音/要不起：要不起，真没办法 |
+| `bomb.mp3` | 炸弹：炸弹！吓您一跳吧 |
+| `rocket.mp3` | 王炸：王炸！看您还怎么接 |
+| `stable.mp3` | 快捷语音·稳了：这局稳了，您放心吧 |
+| `thanks.mp3` | 快捷语音·承让/胜利：承让啦，谢谢您嘞 |
+| `again.mp3` | 快捷语音·再来一局/失败：再来一局吧，多有意思呀 |
 | `start.mp3` | 其他玩家成为地主时：地主已产生，开始出牌 |
 | `type_single.mp3` | 出牌播报：单张 |
 | `type_pair.mp3` | 出牌播报：对子 |

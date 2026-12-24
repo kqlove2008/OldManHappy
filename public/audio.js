@@ -511,6 +511,36 @@ class AudioEngine {
         this.tone(t, 55, { dur: 0.22, vol: 0.11, type: 'sawtooth', bus });
         this.tone(t + 0.14, 50, { dur: 0.3, vol: 0.1, type: 'sawtooth', bus });
         break;
+      // 玩家互动动作音效
+      case 'naogua': // 脑瓜崩：清脆一弹 + 回弹颤音
+        this.noise(t, 0.028, 0.3, 2700, bus);
+        this.tone(t, 840, { dur: 0.06, vol: 0.14, type: 'triangle', bus });
+        this.tone(t + 0.035, 190, { dur: 0.13, vol: 0.11, type: 'sine', bus });
+        this.tone(t + 0.085, 560, { dur: 0.18, vol: 0.07, type: 'sine', bus });
+        break;
+      case 'qiannian': // 千年杀：破风 + 尖鸣 + 闷响
+        this.noise(t, 0.075, 0.3, 3400, bus);
+        this.tone(t, 1560, { dur: 0.055, vol: 0.1, type: 'sawtooth', bus });
+        this.tone(t + 0.05, 210, { dur: 0.15, vol: 0.13, type: 'triangle', bus });
+        this.tone(t + 0.085, 360, { dur: 0.22, vol: 0.055, type: 'sine', bus });
+        break;
+      case 'dabidao': // 大比兜：响亮耳光 + 低频冲击
+        this.noise(t, 0.095, 0.52, 1350, bus);
+        this.tone(t, 150, { dur: 0.12, vol: 0.19, type: 'sine', bus });
+        this.tone(t + 0.022, 68, { dur: 0.19, vol: 0.12, type: 'triangle', bus });
+        this.noise(t + 0.06, 0.18, 0.15, 720, bus);
+        break;
+      case 'baiyan': // 白眼：无语下滑音
+        this.tone(t, 640, { dur: 0.17, vol: 0.09, type: 'triangle', bus });
+        this.tone(t + 0.13, 430, { dur: 0.2, vol: 0.08, type: 'triangle', bus });
+        this.tone(t + 0.27, 300, { dur: 0.26, vol: 0.07, type: 'sine', bus });
+        break;
+      case 'pai': // 拍了拍：两下轻拍
+        this.noise(t, 0.032, 0.24, 1850, bus);
+        this.tone(t, 225, { dur: 0.055, vol: 0.085, type: 'sine', bus });
+        this.noise(t + 0.15, 0.032, 0.2, 1650, bus);
+        this.tone(t + 0.15, 200, { dur: 0.055, vol: 0.075, type: 'sine', bus });
+        break;
       default:
         break;
     }
