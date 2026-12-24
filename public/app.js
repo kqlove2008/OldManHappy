@@ -3086,7 +3086,7 @@ function initDdz3dScene() {
   if (!window.WebGLRenderingContext) return null;
   const canvas = $('ddzScene');
   if (!canvas) return null;
-  scene3dPromise = import('./ddz3d.js?v=105')
+  scene3dPromise = import('./ddz3d.js?v=106')
     .then(({ DdzScene3D }) => {
       const instance = new DdzScene3D(canvas, {
         onFail: (reason) => fallbackDdz3d(reason)
