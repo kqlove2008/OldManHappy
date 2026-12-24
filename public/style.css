@@ -10397,3 +10397,7 @@ img.av3d {
   #game.ddz-v2 { --turnbar-h: 11px; }
   #game.ddz-v2 .ddz-turn-bar > span { font-size: 9px; }
 }
+
+/* v107 手牌划选：按住划过多少张就选中多少张（触屏禁止滚动/长按菜单干扰） */
+#game.ddz-v2 .hand { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#game.ddz-v2 .hand .card { -webkit-user-drag: none; }

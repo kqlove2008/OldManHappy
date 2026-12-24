@@ -85,7 +85,7 @@ node unity/build.cjs
 # 输出：public/unity/Build/ddz_unity.{data,framework.js,loader.js,wasm}
 ```
 
-构建后建议递增缓存版本号（当前为 `v=106`）：
+构建后建议递增缓存版本号（当前为 `v=107`）：
 
 - `public/unity/index.html` 中 `dataUrl / frameworkUrl / codeUrl` 的查询参数；
 - 各游戏模块中 `unity/index.html?v=...` 的查询参数；

@@ -3086,7 +3086,7 @@ function initDdz3dScene() {
   if (!window.WebGLRenderingContext) return null;
   const canvas = $('ddzScene');
   if (!canvas) return null;
-  scene3dPromise = import('./ddz3d.js?v=106')
+  scene3dPromise = import('./ddz3d.js?v=107')
     .then(({ DdzScene3D }) => {
       const instance = new DdzScene3D(canvas, {
         onFail: (reason) => fallbackDdz3d(reason)
@@ -4087,13 +4087,50 @@ function toggleCard(id) {
 }
 
 let suppressHandClick = false;
-let handSwipeStart = null;
+let handPress = null;
 let lastPointerType = 'mouse';
 let lastHandClick = { id: -1, t: 0, x: 0, y: 0 };
 
+function handCardAtPoint(x, y) {
+  const el = document.elementFromPoint(x, y);
+  const card = el && el.closest ? el.closest('#hand .card') : null;
+  return card || null;
+}
+
+// 划选：把开始牌与当前牌之间的所有牌统一设为 value（选中/取消选中），一次重绘
+function applyDragRange(fromId, toId, value) {
+  const cards = [...handEl.children].filter((el) => el.classList.contains('card'));
+  let a = cards.findIndex((el) => Number(el.dataset.id) === fromId);
+  let b = cards.findIndex((el) => Number(el.dataset.id) === toId);
+  if (a < 0 || b < 0) return false;
+  if (a > b) [a, b] = [b, a];
+  let changed = false;
+  for (let i = a; i <= b; i++) {
+    const id = Number(cards[i].dataset.id);
+    if (value) {
+      if (!selected.has(id)) { selected.add(id); changed = true; }
+    } else if (selected.has(id)) {
+      selected.delete(id);
+      changed = true;
+    }
+    cards[i].classList.toggle('selected', selected.has(id));
+  }
+  return changed;
+}
+
+function afterDragRange() {
+  if (!state) return;
+  hintCycle = { key: '', index: -1 };
+  if (scene3d) scene3d.setSelected(selected);
+  renderSelection();
+  renderActions();
+}
+
 handEl.addEventListener('click', (e) => {
   if (suppressHandClick) return;
-  const card = e.target.closest('.card');
+  const card =
+    (e.target && e.target.closest ? e.target.closest('#hand .card') : null) ||
+    handCardAtPoint(e.clientX, e.clientY);
   if (!card || !state) return;
   const id = Number(card.dataset.id);
   const now = performance.now();
@@ -4116,23 +4153,110 @@ handEl.addEventListener('click', (e) => {
 handEl.addEventListener('pointerdown', (e) => {
   if (e.pointerType === 'mouse' && e.button !== 0) return;
   lastPointerType = e.pointerType || 'mouse';
-  handSwipeStart = { x: e.clientX, y: e.clientY };
+  if (handPress) return;
+  const card = handCardAtPoint(e.clientX, e.clientY) || e.target.closest('#hand .card');
+  if (!card || !state) return;
+  handPress = {
+    pointerId: e.pointerId,
+    pointerType: lastPointerType,
+    startX: e.clientX,
+    startY: e.clientY,
+    lastX: e.clientX,
+    lastY: e.clientY,
+    startCardId: Number(card.dataset.id),
+    lastCardId: Number(card.dataset.id),
+    mode: 'pending', // pending → select（划选）/ swipe（上滑出牌）
+    value: false
+  };
 });
-handEl.addEventListener('pointerup', (e) => {
-  if (!handSwipeStart) return;
-  const dx = e.clientX - handSwipeStart.x;
-  const dy = e.clientY - handSwipeStart.y;
-  handSwipeStart = null;
-  if (dy < -62 && Math.abs(dx) < 100) {
-    suppressHandClick = true;
-    setTimeout(() => {
-      suppressHandClick = false;
-    }, 360);
-    swipePlay();
+
+function beginDragSelect(press) {
+  if (press.mode === 'select') return;
+  press.mode = 'select';
+  press.value = !selected.has(press.startCardId);
+  lastHandClick = { id: -1, t: 0, x: 0, y: 0 };
+  suppressHandClick = true;
+  if (applyDragRange(press.startCardId, press.startCardId, press.value)) afterDragRange();
+  haptics.select?.();
+}
+
+handEl.addEventListener('pointermove', (e) => {
+  if (!handPress || e.pointerId !== handPress.pointerId) return;
+  const press = handPress;
+  const dx = e.clientX - press.startX;
+  const dy = e.clientY - press.startY;
+  press.lastX = e.clientX;
+  press.lastY = e.clientY;
+
+  if (press.mode === 'pending') {
+    const threshold = press.pointerType === 'mouse' ? 6 : 9;
+    if (Math.hypot(dx, dy) < threshold) return;
+    // 进入拖动手势后才捕获指针：普通点击不会改变 click 的事件目标
+    try { handEl.setPointerCapture?.(e.pointerId); } catch {}
+    // 明显向上滑 → 保留“上滑出牌”手势
+    if (dy < -18 && Math.abs(dx) < Math.abs(dy) * 0.75) {
+      press.mode = 'swipe';
+      return;
+    }
+    // 横向或斜向划过牌面 → 进入划选：手指划过的所有牌一起选中/取消
+    if (Math.abs(dx) >= Math.abs(dy) * 0.42) {
+      beginDragSelect(press);
+    } else {
+      return;
+    }
+  }
+
+  if (press.mode === 'select') {
+    if (e.cancelable) e.preventDefault();
+    const card = handCardAtPoint(e.clientX, e.clientY);
+    if (!card) return;
+    const id = Number(card.dataset.id);
+    if (id === press.lastCardId) return;
+    press.lastCardId = id;
+    if (applyDragRange(press.startCardId, id, press.value)) afterDragRange();
   }
 });
-handEl.addEventListener('pointercancel', () => {
-  handSwipeStart = null;
+
+function endHandPress(e) {
+  if (!handPress) return;
+  if (e && e.pointerId !== undefined && e.pointerId !== handPress.pointerId) return;
+  const press = handPress;
+  handPress = null;
+  if (e && e.pointerId !== undefined) {
+    try { handEl.releasePointerCapture?.(e.pointerId); } catch {}
+  }
+  if (press.mode === 'select') {
+    suppressHandClick = true;
+    setTimeout(() => { suppressHandClick = false; }, 380);
+    afterDragRange();
+    return;
+  }
+  if (press.mode === 'swipe' || press.mode === 'pending') {
+    const dx = (e ? e.clientX : press.lastX) - press.startX;
+    const dy = (e ? e.clientY : press.lastY) - press.startY;
+    if (press.mode === 'swipe' || (dy < -62 && Math.abs(dx) < 100)) {
+      suppressHandClick = true;
+      setTimeout(() => { suppressHandClick = false; }, 380);
+      swipePlay();
+    }
+  }
+}
+handEl.addEventListener('pointerup', (e) => endHandPress(e));
+handEl.addEventListener('pointercancel', (e) => {
+  if (handPress && e.pointerId === handPress.pointerId) {
+    if (handPress.mode === 'select') suppressHandClick = true;
+    handPress = null;
+    setTimeout(() => { suppressHandClick = false; }, 380);
+  }
+});
+handEl.addEventListener('lostpointercapture', (e) => {
+  // 只处理 handEl 自己丢失捕获；触摸指针从手牌子元素转移捕获时子元素冒泡上来的 lost 事件忽略
+  if (e.target !== handEl) return;
+  if (handPress && e.pointerId === handPress.pointerId) {
+    if (handPress.mode === 'select') suppressHandClick = true;
+    handPress = null;
+    setTimeout(() => { suppressHandClick = false; }, 380);
+  }
 });
 
 const tableEl = $('table');
