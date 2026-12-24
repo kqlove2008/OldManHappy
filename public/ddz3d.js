@@ -384,11 +384,12 @@ export class DdzScene3D {
     aim('RightLeg', 'RightFoot', [-0.02, -1, -0.08]);
     aim('LeftFoot', 'LeftToeBase', [0.04, -0.12, 1]);
     aim('RightFoot', 'RightToeBase', [-0.04, -0.12, 1]);
-    // 手臂：上臂自然下垂略前伸，前臂抬起在胸前拿牌
-    aim('LeftArm', 'LeftForeArm', [0.22, -0.96, 0.2]);
-    aim('RightArm', 'RightForeArm', [-0.22, -0.96, 0.2]);
-    aim('LeftForeArm', 'LeftHand', [-0.36, 0.08, 0.88]);
-    aim('RightForeArm', 'RightHand', [0.36, 0.08, 0.88]);
+    // 右臂：上臂自然下垂略前伸，屈肘把右手抬到胸前拿牌
+    aim('RightArm', 'RightForeArm', [-0.3, -0.88, 0.32]);
+    aim('RightForeArm', 'RightHand', [0.42, 0.62, 0.64]);
+    // 左臂：自然下垂，前臂搭在自己左腿/牌桌边
+    aim('LeftArm', 'LeftForeArm', [0.3, -0.92, 0.24]);
+    aim('LeftForeArm', 'LeftHand', [-0.3, -0.52, 0.8]);
     root.updateMatrixWorld(true);
   }
 
@@ -404,8 +405,10 @@ export class DdzScene3D {
     for (let i = 0; i < FAN_MAX; i++) {
       const mat = new THREE.MeshBasicMaterial({ map: this.cardBackTex, transparent: true, side: THREE.DoubleSide, depthWrite: false });
       const mesh = new THREE.Mesh(this.cardFanGeo, mat);
-      const a = (i - (FAN_MAX - 1) / 2) * 0.24;
-      mesh.position.set(Math.sin(a) * 0.2, (Math.cos(a) - 1) * 0.12, i * 0.002);
+      // 以牌底中心为扇轴：每张牌绕掌心向上展开
+      const a = (i - (FAN_MAX - 1) / 2) * 0.215;
+      const lift = 0.165;
+      mesh.position.set(Math.sin(a) * lift, Math.cos(a) * lift, i * 0.0026);
       mesh.rotation.z = -a;
       mesh.renderOrder = 5 + i;
       mesh.visible = false;
@@ -483,7 +486,33 @@ export class DdzScene3D {
     for (const [k, b] of Object.entries(bones)) base[k] = b ? b.quaternion.clone() : null;
 
     const fan = this._buildCardsFan();
-    holder.add(fan.group);
+
+    // 牌扇：贴在右手掌心，向上展开，刚性跟随右手骨骼（之后挥臂/举手时自然一起运动）
+    this.root.add(holder);
+    holder.updateMatrixWorld(true);
+    const rHand = bones.rHand;
+    if (rHand) {
+      const handPos = rHand.getWorldPosition(new THREE.Vector3());
+      const midBone = model.getObjectByName('RightHandMiddle1');
+      if (midBone) {
+        const fingerPos = midBone.getWorldPosition(new THREE.Vector3());
+        handPos.lerp(fingerPos, 0.42);
+      }
+      const up = new THREE.Vector3(0, 1, 0);
+      fan.group.position.copy(handPos).addScaledVector(up, 0.045 * def.scale);
+      fan.group.quaternion.setFromEuler(new THREE.Euler(-0.3, def.yaw * 0.56 + 0.08, -0.12, 'YXZ'));
+      fan.group.scale.setScalar(def.scale * 0.56);
+      this.root.add(fan.group);
+      fan.group.updateMatrixWorld(true);
+      rHand.attach(fan.group);
+      fan.baseScale = fan.group.scale.clone();
+      holder.updateMatrixWorld(true);
+    } else {
+      fan.group.position.set(0.05, 1.15, 0.34);
+      fan.group.scale.setScalar(def.scale * 0.56);
+      holder.add(fan.group);
+      fan.baseScale = fan.group.scale.clone();
+    }
 
     // 当前回合金色光圈
     const ring = new THREE.Mesh(
@@ -515,7 +544,6 @@ export class DdzScene3D {
       flying: []
     };
     this.chars[slot] = ch;
-    this.root.add(holder);
     if (this.state) this._applyStateToChar(ch, this.state);
     holder.updateMatrixWorld(true);
   }
@@ -524,7 +552,7 @@ export class DdzScene3D {
   _gesture(slot, type, payload = {}) {
     const ch = this.chars[slot];
     if (!ch) return;
-    const dur = { play: 0.78, pass: 0.72, bid: 0.8, cheer: 1.7, slump: 1.5 }[type] || 0.7;
+    const dur = { play: 0.6, pass: 0.52, bid: 0.62, cheer: 1.7, slump: 1.5 }[type] || 0.6;
     ch.anim = { ...payload, type, t: 0, dur };
   }
 
@@ -533,6 +561,7 @@ export class DdzScene3D {
     ch.holder.updateMatrixWorld(true);
     const start = new THREE.Vector3();
     ch.fan.group.getWorldPosition(start);
+    start.add(new THREE.Vector3(0, 0.12 * def.scale, 0));
     const list = cards.slice(0, Math.min(cards.length, 4));
     list.forEach((id, i) => {
       const mat = new THREE.MeshBasicMaterial({ map: this._getFaceTex(id), transparent: true, side: THREE.DoubleSide, depthWrite: false });
@@ -713,25 +742,14 @@ export class DdzScene3D {
     ch.holder.position.y = holderLift + Math.sin(tt * 1.5) * 0.006 * rm;
     ch.holder.rotation.z = Math.sin(tt * 0.7) * 0.008 * rm;
 
-    // 牌扇：数量随剩余手牌变化
+    // 牌扇：数量随剩余手牌变化；位置/朝向由右手骨骼带动，这里只做缩放反馈
     const n = clamp(ch.fanCount || 5, 2, FAN_MAX);
     ch.fan.cards.forEach((m, i) => { m.visible = i < n; });
-    // 牌扇跟随右手（并稍微靠近双手中间）
-    ch.holder.updateMatrixWorld(true);
-    const pR = new THREE.Vector3();
-    const pL = new THREE.Vector3();
-    if (bo.rHand) bo.rHand.getWorldPosition(pR);
-    if (bo.lHand) bo.lHand.getWorldPosition(pL);
-    const mid = pR.clone().add(pL).multiplyScalar(0.5);
-    const handWorld = pR.clone().lerp(mid, 0.45);
-    const handLocal = ch.holder.worldToLocal(handWorld.clone());
     const fg = ch.fan.group;
-    const os = def.scale / 1.32;
-    fg.position.set(handLocal.x + 0.02 * os, handLocal.y + (0.1 - fanDrop * 0.2) * os, handLocal.z + (0.095 + fanDrop * 0.12) * os);
-    fg.rotation.set(-0.26 - fanDrop * 0.2, -def.yaw * 0.74 + 0.06, Math.sin(tt * 0.9) * 0.025 * rm + (anim?.type === 'bid' ? 0.1 : 0));
-    fg.scale.setScalar(fanScale * def.scale * 0.73 * (this.handBoost || 1));
-    // 扇面随呼吸轻微开合
-    fg.position.y += Math.sin(tt * 1.5 + 0.6) * 0.004 * rm;
+    if (ch.fan.baseScale) {
+      const fs = fanScale * (this.handBoost || 1) * (1 + Math.sin(tt * 1.5 + 0.6) * 0.012 * rm);
+      fg.scale.copy(ch.fan.baseScale).multiplyScalar(fs);
+    }
 
     // 当前回合金色光环
     const targetOp = ch.active ? 0.62 + Math.sin(t * 3.2) * 0.18 : 0;
@@ -775,12 +793,6 @@ export class DdzScene3D {
     const k = String(kind || '');
     if (k === 'bomb' || k === 'rocket') {
       this.shake = 0.55;
-      const ch = this.chars.self;
-      if (ch && (!ch.anim || ch.anim.type !== 'play')) this._gesture('self', 'play', { cards: [] });
-    } else if (k === 'bid') {
-      if (this.chars.self) this._gesture('self', 'bid');
-    } else if (k === 'win') {
-      // 胜负动作在 setState 的 ended 转换中统一触发
     }
   }
 
@@ -831,14 +843,19 @@ export class DdzScene3D {
       for (let seat = 0; seat < 3; seat++) {
         const cur = trick[seat] || null;
         const prev = this.seenTrick[seat];
-        const curSlim = cur ? { pass: !!cur.pass, cards: cur.cards ? [...cur.cards] : null } : null;
-        const same = (!cur && !prev) || (cur && prev && cur.pass === prev.pass && (!cur.cards || (prev.cards && cur.cards.join(',') === prev.cards.join(','))));
-        if (!same && cur) {
+        const curSlim = cur
+          ? { pass: !!cur.pass, cards: !cur.pass && cur.cards ? [...cur.cards] : null }
+          : null;
+        let same = false;
+        if (!curSlim && !prev) same = true;
+        else if (curSlim && prev && curSlim.pass === prev.pass) {
+          if (curSlim.pass) same = true;
+          else if (curSlim.cards && prev.cards && curSlim.cards.join(',') === prev.cards.join(',')) same = true;
+        }
+        if (!same && curSlim) {
           const slot = seatSlot(seat);
-          if (slot && cur.pass) this._gesture(slot, 'pass');
-          else if (slot && cur.cards) {
-            if (this.chars[slot]) this._gesture(slot, 'play', { cards: cur.cards });
-          }
+          if (slot && curSlim.pass) this._gesture(slot, 'pass');
+          else if (slot && curSlim.cards && this.chars[slot]) this._gesture(slot, 'play', { cards: curSlim.cards });
         }
         this.seenTrick[seat] = curSlim;
       }
