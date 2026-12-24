@@ -42,7 +42,7 @@
 - **电脑玩家等级 / 积分 / 智商**：机器人并非固定 Lv.1 / 0 撒币，按名字稳定分配 `Lv.3–18` 与 3000–16000+ 撒币/经验，并在每局结算后继续涨经验、撒币、升级；等级越高 AI 越强（高等级叫分更准、会盯防 3 张内残牌、农民会挤牌/顶牌、合理用炸弹；低等级会漏管、乱叫、乱拆牌/乱出），斗地主及各棋牌室的电脑都有等级与头像池（10 个人物）。电脑语音只保留「出牌」「不要」，不再播报地主开场、快捷语音或闲聊。
 - **实时语音聊天**：牌桌内「按住说话」（或按住 `V` 键）临时开麦，16kHz 单声道语音经现有 WebSocket 转发给同房间真人，不依赖 WebRTC / NAT / TURN；说话时座位显示「🎙 说话中」。浏览器要求 **HTTPS 或 localhost** 才能使用麦克风。
 - **快捷语音与角色音色**：设置中可选 16 种地方口音角色（东北 / 天津 / 山东 / 邯郸 / 唐山 / 北京 / 粤语 / 台湾男女声）；点击角色卡片一次试听下一条语音，连续点击会轮询该口音全部 25 条台词，每个角色 25 条独立语音；当前 `public/audio/voices/` 内置 AI 方言配音（非真人录音），可通过 `voice-raw/` + `tools/import-voices.mjs` 替换真人录音。
-- **音效与音乐**：大厅 / 斗地主对局双背景音乐自动交叉淡入淡出；新增四游戏各有专属配乐（`audio/xq.mp3` 楚河汉界古筝笛子鼓点、`audio/gm.mp3` 松风落子、`audio/go.mp3` 黑白山水、`audio/sh.mp3` 午夜牌局爵士），进入对应游戏室自动切换，返回主页恢复大厅音乐；配乐由 `tools/gen_extra_music.py` 合成为可循环 MP3。各游戏均有操作音效（象棋木子落盘 / 吃子 / 将军 / 胜负锣声，五子棋与围棋落子 / 提子，梭哈筹码 / 全下 / 发牌，以及跳子 / 出牌 / 碰撞 / 落袋等）并配合手机震动与弹窗提示。
+- **音效与音乐**：老头乐主页与其它游戏大厅播放 `audio/pm01.mp3`，进入斗地主 3D 大厅及牌局后统一播放斗地主配乐 `audio/ddz.mp3`（原创欢乐棋牌风格：唢呐/竹笛主旋律 + 琵琶扫弦 + 弹跳贝斯 + 锣鼓；不采用任何商业游戏受版权保护的现成音乐）；新增四游戏各有专属配乐（`audio/xq.mp3` 楚河汉界古筝笛子鼓点、`audio/gm.mp3` 松风落子、`audio/go.mp3` 黑白山水、`audio/sh.mp3` 午夜牌局爵士），进入对应游戏室自动切换，返回主页恢复大厅音乐；配乐由 `tools/gen_extra_music.py` / `tools/gen_ddz_music.py` 合成为可循环 MP3。各游戏均有操作音效（象棋轻柔木质落子 / 吃子 / 将军 / 胜负锣声，五子棋与围棋落子 / 提子，梭哈筹码 / 全下 / 发牌，以及跳子 / 出牌 / 碰撞 / 落袋等）并配合手机震动与弹窗提示。
 - **桌面与手机**：PC 与手机浏览器均可使用；手机支持横屏 / 全屏适配、触摸操作；Unity WebGL 首次加载约 20–30 MB（浏览器会缓存到 IndexedDB）。
 - **无障碍与设置**：大字模式、高对比、色盲友好、减少动效、自动夜间模式、音乐/音效开关、快捷语音开关。
 - **稳定性**：服务端权威校验牌局与棋步；超时自动代打 / 托管；Unity 加载失败、WebGL 不可用或超时（45 秒）自动回退网页实现。
@@ -91,7 +91,7 @@ node unity/build.cjs
 # 输出：public/unity/Build/ddz_unity.{data,framework.js,loader.js,wasm}
 ```
 
-构建后建议递增缓存版本号（当前为 `v=113`）：
+构建后建议递增缓存版本号（当前为 `v=114`）：
 
 - `public/unity/index.html` 中 `dataUrl / frameworkUrl / codeUrl` 的查询参数；
 - 各游戏模块中 `unity/index.html?v=...` 的查询参数；
@@ -147,7 +147,7 @@ Unity 端入口脚本：`unity/GameClient/Assets/Scripts/GameBootstrap.cs`，并
 │  ├─ voice.js          # 中文语音播报 / 快捷语音
 │  ├─ rtc.js            # 按住说话语音采集与播放（WebSocket 转发）
 │  ├─ shared/           # 前后端共用：斗地主规则、台球物理、角色、头像、等级
-│  ├─ audio/            # pm01/pm02.mp3、xq/gm/go/sh.mp3 四游戏专属配乐与各角色语音 MP3
+│  ├─ audio/            # pm01/pm02.mp3、ddz.mp3 斗地主配乐、xq/gm/go/sh.mp3 四游戏专属配乐与各角色语音 MP3
 │  ├─ unity/
 │  │  ├─ index.html     # Unity WebGL 宿主页（iframe 内加载）
 │  │  ├─ Build/         # 预构建 Unity WebGL 产物
@@ -160,7 +160,7 @@ Unity 端入口脚本：`unity/GameClient/Assets/Scripts/GameBootstrap.cs`，并
 │  ├─ gen_ddz_chars.mjs # headless Chrome 渲染斗地主 3D 人物半身立绘 PNG
 │  └─ GameClient/       # Unity 工程（Assets 脚本/贴图/插件、ProjectSettings、Packages）
 ├─ test/                # 单元测试 + 各游戏协议端到端脚本
-├─ tools/               # 语音台词生成 / 真人录音导入 / gen_ddz_bg.mjs 生成斗地主背景 / gen_extra_music.py 合成四游戏配乐
+├─ tools/               # 语音台词生成 / 真人录音导入 / gen_ddz_bg.mjs 生成斗地主背景 / gen_extra_music.py 与 gen_ddz_music.py 合成配乐
 ├─ voice-raw/           # 真人录音待导入目录（按角色 id 分文件夹）
 ├─ package.json
 └─ README.md

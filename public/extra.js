@@ -2,7 +2,7 @@
 // 一个通用房间组件按 key 切换，复用大厅列表、等待面板与对局界面；
 // 规则纯函数来自 shared/extra-rules.js（与后端共用），棋盘用 Canvas 2D 绘制。
 import { avatarImgTag } from './shared/avatars.js';
-import { audio } from './audio.js?v=113';
+import { audio } from './audio.js?v=114';
 import {
   xqIndex, xqPieceChar, xqPieceSide, xqMovesFrom, xqInCheck,
   gmIndex,
@@ -1160,7 +1160,7 @@ export function createExtraRoom({ send, toast, haptics, isLoggedIn, needLogin } 
         const nextSel = selectedFrom === idx ? null : idx;
         selectedFrom = nextSel;
         haptics?.tap?.();
-        sfx(nextSel == null ? 'deselect' : 'select');
+        sfx(nextSel == null ? 'deselect' : 'xq_select');
         drawBoard();
         if (el.hint) el.hint.textContent = hintText(st);
       } else if (selectedFrom != null) {

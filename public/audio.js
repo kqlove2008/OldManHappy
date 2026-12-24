@@ -1,6 +1,6 @@
 // 背景音乐使用本地 MP3：
 // - 大厅 / 匹配界面：audio/pm01.mp3
-// - 斗地主等对局中：audio/pm02.mp3
+// - 斗地主等对局中：audio/ddz.mp3（原创欢乐棋牌风格配乐）
 // - 新增四游戏专属配乐：象棋 audio/xq.mp3、五子棋 audio/gm.mp3、围棋 audio/go.mp3、梭哈 audio/sh.mp3
 // 通过 Web Audio 的 MediaElementSource + GainNode 做交叉淡入淡出、
 // 静音、语音播报时自动压低；音效仍为实时合成，无额外音频文件。
@@ -9,7 +9,7 @@ const STORAGE_KEY = 'ddz:audio';
 
 const TRACK_SRC = {
   lobby: 'audio/pm01.mp3',
-  game: 'audio/pm02.mp3',
+  game: 'audio/ddz.mp3',
   xq: 'audio/xq.mp3',
   gm: 'audio/gm.mp3',
   go: 'audio/go.mp3',
@@ -405,6 +405,54 @@ class AudioEngine {
     src.stop(t + dur + 0.05);
   }
 
+  // 木质棋子/木鱼敲击：短促带通噪声 + 带轻微下滑的木质共鸣 + 高频泛音，比纯噪声+低音正弦更温润
+  woodHit(t, { f = 620, gain = 0.15, dur = 0.11, bright = 0.3, bus } = {}) {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const out = bus || this.sfxBus;
+    const len = Math.max(64, Math.floor(ctx.sampleRate * 0.09));
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      const x = i / len;
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-x * 26) * (1 - x);
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 1200 + bright * 2000;
+    bp.Q.value = 1.35;
+    const ng = ctx.createGain();
+    ng.gain.value = gain * 0.62;
+    src.connect(bp).connect(ng).connect(out);
+    src.start(t);
+    src.stop(t + 0.1);
+
+    const o = ctx.createOscillator();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(f, t);
+    o.frequency.exponentialRampToValueAtTime(f * 0.86, t + dur);
+    const og = ctx.createGain();
+    og.gain.setValueAtTime(0.0001, t);
+    og.gain.exponentialRampToValueAtTime(gain, t + 0.004);
+    og.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(og).connect(out);
+    o.start(t);
+    o.stop(t + dur + 0.03);
+
+    const o2 = ctx.createOscillator();
+    o2.type = 'triangle';
+    o2.frequency.setValueAtTime(f * 1.62, t);
+    const g2 = ctx.createGain();
+    g2.gain.setValueAtTime(0.0001, t);
+    g2.gain.exponentialRampToValueAtTime(gain * 0.26, t + 0.003);
+    g2.gain.exponentialRampToValueAtTime(0.0001, t + dur * 0.62);
+    o2.connect(g2).connect(out);
+    o2.start(t);
+    o2.stop(t + dur + 0.02);
+  }
+
   playSfx(name, variant) {
     if (!this.enabled || !this.ensure()) return;
     this.resume();
@@ -549,20 +597,18 @@ class AudioEngine {
         this.noise(t + 0.15, 0.032, 0.2, 1650, bus);
         this.tone(t + 0.15, 200, { dur: 0.055, vol: 0.075, type: 'sine', bus });
         break;
-      // 象棋：木子落盘 / 吃子 / 将军 / 胜局
+      // 象棋：木子轻拿 / 落盘 / 吃子 / 将军 / 胜局
+      case 'xq_select':
+        this.woodHit(t, { f: 880, gain: 0.065, dur: 0.065, bright: 0.45, bus });
+        break;
       case 'xq_move':
-        this.noise(t, 0.03, 0.3, 1500, bus);
-        this.tone(t, 62, { dur: 0.055, vol: 0.14, type: 'triangle', bus });
-        this.tone(t + 0.012, 81, { dur: 0.06, vol: 0.06, type: 'sine', bus });
-        this.tone(t + 0.02, 43, { dur: 0.09, vol: 0.07, type: 'sine', bus });
+        this.woodHit(t, { f: 610, gain: 0.15, dur: 0.11, bright: 0.24, bus });
+        this.tone(t + 0.006, 67, { dur: 0.15, vol: 0.03, type: 'sine', bus });
         break;
       case 'xq_capture':
-        this.noise(t, 0.045, 0.42, 1900, bus);
-        this.tone(t, 52, { dur: 0.07, vol: 0.16, type: 'triangle', bus });
-        this.tone(t + 0.015, 40, { dur: 0.16, vol: 0.12, type: 'sine', bus });
-        this.noise(t + 0.05, 0.16, 0.13, 700, bus);
-        this.tone(t + 0.07, 74, { dur: 0.2, vol: 0.06, type: 'triangle', bus });
-        this.tone(t + 0.07, 81, { dur: 0.26, vol: 0.05, type: 'sine', bus });
+        this.woodHit(t, { f: 490, gain: 0.19, dur: 0.13, bright: 0.32, bus });
+        this.woodHit(t + 0.07, { f: 690, gain: 0.13, dur: 0.1, bright: 0.28, bus });
+        this.tone(t + 0.01, 55, { dur: 0.17, vol: 0.065, type: 'sine', bus });
         break;
       case 'xq_check':
         this.tone(t, 45, { dur: 0.55, vol: 0.16, type: 'sine', bus });

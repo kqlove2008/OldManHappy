@@ -9,7 +9,7 @@
   cardRank,
   cardSuit
 } from './shared/rules.js?v=73';
-import { audio } from './audio.js?v=113';
+import { audio } from './audio.js?v=114';
 import { voice } from './voice.js?v=69';
 import { haptics } from './haptics.js';
 import { rtc } from './rtc.js?v=105';
@@ -41,7 +41,7 @@ import { createGongzhuRoom } from './gongzhu.js?v=101';
 import { createDoushouRoom } from './doushou.js?v=101';
 import { createBilliardsRoom } from './billiards.js?v=101';
 import { createFeixingRoom } from './feixing.js?v=101';
-import { createExtraRoom, EXTRA_GAMES } from './extra.js?v=113';
+import { createExtraRoom, EXTRA_GAMES } from './extra.js?v=114';
 
 const $ = (id) => document.getElementById(id);
 
@@ -1401,7 +1401,9 @@ function showHallScreen() {
   talkingSeats.clear();
   document.body.classList.remove('talk-held');
   renderSpeakingNow();
-  audio.setScene('lobby');
+  // 斗地主大厅与牌局统一播放斗地主配乐 audio/ddz.mp3
+  audio.unlock();
+  audio.setScene('game');
   audio.setTension(0);
   for (const v of activeVoices.values()) if (v.timer) clearTimeout(v.timer);
   activeVoices.clear();
