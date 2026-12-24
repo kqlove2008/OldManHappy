@@ -12,7 +12,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b3b2c'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23f0c96b'%3E%E6%96%97%3C/text%3E%3C/svg%3E">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="style.css?v=110">
+  <link rel="stylesheet" href="style.css?v=111">
 </head>
 <body>
   <section id="lobby" class="screen">
@@ -442,6 +442,182 @@
               </svg>
             </span>
             <span class="room-name">飞行棋室</span>
+            <span class="room-enter">进入</span>
+          </button>
+          <button id="btnRoomXiangqi" class="room-card room-xiangqi" type="button">
+            <span class="room-art room-art-xiangqi" aria-hidden="true">
+              <svg viewBox="0 0 260 190" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="v111XqBoard" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#f6dfa8"/><stop offset="55%" stop-color="#e2b86b"/><stop offset="100%" stop-color="#b9823a"/>
+                  </linearGradient>
+                  <radialGradient id="v111XqRed" cx="36%" cy="30%" r="72%">
+                    <stop offset="0%" stop-color="#fff8e6"/><stop offset="55%" stop-color="#f3d5a0"/><stop offset="100%" stop-color="#c79a55"/>
+                  </radialGradient>
+                  <filter id="v111Shadow" x="-25%" y="-25%" width="150%" height="160%">
+                    <feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#000" flood-opacity="0.46"/>
+                  </filter>
+                </defs>
+                <ellipse cx="130" cy="174" rx="100" ry="12" fill="rgba(0,0,0,.36)"/>
+                <g filter="url(#v111Shadow)">
+                  <rect x="42" y="18" width="176" height="150" rx="16" fill="url(#v111XqBoard)" stroke="#5d3b16" stroke-width="4"/>
+                  <g stroke="rgba(70,40,10,.55)" stroke-width="1.6">
+                    <path d="M64 38H196M64 160H196"/>
+                    <path d="M64 38V160M196 38V160"/>
+                    <path d="M64 58H196M64 140H196M64 78H196M64 120H196"/>
+                    <path d="M86 38V98M86 100V160M108 38V98M108 100V160M130 38V98M130 100V160M152 38V98M152 100V160M174 38V98M174 100V160"/>
+                    <path d="M108 38L152 78M152 38L108 78M108 120L152 160M152 120L108 160"/>
+                  </g>
+                  <text x="130" y="104" text-anchor="middle" font-size="15" font-weight="900" fill="rgba(78,42,10,.7)" font-family="'KaiTi','STKaiti',serif">楚河 汉界</text>
+                  <g>
+                    <circle cx="108" cy="58" r="17" fill="url(#v111XqRed)" stroke="#a3301f" stroke-width="2.5"/>
+                    <text x="108" y="65" text-anchor="middle" font-size="21" font-weight="900" fill="#b02a1c" font-family="'KaiTi','STKaiti',serif">帅</text>
+                    <circle cx="152" cy="140" r="17" fill="url(#v111XqRed)" stroke="#1d2935" stroke-width="2.5"/>
+                    <text x="152" y="147" text-anchor="middle" font-size="21" font-weight="900" fill="#1d2935" font-family="'KaiTi','STKaiti',serif">将</text>
+                    <circle cx="152" cy="58" r="16" fill="url(#v111XqRed)" stroke="#1d2935" stroke-width="2.5"/>
+                    <text x="152" y="65" text-anchor="middle" font-size="20" font-weight="900" fill="#1d2935" font-family="'KaiTi','STKaiti',serif">马</text>
+                    <circle cx="86" cy="140" r="16" fill="url(#v111XqRed)" stroke="#a3301f" stroke-width="2.5"/>
+                    <text x="86" y="147" text-anchor="middle" font-size="20" font-weight="900" fill="#b02a1c" font-family="'KaiTi','STKaiti',serif">炮</text>
+                  </g>
+                </g>
+              </svg>
+            </span>
+            <span class="room-name">象棋室</span>
+            <span class="room-enter">进入</span>
+          </button>
+          <button id="btnRoomGomoku" class="room-card room-gomoku" type="button">
+            <span class="room-art room-art-gomoku" aria-hidden="true">
+              <svg viewBox="0 0 260 190" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="v111GmBoard" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#f3d79c"/><stop offset="55%" stop-color="#d9ae62"/><stop offset="100%" stop-color="#a97736"/>
+                  </linearGradient>
+                  <radialGradient id="v111GmBlack" cx="35%" cy="28%" r="72%">
+                    <stop offset="0%" stop-color="#6c7682"/><stop offset="45%" stop-color="#242c35"/><stop offset="100%" stop-color="#05080b"/>
+                  </radialGradient>
+                  <radialGradient id="v111GmWhite" cx="35%" cy="28%" r="72%">
+                    <stop offset="0%" stop-color="#ffffff"/><stop offset="55%" stop-color="#f1ece0"/><stop offset="100%" stop-color="#bdb39f"/>
+                  </radialGradient>
+                  <filter id="v111GmShadow" x="-25%" y="-25%" width="150%" height="160%">
+                    <feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#000" flood-opacity="0.46"/>
+                  </filter>
+                </defs>
+                <ellipse cx="130" cy="174" rx="100" ry="12" fill="rgba(0,0,0,.36)"/>
+                <g filter="url(#v111GmShadow)">
+                  <rect x="38" y="14" width="184" height="162" rx="16" fill="url(#v111GmBoard)" stroke="#5d3b16" stroke-width="4"/>
+                  <g stroke="rgba(70,40,10,.55)" stroke-width="1.5">
+                    <path d="M58 34H202M58 54H202M58 74H202M58 94H202M58 114H202M58 134H202M58 154H202"/>
+                    <path d="M58 34V154M82 34V154M106 34V154M130 34V154M154 34V154M178 34V154M202 34V154"/>
+                  </g>
+                  <g>
+                    <circle cx="82" cy="54" r="13" fill="url(#v111GmBlack)" stroke="#0b1118" stroke-width="1.5"/>
+                    <circle cx="106" cy="74" r="13" fill="url(#v111GmBlack)" stroke="#0b1118" stroke-width="1.5"/>
+                    <circle cx="130" cy="94" r="13" fill="url(#v111GmBlack)" stroke="#0b1118" stroke-width="1.5"/>
+                    <circle cx="154" cy="74" r="13" fill="url(#v111GmWhite)" stroke="#fff" stroke-width="1.5"/>
+                    <circle cx="178" cy="94" r="13" fill="url(#v111GmWhite)" stroke="#fff" stroke-width="1.5"/>
+                    <circle cx="154" cy="114" r="13" fill="url(#v111GmWhite)" stroke="#fff" stroke-width="1.5"/>
+                    <circle cx="130" cy="134" r="13" fill="url(#v111GmBlack)" stroke="#0b1118" stroke-width="1.5"/>
+                    <circle cx="106" cy="114" r="13" fill="url(#v111GmWhite)" stroke="#fff" stroke-width="1.5"/>
+                  </g>
+                </g>
+              </svg>
+            </span>
+            <span class="room-name">五子棋室</span>
+            <span class="room-enter">进入</span>
+          </button>
+          <button id="btnRoomWeiqi" class="room-card room-weiqi" type="button">
+            <span class="room-art room-art-weiqi" aria-hidden="true">
+              <svg viewBox="0 0 260 190" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="v111GoBoard" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#f2d289"/><stop offset="55%" stop-color="#d7a857"/><stop offset="100%" stop-color="#9f6d2c"/>
+                  </linearGradient>
+                  <radialGradient id="v111GoBlack" cx="35%" cy="28%" r="72%">
+                    <stop offset="0%" stop-color="#6c7682"/><stop offset="45%" stop-color="#242c35"/><stop offset="100%" stop-color="#05080b"/>
+                  </radialGradient>
+                  <radialGradient id="v111GoWhite" cx="35%" cy="28%" r="72%">
+                    <stop offset="0%" stop-color="#ffffff"/><stop offset="55%" stop-color="#f1ece0"/><stop offset="100%" stop-color="#bdb39f"/>
+                  </radialGradient>
+                  <filter id="v111GoShadow" x="-25%" y="-25%" width="150%" height="160%">
+                    <feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#000" flood-opacity="0.46"/>
+                  </filter>
+                </defs>
+                <ellipse cx="130" cy="174" rx="100" ry="12" fill="rgba(0,0,0,.36)"/>
+                <g filter="url(#v111GoShadow)">
+                  <rect x="42" y="12" width="176" height="166" rx="15" fill="url(#v111GoBoard)" stroke="#5d3b16" stroke-width="4"/>
+                  <g stroke="rgba(60,32,8,.66)" stroke-width="1.6">
+                    <path d="M62 32H198M62 54H198M62 76H198M62 98H198M62 120H198M62 142H198M62 164H198"/>
+                    <path d="M62 32V164M84.7 32V164M107.3 32V164M130 32V164M152.7 32V164M175.3 32V164M198 32V164"/>
+                  </g>
+                  <g>
+                    <circle cx="85" cy="54" r="13" fill="url(#v111GoBlack)" stroke="#0b1118" stroke-width="1.5"/>
+                    <circle cx="130" cy="54" r="13" fill="url(#v111GoBlack)" stroke="#0b1118" stroke-width="1.5"/>
+                    <circle cx="130" cy="98" r="13" fill="url(#v111GoBlack)" stroke="#0b1118" stroke-width="1.5"/>
+                    <circle cx="107" cy="120" r="13" fill="url(#v111GoBlack)" stroke="#0b1118" stroke-width="1.5"/>
+                    <circle cx="152" cy="76" r="13" fill="url(#v111GoWhite)" stroke="#fff" stroke-width="1.5"/>
+                    <circle cx="176" cy="98" r="13" fill="url(#v111GoWhite)" stroke="#fff" stroke-width="1.5"/>
+                    <circle cx="152" cy="120" r="13" fill="url(#v111GoWhite)" stroke="#fff" stroke-width="1.5"/>
+                    <circle cx="107" cy="76" r="13" fill="url(#v111GoWhite)" stroke="#fff" stroke-width="1.5"/>
+                    <circle cx="130" cy="142" r="13" fill="url(#v111GoWhite)" stroke="#fff" stroke-width="1.5"/>
+                  </g>
+                </g>
+              </svg>
+            </span>
+            <span class="room-name">围棋室</span>
+            <span class="room-enter">进入</span>
+          </button>
+          <button id="btnRoomShouhaku" class="room-card room-shouhaku" type="button">
+            <span class="room-art room-art-shouhaku" aria-hidden="true">
+              <svg viewBox="0 0 260 190" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="v111ShBack" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#f6c453"/><stop offset="55%" stop-color="#c22f2c"/><stop offset="100%" stop-color="#7f1718"/>
+                  </linearGradient>
+                  <linearGradient id="v111ShFace" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#fffef8"/><stop offset="65%" stop-color="#f7eed8"/><stop offset="100%" stop-color="#e9d8b2"/>
+                  </linearGradient>
+                  <radialGradient id="v111ShChip" cx="35%" cy="28%" r="72%">
+                    <stop offset="0%" stop-color="#ffe89a"/><stop offset="55%" stop-color="#f3b73c"/><stop offset="100%" stop-color="#9a5a0c"/>
+                  </radialGradient>
+                  <filter id="v111ShShadow" x="-25%" y="-25%" width="150%" height="160%">
+                    <feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#000" flood-opacity="0.46"/>
+                  </filter>
+                </defs>
+                <ellipse cx="130" cy="174" rx="102" ry="12" fill="rgba(0,0,0,.38)"/>
+                <g filter="url(#v111ShShadow)">
+                  <g transform="rotate(-16 84 100)">
+                    <rect x="46" y="38" width="76" height="112" rx="11" fill="url(#v111ShFace)" stroke="#f0c96b" stroke-width="3.5"/>
+                    <text x="60" y="70" font-size="26" font-weight="900" fill="#c22f2c" font-family="Georgia,serif">A</text>
+                    <text x="62" y="104" font-size="36" fill="#c22f2c">♥</text>
+                  </g>
+                  <g transform="rotate(-7 104 96)">
+                    <rect x="76" y="28" width="76" height="112" rx="11" fill="url(#v111ShFace)" stroke="#f0c96b" stroke-width="3.5"/>
+                    <text x="90" y="60" font-size="26" font-weight="900" fill="#1b2b3c" font-family="Georgia,serif">K</text>
+                    <text x="92" y="94" font-size="36" fill="#1b2b3c">♠</text>
+                  </g>
+                  <g transform="rotate(3 130 96)">
+                    <rect x="104" y="22" width="76" height="112" rx="11" fill="url(#v111ShFace)" stroke="#f0c96b" stroke-width="3.5"/>
+                    <text x="118" y="54" font-size="26" font-weight="900" fill="#c22f2c" font-family="Georgia,serif">Q</text>
+                    <text x="120" y="88" font-size="36" fill="#c22f2c">♦</text>
+                  </g>
+                  <g transform="rotate(13 156 96)">
+                    <rect x="132" y="28" width="76" height="112" rx="11" fill="url(#v111ShFace)" stroke="#f0c96b" stroke-width="3.5"/>
+                    <text x="146" y="60" font-size="26" font-weight="900" fill="#1b2b3c" font-family="Georgia,serif">J</text>
+                    <text x="148" y="94" font-size="36" fill="#1b2b3c">♣</text>
+                  </g>
+                  <g transform="rotate(23 182 100)">
+                    <rect x="160" y="40" width="72" height="108" rx="11" fill="url(#v111ShBack)" stroke="#ffe3a0" stroke-width="3.5"/>
+                    <circle cx="196" cy="94" r="20" fill="rgba(255,244,214,.18)" stroke="url(#v111ShChip)" stroke-width="4"/>
+                    <text x="196" y="103" text-anchor="middle" font-size="24" font-weight="900" fill="#ffe8ad" font-family="'KaiTi','STKaiti',serif">梭</text>
+                  </g>
+                  <circle cx="62" cy="150" r="17" fill="url(#v111ShChip)" stroke="#fff2c4" stroke-width="2.5"/>
+                  <circle cx="62" cy="150" r="10" fill="none" stroke="rgba(96,52,6,.5)" stroke-width="2" stroke-dasharray="4 3"/>
+                  <circle cx="198" cy="152" r="17" fill="url(#v111ShChip)" stroke="#fff2c4" stroke-width="2.5"/>
+                  <circle cx="198" cy="152" r="10" fill="none" stroke="rgba(96,52,6,.5)" stroke-width="2" stroke-dasharray="4 3"/>
+                </g>
+              </svg>
+            </span>
+            <span class="room-name">梭哈室</span>
             <span class="room-enter">进入</span>
           </button>
         </div>
@@ -934,6 +1110,79 @@
       </div>
     </section>
 
+    <section id="extraRoom" class="extra-room hidden">
+      <div class="extra-shell">
+        <header class="extra-head">
+          <button id="btnExtraBack" class="btn ghost extra-back" type="button">← 返回老头乐</button>
+          <div class="extra-title">
+            <h1 id="extraTitle">象棋</h1>
+            <p id="extraSubtitle">双人对弈 · 6 个大厅 × 4 张棋桌</p>
+          </div>
+          <button id="btnExtraMyTable" class="btn ghost extra-my-table hidden" type="button">回到我的牌桌</button>
+        </header>
+
+        <div id="extraHallView" class="extra-hall-view">
+          <div id="extraHallTabs" class="hall-tabs" role="tablist" aria-label="棋室大厅"></div>
+          <div class="chk-tables-bar">
+            <span id="extraHallRule">9×10 棋盘 · 红先黑后</span>
+            <span id="extraOnlineHint" class="chk-online-hint"></span>
+          </div>
+          <div id="extraTablesGrid" class="chk-tables-grid extra-tables-grid"></div>
+        </div>
+
+        <div id="extraTablePanel" class="chk-lobby-panel extra-lobby-panel hidden">
+          <div class="chk-panel-head">
+            <div class="chk-panel-title-wrap">
+              <b id="extraPanelTitle">棋桌 #1</b>
+              <span id="extraPanelStatus" class="chk-panel-status"></span>
+            </div>
+            <button id="extraPanelBack" class="btn tiny ghost" type="button">返回大厅列表</button>
+          </div>
+          <div id="extraPanelSeats" class="chk-panel-seats extra-panel-seats"></div>
+          <div class="chk-panel-actions">
+            <button id="extraReadyBtn" class="btn primary" type="button">准备</button>
+            <button id="extraFillBtn" class="btn ghost" type="button">直接补充人机开局</button>
+            <button id="extraLeaveBtn" class="btn ghost" type="button">离开牌桌</button>
+          </div>
+        </div>
+
+        <div id="extraGameView" class="extra-game-view hidden">
+          <div class="extra-game-head">
+            <div class="extra-game-meta">
+              <span id="extraGameLabel">象棋</span>
+              <span id="extraRuleLabel">9×10 棋盘 · 红先黑后</span>
+            </div>
+            <div id="extraScoreboard" class="extra-scoreboard"></div>
+          </div>
+          <div class="extra-game-layout">
+            <div class="extra-board-wrap">
+              <div id="extraBoardStage" class="extra-board-stage">
+                <canvas id="extraBoard" class="extra-board-canvas" aria-label="棋盘"></canvas>
+                <div id="extraSh" class="extra-sh hidden"></div>
+              </div>
+              <div id="extraResultOverlay" class="extra-result-overlay hidden"></div>
+            </div>
+            <aside class="extra-game-side">
+              <div class="extra-turn-card">
+                <span id="extraTurnDot" class="extra-turn-dot seat-0"></span>
+                <div>
+                  <span class="extra-label">当前轮到</span>
+                  <b id="extraTurnName">等待开始</b>
+                </div>
+              </div>
+              <div id="extraPlayersList" class="extra-players-list"></div>
+              <div id="extraActionArea" class="extra-action-area"></div>
+              <div id="extraHint" class="extra-hint"></div>
+              <div id="extraMoves" class="extra-moves"></div>
+              <div class="extra-actions">
+                <button id="extraLeaveGame" class="btn ghost" type="button">离开牌桌</button>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <footer class="lobby-foot">老头乐</footer>
   </section>
 
@@ -1254,6 +1503,6 @@
     </div>
   </div>
 
-  <script type="module" src="app.js?v=110"></script>
+  <script type="module" src="app.js?v=111"></script>
 </body>
 </html>

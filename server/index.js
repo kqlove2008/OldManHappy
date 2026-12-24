@@ -10,6 +10,7 @@ import { createGongzhuHub } from './gongzhu.js';
 import { createDoushouHub } from './doushou.js';
 import { createBilliardsHub } from './billiards.js';
 import { createFeixingHub } from './feixing.js';
+import { createExtraHub } from './extra-hub.js';
 import {
   registerUser,
   loginUser,
@@ -323,6 +324,14 @@ export function start(port = Number(process.env.PORT) || 3000, options = {}) {
     botDelayMs: options.blBotDelayMs,
     turnMs: options.blTurnMs,
     endResetMs: options.blEndResetMs
+  });
+  const extraHub = createExtraHub({
+    allowGuest,
+    send,
+    getClients: () => wss.clients,
+    botDelayMs: options.extraBotDelayMs,
+    turnMs: options.extraTurnMs,
+    endResetMs: options.extraEndResetMs
   });
 
   const broadcastLobby = () => {
@@ -716,7 +725,8 @@ export function start(port = Number(process.env.PORT) || 3000, options = {}) {
       ws.meta.gzTableId != null ||
       ws.meta.dsTableId != null ||
       ws.meta.blTableId != null ||
-      ws.meta.fxTableId != null
+      ws.meta.fxTableId != null ||
+      ws.meta.extraTableId != null
     ) {
       send(ws, { t: 'error', message: '请先离开棋桌再切换大厅' });
       return;
@@ -736,7 +746,7 @@ export function start(port = Number(process.env.PORT) || 3000, options = {}) {
       send(ws, { t: 'authRequired', message: '请先登录或注册再进入大厅入座' });
       return;
     }
-    if (ws.meta.chkTableId != null || ws.meta.gzTableId != null || ws.meta.dsTableId != null || ws.meta.blTableId != null || ws.meta.fxTableId != null) {
+    if (ws.meta.chkTableId != null || ws.meta.gzTableId != null || ws.meta.dsTableId != null || ws.meta.blTableId != null || ws.meta.fxTableId != null || ws.meta.extraTableId != null) {
       send(ws, { t: 'error', message: '请先离开棋桌' });
       return;
     }
@@ -1007,6 +1017,7 @@ export function start(port = Number(process.env.PORT) || 3000, options = {}) {
     doushouHub.onConnect(ws);
     billiardsHub.onConnect(ws);
     feixingHub.onConnect(ws);
+    extraHub.onConnect(ws);
 
     ws.on('message', (raw, isBinary) => {
       if (isBinary) {
@@ -1051,6 +1062,7 @@ export function start(port = Number(process.env.PORT) || 3000, options = {}) {
           doushouHub.onLogout(ws);
           billiardsHub.onLogout(ws);
           feixingHub.onLogout(ws);
+          extraHub.onLogout(ws);
           if (ws.user) logoutUser(ws.user.id);
           ws.user = null;
           ws.meta.character = ws.meta.character || DEFAULT_CHARACTER;
@@ -1180,6 +1192,17 @@ export function start(port = Number(process.env.PORT) || 3000, options = {}) {
           billiardsHub.handleMessage(ws, msg);
           break;
         default:
+          if (/^(xq|gm|go|sh)(List|Sit|Leave|Ready|FillBots|Move|Pass|Action)$/.test(msg.t)) {
+            // 正在其他游戏桌（斗地主/棋类/台球/飞行棋）时不能直接坐进新游戏桌
+            if (/Sit$/.test(msg.t) && (
+              ws.meta.roomId != null || ws.meta.chkTableId != null || ws.meta.gzTableId != null ||
+              ws.meta.dsTableId != null || ws.meta.blTableId != null || ws.meta.fxTableId != null
+            )) {
+              send(ws, { t: 'error', message: '请先离开当前牌桌' });
+              break;
+            }
+            extraHub.handleMessage(ws, msg);
+          }
           break;
       }
     });
@@ -1191,6 +1214,7 @@ export function start(port = Number(process.env.PORT) || 3000, options = {}) {
       doushouHub.onClose(ws);
       billiardsHub.onClose(ws);
       feixingHub.onClose(ws);
+      extraHub.onClose(ws);
       softLeaveDoudizhu(ws);
       broadcastLobby();
       broadcastTables();
@@ -1255,6 +1279,7 @@ export function start(port = Number(process.env.PORT) || 3000, options = {}) {
             doushouHub.close();
             billiardsHub.close();
             feixingHub.close();
+            extraHub.close();
             for (const room of rooms.values()) room.destroy(null);
             for (const ws of wss.clients) ws.terminate();
             wss.close(() => server.close(() => res()));

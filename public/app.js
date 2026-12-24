@@ -9,7 +9,7 @@
   cardRank,
   cardSuit
 } from './shared/rules.js?v=73';
-import { audio } from './audio.js?v=110';
+import { audio } from './audio.js?v=111';
 import { voice } from './voice.js?v=69';
 import { haptics } from './haptics.js';
 import { rtc } from './rtc.js?v=105';
@@ -41,6 +41,7 @@ import { createGongzhuRoom } from './gongzhu.js?v=101';
 import { createDoushouRoom } from './doushou.js?v=101';
 import { createBilliardsRoom } from './billiards.js?v=101';
 import { createFeixingRoom } from './feixing.js?v=101';
+import { createExtraRoom, EXTRA_GAMES } from './extra.js?v=111';
 
 const $ = (id) => document.getElementById(id);
 
@@ -68,6 +69,9 @@ let inGongzhu = false;
 let inDoushou = false;
 let inBilliards = false;
 let inFeixing = false;
+let inExtra = false;
+let extraKey = '';
+let extra = null;
 let checkers = null;
 let gz = null;
 let doushou = null;
@@ -1245,6 +1249,28 @@ function handleMessage(msg) {
     case 'blLeft':
       billiards?.onLeft(msg);
       break;
+    case 'xqTables':
+    case 'gmTables':
+    case 'goTables':
+    case 'shTables':
+      if (msg.hall) {
+        currentHall = msg.hall;
+        renderHallTabs();
+      }
+      extra?.onTables(msg);
+      break;
+    case 'xqState':
+    case 'gmState':
+    case 'goState':
+    case 'shState':
+      extra?.onState(msg);
+      break;
+    case 'xqLeft':
+    case 'gmLeft':
+    case 'goLeft':
+    case 'shLeft':
+      extra?.onLeft(msg);
+      break;
     default:
       break;
   }
@@ -1300,7 +1326,72 @@ function enterHall() {
   }
 }
 
+/* ---------- 新增四游戏（象棋 / 五子棋 / 围棋 / 梭哈）：通用房间切换 ---------- */
+function dismissExtraRoom() {
+  inExtra = false;
+  extraKey = '';
+  extra?.close?.();
+  $('extraRoom')?.classList.add('hidden');
+  document.body.classList.remove('in-extra');
+}
+
+function showExtraRoom(gameKey) {
+  if (!EXTRA_GAMES[gameKey]) return;
+  if (tableState) send({ t: 'leave' });
+  state = null;
+  tableState = null;
+  tablePanelMinimized = false;
+  selected.clear();
+  resetTracking();
+  rtc.reset();
+  talkingSeats.clear();
+  renderSpeakingNow();
+  document.body.classList.remove('in-hall', 'in-senior', 'in-checkers', 'in-gongzhu', 'in-doushou', 'in-billiards', 'in-feixing', 'talk-held');
+  document.body.classList.add('in-extra');
+  hall3d?.setActive(false);
+  chkHall3d?.setActive(false);
+  gzHall3d?.setActive(false);
+  dsHall3d?.setActive(false);
+  blHall3d?.setActive(false);
+  fxHall3d?.setActive(false);
+  checkers?.close();
+  gz?.close?.();
+  doushou?.close?.();
+  billiards?.close?.();
+  fx?.close?.();
+  audio.setScene('lobby');
+  audio.setTension(0);
+  for (const v of activeVoices.values()) if (v.timer) clearTimeout(v.timer);
+  activeVoices.clear();
+  closeVoicePanel();
+  closePlayerMenu();
+  gameEl.classList.add('hidden');
+  lobbyEl.classList.remove('hidden');
+  $('seniorHome')?.classList.add('hidden');
+  document.querySelector('#lobby .lobby-card')?.classList.add('hidden');
+  for (const id of ['checkersRoom', 'gongzhuRoom', 'doushouRoom', 'billiardsRoom', 'feixingRoom']) {
+    $(id)?.classList.add('hidden');
+  }
+  $('extraRoom')?.classList.remove('hidden');
+  $('modal')?.classList.add('hidden');
+  $('tablePanel')?.classList.add('hidden');
+  setMatchStatus(false);
+  currentMode = null;
+  inHall = false;
+  inSenior = false;
+  inCheckers = false;
+  inGongzhu = false;
+  inDoushou = false;
+  inBilliards = false;
+  inFeixing = false;
+  inExtra = true;
+  extraKey = gameKey;
+  extra?.open?.(gameKey, currentHall);
+  orientationGate?.update();
+}
+
 function showHallScreen() {
+  dismissExtraRoom();
   state = null;
   selected.clear();
   resetTracking();
@@ -1365,6 +1456,7 @@ function resetTracking() {
 }
 
 function showSeniorHome() {
+  dismissExtraRoom();
   state = null;
   tableState = null;
   tablePanelMinimized = false;
@@ -1419,6 +1511,7 @@ function showSeniorHome() {
 }
 
 function showCheckersRoom() {
+  dismissExtraRoom();
   if (tableState) send({ t: 'leave' });
   state = null;
   tableState = null;
@@ -1472,6 +1565,7 @@ function showCheckersRoom() {
 }
 
 function showLobby() {
+  dismissExtraRoom();
   state = null;
   tableState = null;
   tablePanelMinimized = false;
@@ -1527,6 +1621,7 @@ function showLobby() {
 }
 
 function showGame() {
+  dismissExtraRoom();
   lobbyEl.classList.add('hidden');
   gameEl.classList.remove('hidden');
   document.body.classList.remove('in-hall', 'in-senior', 'in-checkers', 'in-gongzhu', 'in-doushou', 'in-billiards', 'in-feixing', 'talk-held');
@@ -1800,6 +1895,7 @@ function onGz3DSeatClick(data) {
 }
 
 function showGongzhuRoom() {
+  dismissExtraRoom();
   if (tableState) send({ t: 'leave' });
   state = null;
   tableState = null;
@@ -1914,6 +2010,7 @@ function onDs3DSeatClick(data) {
 }
 
 function showDoushouRoom() {
+  dismissExtraRoom();
   if (tableState) send({ t: 'leave' });
   state = null;
   tableState = null;
@@ -2045,6 +2142,7 @@ function onBl3DSeatClick(data) {
 }
 
 function showBilliardsRoom() {
+  dismissExtraRoom();
   if (tableState) send({ t: 'leave' });
   state = null;
   tableState = null;
@@ -2177,6 +2275,7 @@ function onFx3DSeatClick(data) {
 }
 
 function showFeixingRoom() {
+  dismissExtraRoom();
   if (tableState) send({ t: 'leave' });
   state = null;
   tableState = null;
@@ -4791,6 +4890,16 @@ function initSeniorHub() {
       if (blHall3d) blHall3d.setActive(inBilliards && view === 'hall');
     }
   });
+  extra = createExtraRoom({
+    send: (msg) => send(msg),
+    toast: (text, ms) => toast(text, ms),
+    haptics,
+    isLoggedIn: () => !!profile,
+    needLogin: () => {
+      openAuth();
+      showAuthMsg('请先登录或注册，登录后即可入座对弈');
+    }
+  });
   window.addEventListener('message', (ev) => {
     const d = ev && ev.data;
     if (!d || d.source !== 'ddzUnity' || typeof d.data !== 'string') return;
@@ -4806,6 +4915,7 @@ function initSeniorHub() {
   window.__ddzDoushou = doushou;
   window.__ddzBilliards = billiards;
   window.__ddzFeixing = fx;
+  window.__ddzExtra = extra;
   $('btnRoomDdz')?.addEventListener('click', (e) => {
     e.stopPropagation();
     haptics.tap();
@@ -4860,6 +4970,28 @@ function initSeniorHub() {
       return;
     }
     showFeixingRoom();
+  });
+  for (const [btnId, gameKey] of [
+    ['btnRoomXiangqi', 'xq'],
+    ['btnRoomGomoku', 'gm'],
+    ['btnRoomWeiqi', 'go'],
+    ['btnRoomShouhaku', 'sh']
+  ]) {
+    $(btnId)?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!profile) {
+        haptics.tap();
+        openAuth();
+        return;
+      }
+      haptics.tap();
+      showExtraRoom(gameKey);
+    });
+  }
+  $('btnExtraBack')?.addEventListener('click', () => {
+    haptics.tap();
+    extra?.leave?.();
+    showSeniorHome();
   });
   $('btnFxBack')?.addEventListener('click', () => {
     haptics.tap();

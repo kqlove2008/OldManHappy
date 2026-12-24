@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node server/index.js",
     "dev": "node --watch server/index.js",
-    "test": "node --test test/rules.test.js test/trick.test.js test/bot.test.js test/profile.test.js test/users.test.js test/doushou.test.js test/billiards.test.js test/feixing.test.js",
+    "test": "node --test test/rules.test.js test/trick.test.js test/bot.test.js test/profile.test.js test/users.test.js test/doushou.test.js test/billiards.test.js test/feixing.test.js test/extra.test.js",
     "sim": "node test/e2e.mjs",
     "sim:auto": "node test/auto-e2e.mjs",
     "sim:fill": "node test/autofill.mjs",
