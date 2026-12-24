@@ -201,7 +201,7 @@ class VoiceChat {
     const src = ctx.createBufferSource();
     src.buffer = ab;
     const gain = ctx.createGain();
-    gain.gain.value = 0.95;
+    gain.gain.value = 1.0;
     src.connect(gain);
     gain.connect(audio.master || ctx.destination);
 
@@ -218,7 +218,8 @@ class VoiceChat {
 
   stopTalk() {
     this.wanted = false;
-    if (!this.talking && !this.localStream) return;
+    const wasActive = this.talking || !!this.localStream || !!this.processor;
+    if (!wasActive) return;
     this.talking = false;
     if (this.processor) {
       try {
@@ -249,10 +250,15 @@ class VoiceChat {
     this.localStream = null;
     this.nextAt.clear();
     if (this.sendJson) this.sendJson({ t: 'rtcState', on: false });
+    // 松开麦克风后：恢复背景音乐音量，并尝试把移动端音频会话从通话音量切回媒体音量
+    try {
+      window.__ddzAudio?.recoverAfterTalk?.();
+    } catch {}
   }
 
   reset(notify = true) {
     if (notify && this.talking && this.sendJson) this.sendJson({ t: 'rtcState', on: false });
+    const wasActive = this.talking || !!this.localStream || !!this.processor;
     this.talking = false;
     this.wanted = false;
     this.connecting = false;
@@ -287,6 +293,9 @@ class VoiceChat {
     this.humanSeats.clear();
     this.roomId = null;
     this.you = null;
+    if (wasActive) {
+      try { window.__ddzAudio?.recoverAfterTalk?.(); } catch {}
+    }
   }
 }
 

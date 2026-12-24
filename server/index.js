@@ -599,6 +599,111 @@ export function start(port = Number(process.env.PORT) || 3000, options = {}) {
     }
   }
 
+  // 刷新页面 / 网络断开：斗地主牌桌保留座位等待重连（大厅宽限 60 秒，对局中沿用自动托管）
+  function softLeaveDoudizhu(ws) {
+    removeFromQueue(ws);
+    if (ws.meta.roomId == null) return;
+    const room = rooms.get(ws.meta.roomId);
+    const id = ws.meta.id;
+    if (!room) { ws.meta.roomId = null; return; }
+    const p = room.players.find((x) => x.id === id && !x.isBot);
+    if (!p) { ws.meta.roomId = null; return; }
+    // 旧连接关闭时，座位已经被新连接接管：只清理旧连接标记
+    if (p.ws && p.ws !== ws) { ws.meta.roomId = null; return; }
+    if (room.tableNo && room.phase === 'lobby') {
+      p.ws = null;
+      p.connected = false;
+      ws.meta.roomId = null;
+      if (p.disconnectTimer) clearTimeout(p.disconnectTimer);
+      p.disconnectTimer = setTimeout(() => {
+        p.disconnectTimer = null;
+        if (p.ws) return;
+        const r = rooms.get(room.id);
+        if (!r || r.phase !== 'lobby') return;
+        r.players = r.players.filter((x) => x.id !== p.id);
+        r.sendAll();
+        broadcastTables();
+      }, 60000);
+      p.disconnectTimer.unref?.();
+      room.sendAll();
+      broadcastTables();
+      return;
+    }
+    leaveTableFor(ws);
+    broadcastTables();
+  }
+
+  // 页面刷新 / 重新登录后恢复原牌桌座位
+  function handleRejoin(ws, msg) {
+    if (ws.meta.roomId != null) return;
+    const tableId = Number(msg.tableId);
+    const seat = Number(msg.seat);
+    const room = rooms.get(tableId);
+    if (!room || !room.tableNo) {
+      send(ws, { t: 'rejoinFailed', reason: '原牌桌已不存在' });
+      return;
+    }
+    let p = Number.isInteger(seat)
+      ? room.players.find((x) => !x.isBot && x.seat === seat)
+      : null;
+    if (!p && ws.user) {
+      p = room.players.find(
+        (x) => !x.isBot && x.user && x.user.id === ws.user.id && (!x.ws || x.ws.readyState !== 1)
+      );
+    }
+    if (!p) {
+      send(ws, { t: 'rejoinFailed', reason: room.phase === 'lobby' ? '原座位已空出' : '原牌桌对局已变化' });
+      return;
+    }
+    const ownerUserId = p.userId || p.user?.id || null;
+    if (ownerUserId) {
+      if (!ws.user || ws.user.id !== ownerUserId) {
+        send(ws, { t: 'rejoinFailed', reason: '账号与原座位不一致，请用原账号登录' });
+        return;
+      }
+    } else if (p.clientId && ws.meta.clientId && p.clientId !== ws.meta.clientId) {
+      send(ws, { t: 'rejoinFailed', reason: '设备与原座位不一致' });
+      return;
+    }
+    // 同一账号/同一设备的旧连接（例如刷新前的页面）可能尚未完全断开：直接由新连接接管
+    if (p.ws && p.ws !== ws && p.ws.readyState === 1) {
+      const old = p.ws;
+      try {
+        old.meta.roomId = null;
+        old.close(4001, 'replaced');
+      } catch {}
+    }
+    if (p.disconnectTimer) {
+      clearTimeout(p.disconnectTimer);
+      p.disconnectTimer = null;
+    }
+    if (ws.user) {
+      p.user = ws.user;
+      p.userId = ws.user.id;
+      p.name = ws.user.nickname || ws.user.username || p.name;
+      p.level = ws.user.level || p.level;
+      p.exp = Number.isFinite(ws.user.exp) ? ws.user.exp : p.exp;
+      p.coins = Number.isFinite(ws.user.coins) ? ws.user.coins : p.coins;
+      p.character = normalizeCharacter(ws.user.character || p.character || DEFAULT_CHARACTER);
+      p.avatar = resolveAvatar(ws.user.avatar, ws.user.username || ws.user.id);
+    }
+    p.clientId = p.clientId || ws.meta.clientId || null;
+    p.ws = ws;
+    p.connected = true;
+    p.auto = false;
+    p.lastAction = '';
+    ws.meta.id = p.id;
+    ws.meta.roomId = room.id;
+    ws.meta.name = p.name;
+    ws.meta.character = p.character;
+    ws.meta.avatar = p.avatar;
+    ws.meta.hallId = room.hallId || ws.meta.hallId;
+    room.log(`${p.name} 重新连接，已恢复座位`);
+    send(ws, room.snapshot(p.seat));
+    room.sendAll();
+    broadcastTables();
+  }
+
   function handleSetHall(ws, msg) {
     const hall = Number(msg.hall);
     if (!Number.isInteger(hall) || hall < 1 || hall > HALL_COUNT) {
@@ -922,6 +1027,14 @@ export function start(port = Number(process.env.PORT) || 3000, options = {}) {
       if (!msg || typeof msg.t !== 'string') return;
 
       switch (msg.t) {
+        case 'hello':
+          if (typeof msg.clientId === 'string' && msg.clientId) {
+            ws.meta.clientId = msg.clientId.slice(0, 80);
+          }
+          break;
+        case 'rejoin':
+          handleRejoin(ws, msg);
+          break;
         case 'register':
           handleRegister(ws, msg);
           break;
@@ -1078,7 +1191,7 @@ export function start(port = Number(process.env.PORT) || 3000, options = {}) {
       doushouHub.onClose(ws);
       billiardsHub.onClose(ws);
       feixingHub.onClose(ws);
-      leaveRoom(ws);
+      softLeaveDoudizhu(ws);
       broadcastLobby();
       broadcastTables();
     });

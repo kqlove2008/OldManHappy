@@ -14,9 +14,10 @@ const DEFAULT_MODEL = 'boy_sunny';
 // 三个座位在场景中的位置（世界坐标，y=0 为地面；+Z 朝向镜头）
 // yaw：人物面向牌桌中心的水平转角（模型默认面向 +Z）
 const SLOT_DEFS = {
-  left: { pos: [-4.5, 0, -2.25], yaw: 0.95, scale: 2.06, playTarget: [-1.3, 1.07, -0.4] },
-  right: { pos: [4.5, 0, -2.25], yaw: -0.95, scale: 2.06, playTarget: [1.3, 1.07, -0.4] },
-  self: { pos: [-3.62, 0, 0.62], yaw: 1.36, scale: 2.02, playTarget: [-0.1, 1.07, 0.55] }
+  left: { pos: [-4.35, 0, -2.55], yaw: 0.95, scale: 2.06, playTarget: [-1.3, 1.07, -0.35] },
+  right: { pos: [4.35, 0, -2.55], yaw: -0.95, scale: 2.06, playTarget: [1.3, 1.07, -0.35] },
+  // 自己坐中间（牌桌正后方），与左右对手形成 左-中-右 三人并坐
+  self: { pos: [0, 0, -4.35], yaw: 0.04, scale: 2.14, playTarget: [0.0, 1.07, 0.72] }
 };
 
 const TABLE_R = 3.55; // 桌沿外半径
@@ -384,12 +385,11 @@ export class DdzScene3D {
     aim('RightLeg', 'RightFoot', [-0.02, -1, -0.08]);
     aim('LeftFoot', 'LeftToeBase', [0.04, -0.12, 1]);
     aim('RightFoot', 'RightToeBase', [-0.04, -0.12, 1]);
-    // 右臂：上臂自然下垂略前伸，屈肘把右手抬到胸前拿牌
-    aim('RightArm', 'RightForeArm', [-0.3, -0.88, 0.32]);
-    aim('RightForeArm', 'RightHand', [0.42, 0.62, 0.64]);
-    // 左臂：自然下垂，前臂搭在自己左腿/牌桌边
-    aim('LeftArm', 'LeftForeArm', [0.3, -0.92, 0.24]);
-    aim('LeftForeArm', 'LeftHand', [-0.3, -0.52, 0.8]);
+    // 双手持牌：两臂屈肘，右手在胸前托住牌扇，左手在胸前下方扶住牌底
+    aim('RightArm', 'RightForeArm', [-0.3, -0.86, 0.34]);
+    aim('RightForeArm', 'RightHand', [0.46, 0.5, 0.72]);
+    aim('LeftArm', 'LeftForeArm', [0.3, -0.86, 0.34]);
+    aim('LeftForeArm', 'LeftHand', [-0.46, 0.32, 0.8]);
     root.updateMatrixWorld(true);
   }
 
@@ -498,9 +498,14 @@ export class DdzScene3D {
         const fingerPos = midBone.getWorldPosition(new THREE.Vector3());
         handPos.lerp(fingerPos, 0.42);
       }
+      // 牌扇扇轴放在双手之间靠近右手掌心处，左手上托牌底
+      if (bones.lHand) {
+        const lp = bones.lHand.getWorldPosition(new THREE.Vector3());
+        handPos.lerp(lp, 0.3);
+      }
       const up = new THREE.Vector3(0, 1, 0);
-      fan.group.position.copy(handPos).addScaledVector(up, 0.045 * def.scale);
-      fan.group.quaternion.setFromEuler(new THREE.Euler(-0.3, def.yaw * 0.56 + 0.08, -0.12, 'YXZ'));
+      fan.group.position.copy(handPos).addScaledVector(up, 0.03 * def.scale);
+      fan.group.quaternion.setFromEuler(new THREE.Euler(-0.34, def.yaw * 0.55 + 0.05, -0.08, 'YXZ'));
       fan.group.scale.setScalar(def.scale * 0.56);
       this.root.add(fan.group);
       fan.group.updateMatrixWorld(true);

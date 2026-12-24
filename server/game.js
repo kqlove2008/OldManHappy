@@ -78,6 +78,8 @@ export class Room {
       lastVoiceAt: 0,
       auto: false,
       user: ws.user || null,
+      userId: ws.user?.id || null,
+      clientId: ws.meta.clientId || null,
       level: levelFromExp(ws.user?.exp ?? ws.meta.exp ?? 0),
       exp: ws.user?.exp || ws.meta.exp || 0,
       coins: Number.isFinite(ws.user?.coins)

@@ -12,7 +12,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b3b2c'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23f0c96b'%3E%E6%96%97%3C/text%3E%3C/svg%3E">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="style.css?v=104">
+  <link rel="stylesheet" href="style.css?v=105">
 </head>
 <body>
   <section id="lobby" class="screen">
@@ -1053,6 +1053,11 @@
       </footer>
     </main>
 
+    <div id="ddzTurnBar" class="ddz-turn-bar hidden" role="progressbar" aria-label="出牌等待倒计时" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+      <i id="ddzTurnFill"></i>
+      <span id="ddzTurnLabel"></span>
+    </div>
+
     <div id="voicePanel" class="voice-panel hidden">
       <div class="voice-panel-head">
         <span class="voice-title">快捷语音</span>
@@ -1249,6 +1254,6 @@
     </div>
   </div>
 
-  <script type="module" src="app.js?v=104"></script>
+  <script type="module" src="app.js?v=105"></script>
 </body>
 </html>

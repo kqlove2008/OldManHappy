@@ -9,10 +9,10 @@
   cardRank,
   cardSuit
 } from './shared/rules.js?v=73';
-import { audio } from './audio.js';
+import { audio } from './audio.js?v=105';
 import { voice } from './voice.js?v=69';
 import { haptics } from './haptics.js';
-import { rtc } from './rtc.js';
+import { rtc } from './rtc.js?v=105';
 import { VOICE_LINES } from './shared/voice-lines.js';
 import {
   CHARACTERS,
@@ -125,6 +125,31 @@ let prefs = loadPrefs();
 /* ---------- 账号 / 等级 / 撒币 / 角色 ---------- */
 const TOKEN_KEY = 'ddz:token';
 const GUEST_CHAR_KEY = 'ddz:character';
+const CLIENT_ID_KEY = 'ddz:clientId';
+const RESUME_KEY = 'ddz:resume';
+
+// 本机设备 ID：游客/刷新后也能凭它找回原座位
+let clientId = '';
+try {
+  clientId = localStorage.getItem(CLIENT_ID_KEY) || '';
+  if (!clientId) {
+    clientId = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    localStorage.setItem(CLIENT_ID_KEY, clientId);
+  }
+} catch {
+  clientId = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+}
+
+// 切到 HTTPS 时通过 URL #ddz= 携带登录 token 和当前牌桌座位，避免切换协议后掉登录/掉座位
+try {
+  const m = /[#&]ddz=([^&]+)/.exec(location.hash || '');
+  if (m) {
+    const carried = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));
+    if (carried.token) localStorage.setItem(TOKEN_KEY, carried.token);
+    if (carried.resume) sessionStorage.setItem(RESUME_KEY, JSON.stringify(carried.resume));
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+} catch {}
 
 let profile = null;
 let authToken = '';
@@ -762,6 +787,42 @@ function socketUrl() {
   return `${proto}://${location.host}${base}ws`;
 }
 
+/* ---------- 刷新后恢复斗地主牌桌座位（同一标签页 sessionStorage） ---------- */
+let resumeAttemptKey = '';
+function saveDdzResume(msg) {
+  if (!msg || msg.roomId == null || msg.you == null) return;
+  try {
+    sessionStorage.setItem(RESUME_KEY, JSON.stringify({ roomId: msg.roomId, seat: msg.you, at: Date.now() }));
+  } catch {}
+}
+function readDdzResume() {
+  try {
+    const r = JSON.parse(sessionStorage.getItem(RESUME_KEY) || 'null');
+    if (!r || r.roomId == null || r.seat == null) return null;
+    if (r.at && Date.now() - r.at > 30 * 60 * 1000) { clearDdzResume(); return null; }
+    return r;
+  } catch {
+    return null;
+  }
+}
+function clearDdzResume() {
+  try { sessionStorage.removeItem(RESUME_KEY); } catch {}
+  resumeAttemptKey = '';
+}
+function tryResumeDdz() {
+  if (!ws || ws.readyState !== 1) return;
+  if (state || tableState) return;
+  const r = readDdzResume();
+  if (!r) return;
+  const key = r.roomId + ':' + r.seat;
+  if (resumeAttemptKey === key) return;
+  resumeAttemptKey = key;
+  send({ t: 'rejoin', tableId: r.roomId, seat: r.seat, clientId });
+  setTimeout(() => {
+    if (resumeAttemptKey === key) resumeAttemptKey = '';
+  }, 2600);
+}
+
 function connect() {
   if (ws && (ws.readyState === 0 || ws.readyState === 1)) return;
   try {
@@ -772,7 +833,10 @@ function connect() {
     return;
   }
   ws.addEventListener('open', () => {
+    send({ t: 'hello', clientId });
+    // 顺序发送：hello -> auth -> (收到 auth/失败后) 自动 rejoin 原牌桌
     if (authToken) send({ t: 'auth', token: authToken });
+    else setTimeout(() => tryResumeDdz(), 80);
     if (pendingJoin) {
       const mode = pendingJoin;
       pendingJoin = null;
@@ -925,6 +989,7 @@ function handleMessage(msg) {
       if (state) render();
       toast(`已登录：${profile?.username || ''}`);
       if (mode) setTimeout(() => join(mode), 80);
+      else setTimeout(() => tryResumeDdz(), 40);
       break;
     }
     case 'authFailed':
@@ -934,12 +999,18 @@ function handleMessage(msg) {
         localStorage.removeItem(TOKEN_KEY);
       } catch {}
       renderProfileUI();
+      setTimeout(() => tryResumeDdz(), 60);
+      break;
+    case 'rejoinFailed':
+      clearDdzResume();
+      if (msg.reason && !state && !tableState) toast(`未能回到原牌桌：${msg.reason}`, 3600);
       break;
     case 'authError':
       showAuthMsg(msg.message || '操作失败');
       haptics.warn();
       break;
     case 'loggedOut':
+      clearDdzResume();
       profile = null;
       authToken = '';
       try {
@@ -1014,6 +1085,7 @@ function handleMessage(msg) {
       break;
     }
     case 'roomClosed':
+      clearDdzResume();
       if (msg.reason) toast(msg.reason, 3200);
       if (state || tableState) {
         state = null;
@@ -1024,6 +1096,7 @@ function handleMessage(msg) {
       }
       break;
     case 'left':
+      clearDdzResume();
       tableState = null;
       tablePanelMinimized = false;
       state = null;
@@ -1181,6 +1254,7 @@ function join(mode) {
 }
 
 function leaveTable() {
+  clearDdzResume();
   send({ t: 'leave' });
   closePlayerMenu();
   tableState = null;
@@ -2603,6 +2677,7 @@ function handleGiftEvent(msg) {
 }
 
 function onTableState(msg) {
+  saveDdzResume(msg);
   state = null;
   tableState = msg;
   inHall = true;
@@ -2684,6 +2759,7 @@ function onState(msg) {
     onTableState(msg);
     return;
   }
+  saveDdzResume(msg);
   const prev = state;
   const prevPhase = prev ? prev.phase : null;
   const first = !prev;
@@ -3010,7 +3086,7 @@ function initDdz3dScene() {
   if (!window.WebGLRenderingContext) return null;
   const canvas = $('ddzScene');
   if (!canvas) return null;
-  scene3dPromise = import('./ddz3d.js?v=104')
+  scene3dPromise = import('./ddz3d.js?v=105')
     .then(({ DdzScene3D }) => {
       const instance = new DdzScene3D(canvas, {
         onFail: (reason) => fallbackDdz3d(reason)
@@ -3668,6 +3744,24 @@ function updateTimerBars(s) {
   for (const fill of document.querySelectorAll('.timer-bar i')) {
     fill.style.width = `${pct}%`;
   }
+  // 屏幕最底部最醒目的倒计时进度条：显示当前轮到谁、剩余秒数，临近超时变红闪烁
+  const bar = $('ddzTurnBar');
+  const fill = $('ddzTurnFill');
+  const label = $('ddzTurnLabel');
+  if (!bar || !fill || !label) return;
+  const show = (s.phase === 'bid' || s.phase === 'play') && !!s.deadline && s.turn != null;
+  bar.classList.toggle('hidden', !show);
+  if (!show) return;
+  const sec = Math.max(0, Math.ceil(remain / 1000));
+  const mine = s.turn === s.you;
+  const who = mine ? '你' : nameOf(s.turn);
+  fill.style.width = `${pct.toFixed(1)}%`;
+  label.textContent = `${mine ? '轮到你' : `轮到 ${who}`} ${s.phase === 'bid' ? '叫分' : '出牌'} · 剩余 ${sec} 秒`;
+  bar.classList.toggle('mine', mine);
+  bar.classList.toggle('low', pct <= 40 && pct > 18);
+  bar.classList.toggle('critical', pct <= 18);
+  bar.dataset.seat = String(s.turn);
+  bar.setAttribute('aria-valuenow', String(Math.round(pct)));
 }
 
 function tick() {
@@ -3994,23 +4088,34 @@ function toggleCard(id) {
 
 let suppressHandClick = false;
 let handSwipeStart = null;
+let lastPointerType = 'mouse';
+let lastHandClick = { id: -1, t: 0, x: 0, y: 0 };
 
 handEl.addEventListener('click', (e) => {
   if (suppressHandClick) return;
   const card = e.target.closest('.card');
   if (!card || !state) return;
-  toggleCard(Number(card.dataset.id));
-});
-
-handEl.addEventListener('dblclick', (e) => {
-  const card = e.target.closest('.card');
-  if (!card) return;
-  e.preventDefault();
-  smartPlayFromCard(Number(card.dataset.id));
+  const id = Number(card.dataset.id);
+  const now = performance.now();
+  // 仅“鼠标 + 同一张牌 + 原位 + 300ms 内”才算双击智能出牌：
+  // 连续点选不同的牌（如快速点三个 9）绝不会被误判成双击。
+  const isDouble =
+    lastPointerType === 'mouse' &&
+    lastHandClick.id === id &&
+    now - lastHandClick.t <= 300 &&
+    Math.hypot(e.clientX - lastHandClick.x, e.clientY - lastHandClick.y) <= 14;
+  if (isDouble) {
+    lastHandClick = { id: -1, t: 0, x: 0, y: 0 };
+    smartPlayFromCard(id);
+    return;
+  }
+  lastHandClick = { id, t: now, x: e.clientX, y: e.clientY };
+  toggleCard(id);
 });
 
 handEl.addEventListener('pointerdown', (e) => {
   if (e.pointerType === 'mouse' && e.button !== 0) return;
+  lastPointerType = e.pointerType || 'mouse';
   handSwipeStart = { x: e.clientX, y: e.clientY };
 });
 handEl.addEventListener('pointerup', (e) => {
@@ -4134,6 +4239,7 @@ function initAuth() {
     if (e.key === 'Enter') saveNickname();
   });
   $('btnLogout')?.addEventListener('click', () => {
+    clearDdzResume();
     send({ t: 'logout' });
     profile = null;
     authToken = '';
@@ -4210,10 +4316,19 @@ function initTalk() {
     const ctx = activeContext();
     if (!ctx || ctx.phase === 'ended') return;
     if (!rtc.secure) {
-      toast('语音聊天需要 HTTPS，正在跳转安全地址…', 2600);
-      setTimeout(() => {
-        location.href = httpsUrl();
-      }, 700);
+      document.body.classList.remove('talk-held');
+      const goSecure = window.confirm('语音聊天需要 HTTPS 安全地址。\n是否现在切换到 HTTPS？登录状态和当前牌桌座位会自动带过去。');
+      if (goSecure) {
+        try {
+          const carried = { token: authToken, resume: readDdzResume() };
+          const hash = btoa(unescape(encodeURIComponent(JSON.stringify(carried))));
+          const u = new URL(httpsUrl());
+          u.hash = 'ddz=' + encodeURIComponent(hash);
+          location.href = u.href;
+        } catch {
+          location.href = httpsUrl();
+        }
+      }
       return;
     }
     if (!rtc.hasPeers()) {

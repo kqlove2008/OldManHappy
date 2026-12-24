@@ -10348,3 +10348,52 @@ img.av3d {
   #game.ddz-v2.ddz-3d-on .play-zone.left, #game.ddz-v2.ddz-3d-on .play-zone.right { top: 50%; }
   #game.ddz-v2.ddz-3d-on .table-center { top: 48%; }
 }
+
+/* ==========================================================================
+   v105 屏幕最底部倒计时进度条（最醒目显示当前轮到谁、剩余秒数和进度）
+   ========================================================================== */
+#game.ddz-v2 { --turnbar-h: 18px; }
+#game.ddz-v2 .ddz-dock { padding-bottom: var(--turnbar-h); }
+#game.ddz-v2 .ddz-turn-bar {
+  position: absolute; left: 0; right: 0; bottom: 0; height: var(--turnbar-h);
+  z-index: 46; pointer-events: none; overflow: hidden;
+  background: rgba(3, 14, 34, 0.92);
+  border-top: 1px solid rgba(255, 226, 150, 0.42);
+  box-shadow: 0 -8px 22px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+#game.ddz-v2 .ddz-turn-bar.hidden { display: none !important; }
+#game.ddz-v2 .ddz-turn-bar > i {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 100%; display: block;
+  border-radius: 0 8px 8px 0;
+  background: linear-gradient(90deg, #3fe0a0 0%, #9fe15e 28%, #ffd95e 58%, #ffa23f 82%, #ff6048 100%);
+  box-shadow: 0 0 16px rgba(255, 213, 110, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  transition: width 0.22s linear, background 0.3s ease;
+}
+#game.ddz-v2 .ddz-turn-bar.mine > i { box-shadow: 0 0 22px rgba(255, 226, 130, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.65); }
+#game.ddz-v2 .ddz-turn-bar.low > i { background: linear-gradient(90deg, #ffd25e 0%, #ff9a3c 55%, #ff6048 100%); }
+#game.ddz-v2 .ddz-turn-bar.critical > i {
+  background: linear-gradient(90deg, #ff8f4a 0%, #ff3b30 100%);
+  animation: ddzTurnPulse 0.5s ease-in-out infinite alternate;
+}
+@keyframes ddzTurnPulse {
+  from { filter: brightness(0.95); box-shadow: 0 0 10px rgba(255, 70, 50, 0.55), inset 0 1px 0 rgba(255,255,255,0.5); }
+  to { filter: brightness(1.22); box-shadow: 0 0 26px rgba(255, 90, 60, 0.95), inset 0 1px 0 rgba(255,255,255,0.75); }
+}
+#game.ddz-v2 .ddz-turn-bar > span {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  padding: 0 10px; font-size: 12px; font-weight: 900; letter-spacing: 0.06em;
+  color: #fff; white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95), 0 0 8px rgba(0, 0, 0, 0.85);
+}
+@media (max-height: 720px) {
+  #game.ddz-v2 { --turnbar-h: 15px; }
+  #game.ddz-v2 .ddz-turn-bar > span { font-size: 10.5px; }
+}
+@media (max-width: 900px), (max-height: 480px) {
+  #game.ddz-v2 { --turnbar-h: 13px; }
+  #game.ddz-v2 .ddz-turn-bar > span { font-size: 10px; letter-spacing: 0.03em; }
+}
+@media (max-width: 640px) {
+  #game.ddz-v2 { --turnbar-h: 11px; }
+  #game.ddz-v2 .ddz-turn-bar > span { font-size: 9px; }
+}

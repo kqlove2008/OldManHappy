@@ -46,11 +46,11 @@ async function waitFor(fn, ms = 5000, label = '') {
 // 注册两个带虚拟形象的账号
 const a = await connect('甲');
 const b = await connect('乙');
-send(a, { t: 'register', username: '甲甲', password: '1234', nickname: '甲哥', character: 'tianjin_male', avatar: 'tiger' });
-send(b, { t: 'register', username: '乙乙', password: '1234', nickname: '乙妹', character: 'tianjin_female', avatar: 'rabbit' });
+send(a, { t: 'register', username: '甲甲', password: '1234', nickname: '甲哥', character: 'tianjin_male', avatar: 'boy_sunny' });
+send(b, { t: 'register', username: '乙乙', password: '1234', nickname: '乙妹', character: 'tianjin_female', avatar: 'girl_elegant' });
 await waitFor(() => a.auth && b.auth, 3000, 'auth');
 await waitFor(() => a.tables.length === 8, 3000, 'tables');
-if (a.auth.user.avatar !== 'tiger') errors.push('avatar not saved');
+if (a.auth.user.avatar !== 'boy_sunny') errors.push('avatar not saved');
 
 // 入座第二张桌子的 0、1 号位
 const table2 = a.tables.find((t) => t.tableNo === 2);
@@ -125,7 +125,7 @@ console.log('settled users', { a: { coins: ua.coins, games: ua.games, level: ua.
 
 // 单人大厅申请补人机直接开局
 const c = await connect('丙');
-send(c, { t: 'register', username: '丙丙', password: '1234', character: 'shandong_male', avatar: 'panda' });
+send(c, { t: 'register', username: '丙丙', password: '1234', character: 'shandong_male', avatar: 'girl_pink' });
 await waitFor(() => c.auth && c.tables.length === 8, 3000, 'c auth');
 // 切换到 2 号厅后应拿到 2 号厅的 8 张牌桌
 send(c, { t: 'setHall', hall: 2 });

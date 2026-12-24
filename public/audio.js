@@ -24,6 +24,7 @@ class AudioEngine {
     this.started = false;
     this.hidden = false;
     this.ducked = false;
+    this.duckUntil = 0;
     this.scene = 'lobby';
     this.levels = { lobby: 0, game: 0 };
     this.gains = { lobby: null, game: null };
@@ -180,6 +181,30 @@ class AudioEngine {
 
   duck(on) {
     this.ducked = !!on;
+    // 配音/系统播报最长不会超过几秒：自动到期释放，避免按住说话打断导致 duck 卡住永久变小
+    this.duckUntil = on ? Date.now() + 6500 : 0;
+  }
+
+  // 按住说话结束后的音频恢复：解除压低，并尝试从移动浏览器的通话音量模式切回媒体音量
+  recoverAfterTalk() {
+    this.ducked = false;
+    this.duckUntil = 0;
+    const ctx = this.ctx;
+    if (!ctx) return;
+    try {
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    } catch {}
+    try {
+      if (ctx.state === 'running') {
+        ctx
+          .suspend()
+          .then(() => setTimeout(() => {
+            try { ctx.resume().catch(() => {}); } catch {}
+            this.kick();
+          }, 70))
+          .catch(() => {});
+      }
+    } catch {}
   }
 
   // 0 = 轻松，1 = 残局/炸弹后的高张力
@@ -194,6 +219,10 @@ class AudioEngine {
   }
 
   tick() {
+    if (this.ducked && this.duckUntil && Date.now() > this.duckUntil) {
+      this.ducked = false;
+      this.duckUntil = 0;
+    }
     if (this.ctx && this.ctx.state === 'suspended' && this.enabled) {
       this.resume();
     }
