@@ -13,6 +13,11 @@ import {
   TYPE_NAMES
 } from '../public/shared/rules.js';
 
+function normLevel(level) {
+  const n = Number(level);
+  return Number.isFinite(n) ? Math.max(1, Math.min(20, n)) : 10;
+}
+
 function rankCounts(hand) {
   const counts = new Map();
   for (const id of hand) {
@@ -128,9 +133,15 @@ export function handStrength(hand) {
 /**
  * 机器人叫分：返回 0/1/2/3（必须大于 highestBid，否则归 0）。
  */
-export function chooseBid(hand, highestBid = 0) {
+export function chooseBid(hand, highestBid = 0, level = 10) {
   if (!Array.isArray(hand) || hand.length === 0) return 0;
-  const strength = handStrength(hand);
+  const lv = normLevel(level);
+  const base = handStrength(hand);
+  // 等级越高牌力评估越准、抢叫越果断；低等级会低估牌力并偶尔乱叫/漏叫
+  const strength =
+    lv === 10
+      ? base
+      : Math.max(0, base + (lv > 10 ? (lv - 10) * 0.35 : -(10 - lv) * 1.25));
   const open = highestBid <= 0;
   let value = 0;
 
@@ -144,6 +155,14 @@ export function chooseBid(hand, highestBid = 0) {
     if (highestBid === 1 && strength >= 25) value = strength >= 43 ? 3 : 2;
     else if (highestBid === 2 && strength >= 37) value = 3;
     else value = 0;
+  }
+  if (lv < 10) {
+    const mistake = Math.min(0.45, (10 - lv) * 0.055);
+    if (Math.random() < mistake) {
+      if (highestBid >= 3) return 0;
+      if (Math.random() < 0.45) return 0; // 好牌也不叫
+      return highestBid + 1 + Math.floor(Math.random() * (3 - highestBid)); // 乱加叫
+    }
   }
   return value;
 }
@@ -243,15 +262,19 @@ function chooseFarmerSupport(ctx) {
   const able = generateCombos(hand).filter((i) => beats(i.combo, last.combo));
   if (!able.length) return null;
 
+  const lv = normLevel(ctx.level);
   const landlordCount = ctx.counts ? ctx.counts[ctx.landlordSeat] ?? 0 : 99;
   const teammateLeft = ctx.counts ? ctx.counts[last.seat] ?? 0 : 0;
+  // 等级越高越会盯防地主残牌；低等级防守意识差
+  const dangerLimit = lv >= 15 ? 3 : lv >= 7 ? 2 : 1;
+  const squeezeOk = lv >= 6;
   const normal = able.filter(
     (i) => !isBombType(i.combo) && !breaksBomb(i.cards, handCounts)
   );
   const bombs = able.filter((i) => isBombType(i.combo));
 
-  // 地主只剩 1-2 张：用最大的普通牌顶住，别让地主轻易走掉
-  if (landlordCount <= 2 && !isBombType(last.combo)) {
+  // 地主快走完：用最大的普通牌顶住，别让地主轻易走掉
+  if (landlordCount <= dangerLimit && !isBombType(last.combo)) {
     if (normal.length) return highestMain(normal);
     if (bombs.length && last.combo.mainRank < 15) return pickBomb(bombs);
     return null;
@@ -263,8 +286,8 @@ function chooseFarmerSupport(ctx) {
   // 挤牌/顶牌：队友出了小牌，另一农民出稍大的同类牌逼地主用更大的牌接
   // （例如队友出单张 4，自己用 7/9 顶上去，而不是直接过让地主轻松出小牌）
   // 队友只剩 1 张时让地主先动，队友有机会用最后一张接牌，不抢队友的牌。
-  if (squeezeable(last.combo) && landlordCount > 0 && teammateLeft >= 2) {
-    const cap = SQUEEZE_CAP[last.combo.type];
+  if (squeezeOk && squeezeable(last.combo) && landlordCount > 0 && teammateLeft >= 2) {
+    const cap = SQUEEZE_CAP[last.combo.type] + (lv >= 15 ? 1 : 0);
     const candidates = normal.filter((i) => {
       if (i.combo.type !== last.combo.type) return false;
       if (i.cards.length !== last.combo.cards.length) return false;
@@ -275,8 +298,8 @@ function chooseFarmerSupport(ctx) {
     if (candidates.length) return cheapest(candidates, handCounts);
   }
 
-  // 地主只剩 1-2 张但没法用普通牌拦截：炸弹/王炸该用就用
-  if (landlordCount <= 2 && teammateLeft > 0 && bombs.length) {
+  // 地主快走完但没法用普通牌拦截：炸弹/王炸该用就用
+  if (landlordCount <= dangerLimit && teammateLeft > 0 && bombs.length) {
     return pickBomb(bombs);
   }
 
@@ -302,15 +325,20 @@ function chooseAgainstOpponent(ctx) {
   const normal = able.filter((i) => !isBombType(i.combo));
   const bombs = able.filter((i) => isBombType(i.combo));
   const iAmLandlord = ctx.seat === ctx.landlordSeat;
+  const lv = normLevel(ctx.level);
+  // 高等级对“对手快走完”更敏感（<=3 张就提前拦截），低等级反应迟钝
+  const oppDanger = lv >= 15 ? 3 : lv >= 8 ? 2 : 1;
+  const landlordDanger = lv >= 15 ? 3 : lv >= 8 ? 2 : 1;
+  const otherDanger = lv >= 15 ? 2 : lv >= 8 ? 1 : 1;
 
-  let danger = oppLeft <= 2;
+  let danger = oppLeft <= oppDanger;
   if (!danger && ctx.counts) {
     if (iAmLandlord) {
       danger = [0, 1, 2].some(
-        (s) => s !== ctx.seat && (ctx.counts[s] ?? 99) <= 1
+        (s) => s !== ctx.seat && s !== last.seat && (ctx.counts[s] ?? 99) <= otherDanger
       );
     } else {
-      danger = (ctx.counts[ctx.landlordSeat] ?? 99) <= 2;
+      danger = (ctx.counts[ctx.landlordSeat] ?? 99) <= landlordDanger;
     }
   }
 
@@ -348,14 +376,34 @@ function chooseAgainstOpponent(ctx) {
 export function chooseBotPlay(ctx) {
   if (!ctx || !Array.isArray(ctx.hand) || ctx.hand.length === 0) return null;
   const last = ctx.lastPlay;
-  if (!last || !last.combo) return chooseLead(ctx);
+  const lv = normLevel(ctx.level);
+  // 低等级电脑会犯低级错误：该管不管、乱拆牌乱出、甚至乱用炸弹；高等级几乎不失误
+  const mistakeChance = lv < 10 ? Math.min(0.42, (10 - lv) * 0.05) : 0;
+  const makingMistake = mistakeChance > 0 && ctx.hand.length > 2 && Math.random() < mistakeChance;
+
+  if (!last || !last.combo) {
+    if (makingMistake) {
+      const all = generateCombos(ctx.hand);
+      if (all.length > 1) return all[Math.floor(Math.random() * all.length)];
+    }
+    return chooseLead(ctx);
+  }
+
+  if (makingMistake) {
+    const able = generateCombos(ctx.hand).filter((i) => beats(i.combo, last.combo));
+    if (!able.length) return null;
+    // 一半概率“要不起”，一半概率随便甩一手能管的（可能白送炸弹/大牌）
+    if (Math.random() < 0.5) return null;
+    return able[Math.floor(Math.random() * able.length)];
+  }
 
   const iAmLandlord = ctx.seat === ctx.landlordSeat;
   const lastIsLandlord = last.seat === ctx.landlordSeat;
   const lastIsTeammate = !iAmLandlord && !lastIsLandlord;
+  const leveled = { ...ctx, level: lv };
 
-  if (lastIsTeammate) return chooseFarmerSupport(ctx);
-  return chooseAgainstOpponent(ctx);
+  if (lastIsTeammate) return chooseFarmerSupport(leveled);
+  return chooseAgainstOpponent(leveled);
 }
 
 export function describeCombo(combo) {

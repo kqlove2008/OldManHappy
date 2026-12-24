@@ -5,9 +5,13 @@ export const AVATARS = [
   { id: 'boy_sunny', emoji: '😎', name: '阳光男孩', gender: 'm' },
   { id: 'boy_chill', emoji: '🧢', name: '沉稳型男', gender: 'm' },
   { id: 'boy_hipster', emoji: '🧔', name: '雅痞帅哥', gender: 'm' },
+  { id: 'boy_beanie', emoji: '🕶️', name: '墨镜潮男', gender: 'm' },
+  { id: 'boy_uncle', emoji: '🧣', name: '红帽大叔', gender: 'm' },
   { id: 'girl_pink', emoji: '🎀', name: '粉发甜心', gender: 'f' },
   { id: 'girl_blue', emoji: '💙', name: '蓝发酷妹', gender: 'f' },
-  { id: 'girl_elegant', emoji: '🌹', name: '金发女神', gender: 'f' }
+  { id: 'girl_elegant', emoji: '🌹', name: '金发女神', gender: 'f' },
+  { id: 'girl_arts', emoji: '👓', name: '文艺学姐', gender: 'f' },
+  { id: 'girl_punk', emoji: '💚', name: '青发酷姐', gender: 'f' }
 ];
 
 export const DEFAULT_AVATAR = AVATARS[0].id;

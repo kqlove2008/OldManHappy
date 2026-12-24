@@ -79,7 +79,7 @@ export const CHARACTERS = [
   {
     id: 'tangshan_male',
     name: '唐山男声',
-    emoji: '🪨',
+    emoji: '🍢',
     desc: '唐山口音 · 实在男声',
     pitch: 0.88,
     rate: 0.92,
@@ -93,6 +93,78 @@ export const CHARACTERS = [
     pitch: 1.12,
     rate: 1.02,
     sample: '快点儿吧，等着看牌呢'
+  },
+  {
+    id: 'shaanxi_male',
+    name: '陕西男声',
+    emoji: '🍜',
+    desc: '陕西口音 · 耿直男声',
+    pitch: 0.84,
+    rate: 0.96,
+    sample: '额滴神呀，这牌打得嫽扎咧'
+  },
+  {
+    id: 'shaanxi_female',
+    name: '陕西女声',
+    emoji: '🍎',
+    desc: '陕西口音 · 爽直女声',
+    pitch: 1.1,
+    rate: 1.0,
+    sample: '来咧来咧，这牌打得嫽得很'
+  },
+  {
+    id: 'sichuan_male',
+    name: '四川男声',
+    emoji: '🌶️',
+    desc: '四川口音 · 耿直男声',
+    pitch: 0.96,
+    rate: 1.04,
+    sample: '莫慌嘛，这牌打得巴适得板'
+  },
+  {
+    id: 'sichuan_female',
+    name: '四川女声',
+    emoji: '🍲',
+    desc: '四川口音 · 火辣女声',
+    pitch: 1.14,
+    rate: 1.04,
+    sample: '要得嘛，这牌打得真巴适'
+  },
+  {
+    id: 'yue_male',
+    name: '粤语男声',
+    emoji: '🐉',
+    desc: '粤语口音 · 豪气男声',
+    pitch: 0.9,
+    rate: 1.02,
+    sample: '唔使急，呢铺牌打得几靓'
+  },
+  {
+    id: 'yue_female',
+    name: '粤语女声',
+    emoji: '🍵',
+    desc: '粤语口音 · 爽朗女声',
+    pitch: 1.08,
+    rate: 1.02,
+    sample: '唔好意思，呢铺牌我食硬'
+  },
+  {
+    id: 'taiwan_male',
+    name: '台湾男声',
+    emoji: '🍹',
+    desc: '台湾腔 · 温和男声',
+    pitch: 0.96,
+    rate: 1.0,
+    sample: '好啦好啦，这手牌打得不错喔'
+  },
+  {
+    id: 'taiwan_female',
+    name: '台湾女声',
+    emoji: '🌸',
+    desc: '台湾腔 · 甜美女生',
+    pitch: 1.16,
+    rate: 1.02,
+    sample: '唉哟，这手牌打得也太好了吧'
   }
 ];
 
@@ -239,6 +311,110 @@ const CHARACTER_LINES = {
     stable: '这局稳稳的，甭怕',
     thanks: '承让啦，客气啥',
     again: '再来一局，多好玩儿'
+  },
+  shaanxi_male: {
+    hurry: '快些儿嘛，额都等急咧',
+    fight: '甭走嘛，再耍两把',
+    praise: '嫽扎咧，这牌打得好得很',
+    grab: '这地主，额来当',
+    pass: '不要，过',
+    cantbeat: '要不起，额没招咧',
+    bomb: '炸弹！炸咧',
+    rocket: '王炸！看你还咋接',
+    stable: '这局稳咧，放一百个心',
+    thanks: '承让承让，客气啥哩',
+    again: '再来一把，耍美咧'
+  },
+  shaanxi_female: {
+    hurry: '快点儿嘛，等得额都心急咧',
+    fight: '甭走甭走，再耍会儿',
+    praise: '哎呀，这牌打得真嫽',
+    grab: '这地主，额来当咧',
+    pass: '不要，过',
+    cantbeat: '要不起呀，没法儿咧',
+    bomb: '炸弹！嘹咋咧',
+    rocket: '王炸！看你还咋办',
+    stable: '这局稳当得很',
+    thanks: '承让咧，甭客气',
+    again: '再来一把，热闹得很'
+  },
+  sichuan_male: {
+    hurry: '搞快点嘛，等到花儿都谢了',
+    fight: '莫走嘛，再整两把噻',
+    praise: '巴适得板，这牌打得好凶',
+    grab: '这个地主，我来当噻',
+    pass: '不要，过噻',
+    cantbeat: '要不起，莫得办法',
+    bomb: '炸弹！炸起',
+    rocket: '王炸！看你还爪子',
+    stable: '这把稳得很，莫慌',
+    thanks: '承让承让，莫客气',
+    again: '再来一把，巴适'
+  },
+  sichuan_female: {
+    hurry: '快点儿噻，等得好着急哦',
+    fight: '莫走哦，再耍一会儿嘛',
+    praise: '安逸，这牌打得真好',
+    grab: '地主我来当，要得',
+    pass: '不要，过咯',
+    cantbeat: '要不起，没得法咯',
+    bomb: '炸弹！安得儿逸',
+    rocket: '王炸！看你咋个办',
+    stable: '这局稳当得板',
+    thanks: '承让咯，谢啦',
+    again: '再来一局嘛，好耍'
+  },
+  yue_male: {
+    hurry: '快啲啦，等到颈都长埋',
+    fight: '唔好走住，再打多两铺',
+    praise: '好嘢，呢铺牌打得真靓',
+    grab: '呢个地主，我嚟做',
+    pass: '唔要，过',
+    cantbeat: '要唔起，真系冇符',
+    bomb: '炸弹！炸到你懵',
+    rocket: '王炸！睇你点接',
+    stable: '呢铺稳阵，放心啦',
+    thanks: '承让晒，多谢',
+    again: '再嚟一铺，好过瘾'
+  },
+  yue_female: {
+    hurry: '快啲手啦，等得我好心急呀',
+    fight: '唔好走呀，再玩一阵先啦',
+    praise: '哇，呢铺牌打得超靓',
+    grab: '地主我嚟做，睇住啦',
+    pass: '唔要，过',
+    cantbeat: '要唔起呀，冇办法',
+    bomb: '炸弹！吓亲你未',
+    rocket: '王炸！睇你仲接唔接到',
+    stable: '呢局好稳阵，唔使惊',
+    thanks: '承让啦，唔该晒',
+    again: '再嚟一局啦，好开心'
+  },
+  taiwan_male: {
+    hurry: '快点啦，人家等到都快睡着了',
+    fight: '不要走啦，再玩一下下嘛',
+    praise: '哇，这手牌打得超厉害的啦',
+    grab: '这个地主我来当，可以吗',
+    pass: '不要，过',
+    cantbeat: '要不起啦，真的没办法',
+    bomb: '炸弹！吓到了吧',
+    rocket: '王炸！看你怎么办啦',
+    stable: '这局稳了啦，安啦',
+    thanks: '承让承让，谢谢你喔',
+    again: '再来一局啦，超好玩的'
+  },
+  taiwan_female: {
+    hurry: '快一点啦，等你等到花儿都谢了耶',
+    fight: '不要走啦，再陪人家玩一下嘛',
+    praise: '哇塞，这手牌打得也太好了吧',
+    grab: '地主换我来当，好不好嘛',
+    pass: '不要，过喔',
+    cantbeat: '要不起啦，人家真的没办法',
+    bomb: '炸弹！有没有吓到你',
+    rocket: '王炸！看你还有什么招',
+    stable: '这局稳稳的啦，放心',
+    thanks: '承让承让，谢谢你的啦',
+    again: '再来一局嘛，很好玩耶'
   }
 };
 

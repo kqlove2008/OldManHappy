@@ -16,9 +16,10 @@ const DEFAULT_MODEL = 'boy_sunny';
 const SLOT_DEFS = {
   // 三人位置：自己坐左侧，左对手坐中后方、右对手坐右侧 —— 屏幕呈 左/中/右 分布
   // 出牌顺序：自己(左) → 右对手(右) → 左对手(中) → 自己，视觉上为逆时针
-  left: { pos: [-1.8, 0, -3.75], yaw: 0.34, scale: 2.08, playTarget: [-0.75, 1.07, -0.45] },
-  right: { pos: [3.9, 0, -2.85], yaw: -0.86, scale: 2.06, playTarget: [1.35, 1.07, -0.2] },
-  self: { pos: [-3.72, 0, -0.12], yaw: 1.42, scale: 2.02, playTarget: [0.0, 1.07, 0.78] }
+  // 椅子都放在牌桌外圈（半径 > 4.4），人物屈膝后的膝盖/小腿也不会插进桌沿
+  left: { pos: [-2.15, 0, -4.25], yaw: 0.47, scale: 2.12, playTarget: [-0.8, 1.07, -0.5] },
+  right: { pos: [4.15, 0, -3.0], yaw: -0.9, scale: 2.1, playTarget: [1.35, 1.07, -0.25] },
+  self: { pos: [-4.5, 0, -0.92], yaw: 1.37, scale: 2.02, playTarget: [0.0, 1.07, 0.78] }
 };
 
 const TABLE_R = 3.55; // 桌沿外半径

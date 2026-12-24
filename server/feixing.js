@@ -1,3 +1,4 @@
+import { botProfileFor } from './bot-profile.js';
 // 飞行棋室：6 个大厅 × 4 张棋桌 × 4 个座位（4 人制，2-4 名真人其余人机补位）。
 // 规则参照经典/腾讯飞行棋：掷 6 起飞并连投、落同色格跳 4 格、落带 ✈ 飞行格直飞 12 格、
 // 撞子送回机场、同色可叠子；连续三次掷出 6 点则己方全部飞机回机场并结束回合。
@@ -23,7 +24,7 @@ const TURN_MS = 30000;
 const BOT_DELAY_MS = 650;
 const END_RESET_MS = 6000;
 const BOT_NAMES = ['飞行友·阿豪', '飞行友·小雨', '飞行友·大壮', '飞行友·小美', '飞行友·阿哲', '飞行友·小琳'];
-const BOT_AVATARS = ['boy_sunny', 'girl_pink', 'boy_hipster', 'girl_blue'];
+const BOT_AVATARS = ['boy_sunny', 'girl_pink', 'boy_hipster', 'girl_blue', 'boy_beanie', 'girl_arts', 'boy_uncle', 'girl_punk'];
 
 // ---------- 纯规则函数（便于测试复用） ----------
 export function loopCell(seat, progress) {
@@ -454,7 +455,8 @@ export function createFeixingHub({
       id: `bot-${table.id}-${seat}-${Math.random().toString(36).slice(2, 6)}`,
       seat, name,
       avatar: BOT_AVATARS[seat % BOT_AVATARS.length] || DEFAULT_AVATAR,
-      level: 1, isBot: true, ws: null, ready: true, auto: true, connected: true
+      ...botProfileFor(name),
+      isBot: true, ws: null, ready: true, auto: true, connected: true
     };
     table.players.push(bot);
     return bot;

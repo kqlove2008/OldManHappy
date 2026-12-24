@@ -10406,3 +10406,9 @@ img.av3d {
 #game.ddz-v2 .hand .card:hover,
 #game.ddz-v2 .hand .card.selected,
 #game.ddz-v2 .hand .card.selected:hover { z-index: 1; }
+
+/* v109 新增角色后：设置面板加宽为 3 列展示 18 种地方口音角色 */
+@media (min-width: 721px) {
+  .settings-panel { width: min(780px, 94vw); }
+  .settings-panel .character-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

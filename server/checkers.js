@@ -1,3 +1,4 @@
+import { botProfileFor } from './bot-profile.js';
 // 跳棋大厅服务端：4 张棋桌 × 6 个座位，支持 2-6 人在线对局与人机补位。
 import { DEFAULT_AVATAR, resolveAvatar } from '../public/shared/avatars.js';
 
@@ -10,7 +11,7 @@ const TURN_MS = 45000;
 const BOT_DELAY_MS = 850;
 const END_RESET_MS = 5000;
 const BOT_NAMES = ['棋友·老张', '棋友·阿芳', '棋友·大刘', '棋友·小陈', '棋友·老王', '棋友·阿梅'];
-const BOT_AVATARS = ['boy_sunny', 'boy_chill', 'boy_hipster', 'girl_pink', 'girl_blue', 'girl_elegant'];
+const BOT_AVATARS = ['boy_sunny', 'boy_chill', 'boy_hipster', 'boy_beanie', 'boy_uncle', 'girl_pink', 'girl_blue', 'girl_elegant', 'girl_arts', 'girl_punk'];
 
 function armOf(row, x) {
   if (row <= 3) return 3; // 上方
@@ -450,7 +451,7 @@ export function createCheckersHub({
       seat,
       name,
       avatar: BOT_AVATARS[seat % BOT_AVATARS.length] || DEFAULT_AVATAR,
-      level: 1,
+      ...botProfileFor(name),
       isBot: true,
       ws: null,
       ready: true,

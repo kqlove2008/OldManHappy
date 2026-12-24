@@ -9,6 +9,7 @@ import {
   TYPE_NAMES
 } from '../public/shared/rules.js';
 import { chooseBid, chooseBotPlay } from './bot.js';
+import { botProfileFor } from './bot-profile.js';
 import {
   CHARACTERS,
   characterLine,
@@ -99,6 +100,7 @@ export class Room {
 
   addBot(name) {
     if (this.players.length >= 3) return null;
+    const prof = botProfileFor(name);
     const used = new Set(this.players.map((p) => normalizeCharacter(p.character)));
     const pool = CHARACTERS.map((c) => c.id).filter((id) => !used.has(id));
     const character = pool.length
@@ -123,9 +125,9 @@ export class Room {
       playCount: 0,
       lastVoiceAt: 0,
       auto: false,
-      level: 1,
-      exp: 0,
-      coins: 0,
+      level: prof.level,
+      exp: prof.exp,
+      coins: prof.coins,
       character,
       avatar
     };
@@ -576,11 +578,6 @@ export class Room {
   // 结算虚拟游戏币「撒币」、经验与等级
   settleProgress(deltas, result) {
     for (const p of this.players) {
-      if (p.isBot) continue;
-      const ws = p.ws;
-      const userObj = ws?.user || p.user;
-      // 掉线且没有账号的游客无法结算，直接跳过
-      if (!ws && !userObj) continue;
       const won =
         (result.landlordWon && p.seat === result.landlordSeat) ||
         (!result.landlordWon && p.seat !== result.landlordSeat);
@@ -590,6 +587,20 @@ export class Room {
         multiplier: result.multiplier,
         spring: result.spring
       };
+      if (p.isBot) {
+        // 机器人也按同样的规则结算撒币/经验/等级，水平随等级成长
+        try {
+          const prog = applyProgress({ coins: p.coins, exp: p.exp, level: p.level }, info);
+          p.level = prog.level;
+          p.exp = prog.exp;
+          p.coins = prog.coins;
+        } catch {}
+        continue;
+      }
+      const ws = p.ws;
+      const userObj = ws?.user || p.user;
+      // 掉线且没有账号的游客无法结算，直接跳过
+      if (!ws && !userObj) continue;
       try {
         if (userObj) {
           const { user, progress } = applyGameResult(userObj, info);
@@ -704,7 +715,7 @@ export class Room {
   botBid(seat) {
     const p = this.player(seat);
     if (!p || this.phase !== 'bid' || this.turn !== seat) return;
-    const value = chooseBid(p.hand, this.highestBid.value);
+    const value = chooseBid(p.hand, this.highestBid.value, p.level || 10);
     this.bid(seat, value, true);
   }
 
@@ -717,6 +728,7 @@ export class Room {
     const choice = chooseBotPlay({
       hand: p.hand,
       seat,
+      level: p.level || 10,
       landlordSeat: this.landlord,
       counts,
       lastPlay: this.lastPlay

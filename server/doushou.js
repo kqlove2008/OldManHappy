@@ -1,3 +1,4 @@
+import { botProfileFor } from './bot-profile.js';
 ﻿// 斗兽棋厅：6 个大厅 × 4 张兽棋桌 × 2 个座位（红方在下先手 / 蓝方在上）。
 import { DEFAULT_AVATAR, resolveAvatar } from '../public/shared/avatars.js';
 
@@ -10,7 +11,7 @@ const TURN_MS = 45000;
 const BOT_DELAY_MS = 850;
 const END_RESET_MS = 8000;
 const BOT_NAMES = ['兽友·老周', '兽友·阿宁', '兽友·大勇', '兽友·小梅'];
-const BOT_AVATARS = ['boy_chill', 'girl_blue', 'boy_hipster', 'girl_elegant'];
+const BOT_AVATARS = ['boy_chill', 'girl_blue', 'boy_hipster', 'girl_elegant', 'boy_beanie', 'girl_arts', 'boy_uncle', 'girl_punk'];
 const IDLE_DRAW_PLIES = 240; // 连续 240 手无吃子判和
 
 const RED_DEN = 8 * COLS + 3; // (8,3)
@@ -558,7 +559,7 @@ export function createDoushouHub({
       seat,
       name,
       avatar: BOT_AVATARS[seat % BOT_AVATARS.length] || DEFAULT_AVATAR,
-      level: 1,
+      ...botProfileFor(name),
       isBot: true,
       ws: null,
       ready: true,

@@ -1,3 +1,4 @@
+import { botProfileFor } from './bot-profile.js';
 // 拱猪厅服务端：6 个大厅 × 4 张拱猪桌 × 4 个座位，支持 2/3/4 人规则、亮牌、对家计分与人机补位。
 import { DEFAULT_AVATAR, resolveAvatar } from '../public/shared/avatars.js';
 
@@ -11,7 +12,7 @@ const NEXT_HAND_MS = 5000;
 const END_RESET_MS = 8000;
 
 const BOT_NAMES = ['猪友·老赵', '猪友·阿兰', '猪友·大周', '猪友·小吴', '猪友·老钱', '猪友·阿琴'];
-const BOT_AVATARS = ['boy_sunny', 'girl_elegant', 'boy_chill', 'girl_pink', 'boy_hipster', 'girl_blue'];
+const BOT_AVATARS = ['boy_sunny', 'girl_elegant', 'boy_chill', 'girl_pink', 'boy_hipster', 'girl_blue', 'boy_beanie', 'girl_arts', 'boy_uncle', 'girl_punk'];
 
 // 牌 id: 0..51；花色 = id % 4 (♠0 ♥1 ♣2 ♦3)，点数 = 3 + floor(id/4) (3..15, 15=2)
 const S3 = 0; // ♠3
@@ -739,7 +740,7 @@ export function createGongzhuHub({
       seat,
       name,
       avatar: BOT_AVATARS[seat % BOT_AVATARS.length] || DEFAULT_AVATAR,
-      level: 1,
+      ...botProfileFor(name),
       isBot: true,
       ws: null,
       ready: true,

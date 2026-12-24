@@ -57,7 +57,7 @@ test('撒币与等级：按分数结算、升级与破产补助', () => {
   assert.equal(broke.actualCoinDelta, 0);
 });
 
-test('角色配置：十种地方口音及各自快捷语音', () => {
+test('角色配置：十八种地方口音及各自快捷语音', () => {
   assert.deepEqual(
     CHARACTERS.map((c) => c.name),
     [
@@ -70,7 +70,15 @@ test('角色配置：十种地方口音及各自快捷语音', () => {
       '邯郸男声',
       '邯郸女声',
       '唐山男声',
-      '唐山女声'
+      '唐山女声',
+      '陕西男声',
+      '陕西女声',
+      '四川男声',
+      '四川女声',
+      '粤语男声',
+      '粤语女声',
+      '台湾男声',
+      '台湾女声'
     ]
   );
   assert.equal(characterById('not-exists').id, DEFAULT_CHARACTER);

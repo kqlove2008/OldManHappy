@@ -329,3 +329,259 @@ node tools/import-voices.mjs
 | `type_plane_pair.mp3` | 出牌播报：飞机带对 |
 | `type_four_two_single.mp3` | 出牌播报：四带二 |
 | `type_four_two_pair.mp3` | 出牌播报：四带两对 |
+
+## 陕西男声（shaanxi_male）
+
+目录：`voice-raw/shaanxi_male/`
+
+| 文件名 | 使用场景/台词 |
+| --- | --- |
+| `sample.mp3` | 角色试听（选择角色时播放）：额滴神呀，这牌打得嫽扎咧 |
+| `hurry.mp3` | 快捷语音·催快点：快些儿嘛，额都等急咧 |
+| `fight.mp3` | 快捷语音·别走继续：甭走嘛，再耍两把 |
+| `praise.mp3` | 快捷语音·夸对手：嫽扎咧，这牌打得好得很 |
+| `grab.mp3` | 快捷语音·抢地主：这地主，额来当 |
+| `pass.mp3` | 快捷语音/不要：不要，过 |
+| `cantbeat.mp3` | 快捷语音/要不起：要不起，额没招咧 |
+| `bomb.mp3` | 炸弹：炸弹！炸咧 |
+| `rocket.mp3` | 王炸：王炸！看你还咋接 |
+| `stable.mp3` | 快捷语音·稳了：这局稳咧，放一百个心 |
+| `thanks.mp3` | 快捷语音·承让/胜利：承让承让，客气啥哩 |
+| `again.mp3` | 快捷语音·再来一局/失败：再来一把，耍美咧 |
+| `start.mp3` | 其他玩家成为地主时：地主已产生，开始出牌 |
+| `type_single.mp3` | 出牌播报：单张 |
+| `type_pair.mp3` | 出牌播报：对子 |
+| `type_trio.mp3` | 出牌播报：三张 |
+| `type_trio_single.mp3` | 出牌播报：三带一 |
+| `type_trio_pair.mp3` | 出牌播报：三带二 |
+| `type_straight.mp3` | 出牌播报：顺子 |
+| `type_straight_pair.mp3` | 出牌播报：连对 |
+| `type_plane.mp3` | 出牌播报：飞机 |
+| `type_plane_single.mp3` | 出牌播报：飞机带单 |
+| `type_plane_pair.mp3` | 出牌播报：飞机带对 |
+| `type_four_two_single.mp3` | 出牌播报：四带二 |
+| `type_four_two_pair.mp3` | 出牌播报：四带两对 |
+
+## 陕西女声（shaanxi_female）
+
+目录：`voice-raw/shaanxi_female/`
+
+| 文件名 | 使用场景/台词 |
+| --- | --- |
+| `sample.mp3` | 角色试听（选择角色时播放）：来咧来咧，这牌打得嫽得很 |
+| `hurry.mp3` | 快捷语音·催快点：快点儿嘛，等得额都心急咧 |
+| `fight.mp3` | 快捷语音·别走继续：甭走甭走，再耍会儿 |
+| `praise.mp3` | 快捷语音·夸对手：哎呀，这牌打得真嫽 |
+| `grab.mp3` | 快捷语音·抢地主：这地主，额来当咧 |
+| `pass.mp3` | 快捷语音/不要：不要，过 |
+| `cantbeat.mp3` | 快捷语音/要不起：要不起呀，没法儿咧 |
+| `bomb.mp3` | 炸弹：炸弹！嘹咋咧 |
+| `rocket.mp3` | 王炸：王炸！看你还咋办 |
+| `stable.mp3` | 快捷语音·稳了：这局稳当得很 |
+| `thanks.mp3` | 快捷语音·承让/胜利：承让咧，甭客气 |
+| `again.mp3` | 快捷语音·再来一局/失败：再来一把，热闹得很 |
+| `start.mp3` | 其他玩家成为地主时：地主已产生，开始出牌 |
+| `type_single.mp3` | 出牌播报：单张 |
+| `type_pair.mp3` | 出牌播报：对子 |
+| `type_trio.mp3` | 出牌播报：三张 |
+| `type_trio_single.mp3` | 出牌播报：三带一 |
+| `type_trio_pair.mp3` | 出牌播报：三带二 |
+| `type_straight.mp3` | 出牌播报：顺子 |
+| `type_straight_pair.mp3` | 出牌播报：连对 |
+| `type_plane.mp3` | 出牌播报：飞机 |
+| `type_plane_single.mp3` | 出牌播报：飞机带单 |
+| `type_plane_pair.mp3` | 出牌播报：飞机带对 |
+| `type_four_two_single.mp3` | 出牌播报：四带二 |
+| `type_four_two_pair.mp3` | 出牌播报：四带两对 |
+
+## 四川男声（sichuan_male）
+
+目录：`voice-raw/sichuan_male/`
+
+| 文件名 | 使用场景/台词 |
+| --- | --- |
+| `sample.mp3` | 角色试听（选择角色时播放）：莫慌嘛，这牌打得巴适得板 |
+| `hurry.mp3` | 快捷语音·催快点：搞快点嘛，等到花儿都谢了 |
+| `fight.mp3` | 快捷语音·别走继续：莫走嘛，再整两把噻 |
+| `praise.mp3` | 快捷语音·夸对手：巴适得板，这牌打得好凶 |
+| `grab.mp3` | 快捷语音·抢地主：这个地主，我来当噻 |
+| `pass.mp3` | 快捷语音/不要：不要，过噻 |
+| `cantbeat.mp3` | 快捷语音/要不起：要不起，莫得办法 |
+| `bomb.mp3` | 炸弹：炸弹！炸起 |
+| `rocket.mp3` | 王炸：王炸！看你还爪子 |
+| `stable.mp3` | 快捷语音·稳了：这把稳得很，莫慌 |
+| `thanks.mp3` | 快捷语音·承让/胜利：承让承让，莫客气 |
+| `again.mp3` | 快捷语音·再来一局/失败：再来一把，巴适 |
+| `start.mp3` | 其他玩家成为地主时：地主已产生，开始出牌 |
+| `type_single.mp3` | 出牌播报：单张 |
+| `type_pair.mp3` | 出牌播报：对子 |
+| `type_trio.mp3` | 出牌播报：三张 |
+| `type_trio_single.mp3` | 出牌播报：三带一 |
+| `type_trio_pair.mp3` | 出牌播报：三带二 |
+| `type_straight.mp3` | 出牌播报：顺子 |
+| `type_straight_pair.mp3` | 出牌播报：连对 |
+| `type_plane.mp3` | 出牌播报：飞机 |
+| `type_plane_single.mp3` | 出牌播报：飞机带单 |
+| `type_plane_pair.mp3` | 出牌播报：飞机带对 |
+| `type_four_two_single.mp3` | 出牌播报：四带二 |
+| `type_four_two_pair.mp3` | 出牌播报：四带两对 |
+
+## 四川女声（sichuan_female）
+
+目录：`voice-raw/sichuan_female/`
+
+| 文件名 | 使用场景/台词 |
+| --- | --- |
+| `sample.mp3` | 角色试听（选择角色时播放）：要得嘛，这牌打得真巴适 |
+| `hurry.mp3` | 快捷语音·催快点：快点儿噻，等得好着急哦 |
+| `fight.mp3` | 快捷语音·别走继续：莫走哦，再耍一会儿嘛 |
+| `praise.mp3` | 快捷语音·夸对手：安逸，这牌打得真好 |
+| `grab.mp3` | 快捷语音·抢地主：地主我来当，要得 |
+| `pass.mp3` | 快捷语音/不要：不要，过咯 |
+| `cantbeat.mp3` | 快捷语音/要不起：要不起，没得法咯 |
+| `bomb.mp3` | 炸弹：炸弹！安得儿逸 |
+| `rocket.mp3` | 王炸：王炸！看你咋个办 |
+| `stable.mp3` | 快捷语音·稳了：这局稳当得板 |
+| `thanks.mp3` | 快捷语音·承让/胜利：承让咯，谢啦 |
+| `again.mp3` | 快捷语音·再来一局/失败：再来一局嘛，好耍 |
+| `start.mp3` | 其他玩家成为地主时：地主已产生，开始出牌 |
+| `type_single.mp3` | 出牌播报：单张 |
+| `type_pair.mp3` | 出牌播报：对子 |
+| `type_trio.mp3` | 出牌播报：三张 |
+| `type_trio_single.mp3` | 出牌播报：三带一 |
+| `type_trio_pair.mp3` | 出牌播报：三带二 |
+| `type_straight.mp3` | 出牌播报：顺子 |
+| `type_straight_pair.mp3` | 出牌播报：连对 |
+| `type_plane.mp3` | 出牌播报：飞机 |
+| `type_plane_single.mp3` | 出牌播报：飞机带单 |
+| `type_plane_pair.mp3` | 出牌播报：飞机带对 |
+| `type_four_two_single.mp3` | 出牌播报：四带二 |
+| `type_four_two_pair.mp3` | 出牌播报：四带两对 |
+
+## 粤语男声（yue_male）
+
+目录：`voice-raw/yue_male/`
+
+| 文件名 | 使用场景/台词 |
+| --- | --- |
+| `sample.mp3` | 角色试听（选择角色时播放）：唔使急，呢铺牌打得几靓 |
+| `hurry.mp3` | 快捷语音·催快点：快啲啦，等到颈都长埋 |
+| `fight.mp3` | 快捷语音·别走继续：唔好走住，再打多两铺 |
+| `praise.mp3` | 快捷语音·夸对手：好嘢，呢铺牌打得真靓 |
+| `grab.mp3` | 快捷语音·抢地主：呢个地主，我嚟做 |
+| `pass.mp3` | 快捷语音/不要：唔要，过 |
+| `cantbeat.mp3` | 快捷语音/要不起：要唔起，真系冇符 |
+| `bomb.mp3` | 炸弹：炸弹！炸到你懵 |
+| `rocket.mp3` | 王炸：王炸！睇你点接 |
+| `stable.mp3` | 快捷语音·稳了：呢铺稳阵，放心啦 |
+| `thanks.mp3` | 快捷语音·承让/胜利：承让晒，多谢 |
+| `again.mp3` | 快捷语音·再来一局/失败：再嚟一铺，好过瘾 |
+| `start.mp3` | 其他玩家成为地主时：地主已产生，开始出牌 |
+| `type_single.mp3` | 出牌播报：单张 |
+| `type_pair.mp3` | 出牌播报：对子 |
+| `type_trio.mp3` | 出牌播报：三张 |
+| `type_trio_single.mp3` | 出牌播报：三带一 |
+| `type_trio_pair.mp3` | 出牌播报：三带二 |
+| `type_straight.mp3` | 出牌播报：顺子 |
+| `type_straight_pair.mp3` | 出牌播报：连对 |
+| `type_plane.mp3` | 出牌播报：飞机 |
+| `type_plane_single.mp3` | 出牌播报：飞机带单 |
+| `type_plane_pair.mp3` | 出牌播报：飞机带对 |
+| `type_four_two_single.mp3` | 出牌播报：四带二 |
+| `type_four_two_pair.mp3` | 出牌播报：四带两对 |
+
+## 粤语女声（yue_female）
+
+目录：`voice-raw/yue_female/`
+
+| 文件名 | 使用场景/台词 |
+| --- | --- |
+| `sample.mp3` | 角色试听（选择角色时播放）：唔好意思，呢铺牌我食硬 |
+| `hurry.mp3` | 快捷语音·催快点：快啲手啦，等得我好心急呀 |
+| `fight.mp3` | 快捷语音·别走继续：唔好走呀，再玩一阵先啦 |
+| `praise.mp3` | 快捷语音·夸对手：哇，呢铺牌打得超靓 |
+| `grab.mp3` | 快捷语音·抢地主：地主我嚟做，睇住啦 |
+| `pass.mp3` | 快捷语音/不要：唔要，过 |
+| `cantbeat.mp3` | 快捷语音/要不起：要唔起呀，冇办法 |
+| `bomb.mp3` | 炸弹：炸弹！吓亲你未 |
+| `rocket.mp3` | 王炸：王炸！睇你仲接唔接到 |
+| `stable.mp3` | 快捷语音·稳了：呢局好稳阵，唔使惊 |
+| `thanks.mp3` | 快捷语音·承让/胜利：承让啦，唔该晒 |
+| `again.mp3` | 快捷语音·再来一局/失败：再嚟一局啦，好开心 |
+| `start.mp3` | 其他玩家成为地主时：地主已产生，开始出牌 |
+| `type_single.mp3` | 出牌播报：单张 |
+| `type_pair.mp3` | 出牌播报：对子 |
+| `type_trio.mp3` | 出牌播报：三张 |
+| `type_trio_single.mp3` | 出牌播报：三带一 |
+| `type_trio_pair.mp3` | 出牌播报：三带二 |
+| `type_straight.mp3` | 出牌播报：顺子 |
+| `type_straight_pair.mp3` | 出牌播报：连对 |
+| `type_plane.mp3` | 出牌播报：飞机 |
+| `type_plane_single.mp3` | 出牌播报：飞机带单 |
+| `type_plane_pair.mp3` | 出牌播报：飞机带对 |
+| `type_four_two_single.mp3` | 出牌播报：四带二 |
+| `type_four_two_pair.mp3` | 出牌播报：四带两对 |
+
+## 台湾男声（taiwan_male）
+
+目录：`voice-raw/taiwan_male/`
+
+| 文件名 | 使用场景/台词 |
+| --- | --- |
+| `sample.mp3` | 角色试听（选择角色时播放）：好啦好啦，这手牌打得不错喔 |
+| `hurry.mp3` | 快捷语音·催快点：快点啦，人家等到都快睡着了 |
+| `fight.mp3` | 快捷语音·别走继续：不要走啦，再玩一下下嘛 |
+| `praise.mp3` | 快捷语音·夸对手：哇，这手牌打得超厉害的啦 |
+| `grab.mp3` | 快捷语音·抢地主：这个地主我来当，可以吗 |
+| `pass.mp3` | 快捷语音/不要：不要，过 |
+| `cantbeat.mp3` | 快捷语音/要不起：要不起啦，真的没办法 |
+| `bomb.mp3` | 炸弹：炸弹！吓到了吧 |
+| `rocket.mp3` | 王炸：王炸！看你怎么办啦 |
+| `stable.mp3` | 快捷语音·稳了：这局稳了啦，安啦 |
+| `thanks.mp3` | 快捷语音·承让/胜利：承让承让，谢谢你喔 |
+| `again.mp3` | 快捷语音·再来一局/失败：再来一局啦，超好玩的 |
+| `start.mp3` | 其他玩家成为地主时：地主已产生，开始出牌 |
+| `type_single.mp3` | 出牌播报：单张 |
+| `type_pair.mp3` | 出牌播报：对子 |
+| `type_trio.mp3` | 出牌播报：三张 |
+| `type_trio_single.mp3` | 出牌播报：三带一 |
+| `type_trio_pair.mp3` | 出牌播报：三带二 |
+| `type_straight.mp3` | 出牌播报：顺子 |
+| `type_straight_pair.mp3` | 出牌播报：连对 |
+| `type_plane.mp3` | 出牌播报：飞机 |
+| `type_plane_single.mp3` | 出牌播报：飞机带单 |
+| `type_plane_pair.mp3` | 出牌播报：飞机带对 |
+| `type_four_two_single.mp3` | 出牌播报：四带二 |
+| `type_four_two_pair.mp3` | 出牌播报：四带两对 |
+
+## 台湾女声（taiwan_female）
+
+目录：`voice-raw/taiwan_female/`
+
+| 文件名 | 使用场景/台词 |
+| --- | --- |
+| `sample.mp3` | 角色试听（选择角色时播放）：唉哟，这手牌打得也太好了吧 |
+| `hurry.mp3` | 快捷语音·催快点：快一点啦，等你等到花儿都谢了耶 |
+| `fight.mp3` | 快捷语音·别走继续：不要走啦，再陪人家玩一下嘛 |
+| `praise.mp3` | 快捷语音·夸对手：哇塞，这手牌打得也太好了吧 |
+| `grab.mp3` | 快捷语音·抢地主：地主换我来当，好不好嘛 |
+| `pass.mp3` | 快捷语音/不要：不要，过喔 |
+| `cantbeat.mp3` | 快捷语音/要不起：要不起啦，人家真的没办法 |
+| `bomb.mp3` | 炸弹：炸弹！有没有吓到你 |
+| `rocket.mp3` | 王炸：王炸！看你还有什么招 |
+| `stable.mp3` | 快捷语音·稳了：这局稳稳的啦，放心 |
+| `thanks.mp3` | 快捷语音·承让/胜利：承让承让，谢谢你的啦 |
+| `again.mp3` | 快捷语音·再来一局/失败：再来一局嘛，很好玩耶 |
+| `start.mp3` | 其他玩家成为地主时：地主已产生，开始出牌 |
+| `type_single.mp3` | 出牌播报：单张 |
+| `type_pair.mp3` | 出牌播报：对子 |
+| `type_trio.mp3` | 出牌播报：三张 |
+| `type_trio_single.mp3` | 出牌播报：三带一 |
+| `type_trio_pair.mp3` | 出牌播报：三带二 |
+| `type_straight.mp3` | 出牌播报：顺子 |
+| `type_straight_pair.mp3` | 出牌播报：连对 |
+| `type_plane.mp3` | 出牌播报：飞机 |
+| `type_plane_single.mp3` | 出牌播报：飞机带单 |
+| `type_plane_pair.mp3` | 出牌播报：飞机带对 |
+| `type_four_two_single.mp3` | 出牌播报：四带二 |
+| `type_four_two_pair.mp3` | 出牌播报：四带两对 |

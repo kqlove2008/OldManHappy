@@ -1,3 +1,4 @@
+import { botProfileFor } from './bot-profile.js';
 // 台球室：6 个大厅 × 4 张台球桌 × 2 个座位（简化中式八球）。
 // 服务端权威物理结算，客户端用同一套共享物理做击球动画。
 import { DEFAULT_AVATAR, resolveAvatar } from '../public/shared/avatars.js';
@@ -18,7 +19,7 @@ const TURN_MS = 45000;
 const BOT_DELAY_MS = 950;
 const END_RESET_MS = 8000;
 const BOT_NAMES = ['球友·老周', '球友·阿宁', '球友·大勇', '球友·小梅'];
-const BOT_AVATARS = ['boy_sunny', 'girl_pink', 'boy_chill', 'girl_blue'];
+const BOT_AVATARS = ['boy_sunny', 'girl_pink', 'boy_beanie', 'girl_arts', 'boy_chill', 'girl_punk', 'boy_uncle'];
 const GROUP_NAME = ['实色（1-7）', '花色（9-15）'];
 
 function remainingFor(balls, group) {
@@ -510,7 +511,7 @@ export function createBilliardsHub({
       seat,
       name,
       avatar: BOT_AVATARS[seat % BOT_AVATARS.length] || DEFAULT_AVATAR,
-      level: 1,
+      ...botProfileFor(name),
       isBot: true,
       ws: null,
       ready: true,

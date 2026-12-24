@@ -2789,15 +2789,11 @@ function onState(msg) {
   if (playSig && playSig !== lastPlaySig) {
     const type = msg.lastPlay.type;
     const actorSeat = msg.lastPlay.seat;
-    // 电脑出牌只保留轻量音效，不再每手都播音色/台词（之前电脑每出一手都很吵）
-    if (!seatIsBot(actorSeat)) {
-      audio.playSfx('play', type);
-      const actorChar = charOf(actorSeat);
-      if (type === 'bomb' || type === 'rocket') voice.playLine(actorChar, type);
-      else voice.playLine(actorChar, `type_${type}`);
-    } else {
-      audio.playSfx('play', type);
-    }
+    // 保留出牌/不要的语音播报（电脑也播）；电脑的地主开场、闲聊、快捷语音等“废话”一律不播
+    audio.playSfx('play', type);
+    const actorChar = charOf(actorSeat);
+    if (type === 'bomb' || type === 'rocket') voice.playLine(actorChar, type);
+    else voice.playLine(actorChar, `type_${type}`);
     if (scene3d) scene3d.pulse(type);
   }
   lastPlaySig = playSig;
@@ -2818,8 +2814,8 @@ function onState(msg) {
   const newPassSeat = passSeats.find((seat) => !lastPassSeats.has(seat));
   if (passSeats.length > lastPassSeats.size && newPassSeat !== undefined) {
     audio.playSfx('pass');
-    // 电脑“不要”保持安静，真人不要才播报
-    if (!seatIsBot(newPassSeat)) voice.playLine(charOf(newPassSeat), 'pass');
+    // 出牌 / 不要 是牌局核心语音：电脑与真人都保留
+    voice.playLine(charOf(newPassSeat), 'pass');
   }
   lastPassSeats = new Set(passSeats);
 
@@ -3091,7 +3087,7 @@ function initDdz3dScene() {
   if (!window.WebGLRenderingContext) return null;
   const canvas = $('ddzScene');
   if (!canvas) return null;
-  scene3dPromise = import('./ddz3d.js?v=108')
+  scene3dPromise = import('./ddz3d.js?v=109')
     .then(({ DdzScene3D }) => {
       const instance = new DdzScene3D(canvas, {
         onFail: (reason) => fallbackDdz3d(reason)
