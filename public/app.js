@@ -891,6 +891,7 @@ function sendBinary(buf) {
 
 function showVoice(msg) {
   if (!state) return;
+  if ((state.players || []).find((p) => p.seat === msg.seat)?.isBot) return;
   const existing = activeVoices.get(msg.seat);
   if (existing && existing.timer) clearTimeout(existing.timer);
   const entry = { text: msg.text };
@@ -2783,16 +2784,19 @@ function onState(msg) {
   }
   lastHandSig = handSig;
 
+  const seatIsBot = (seat) => !!(msg.players || []).find((p) => p.seat === seat)?.isBot;
   const playSig = msg.lastPlay ? `${msg.lastPlay.seat}:${msg.lastPlay.cards.join(',')}` : '';
   if (playSig && playSig !== lastPlaySig) {
-    audio.playSfx('play', msg.lastPlay.type);
     const type = msg.lastPlay.type;
-    // 出牌播报：真人和电脑出牌都会报牌型（电脑只是不参与快捷语音/闲聊）
-    const actorChar = charOf(msg.lastPlay.seat);
-    if (type === 'bomb' || type === 'rocket') {
-      voice.playLine(actorChar, type);
+    const actorSeat = msg.lastPlay.seat;
+    // 电脑出牌只保留轻量音效，不再每手都播音色/台词（之前电脑每出一手都很吵）
+    if (!seatIsBot(actorSeat)) {
+      audio.playSfx('play', type);
+      const actorChar = charOf(actorSeat);
+      if (type === 'bomb' || type === 'rocket') voice.playLine(actorChar, type);
+      else voice.playLine(actorChar, `type_${type}`);
     } else {
-      voice.playLine(actorChar, `type_${type}`);
+      audio.playSfx('play', type);
     }
     if (scene3d) scene3d.pulse(type);
   }
@@ -2801,7 +2805,7 @@ function onState(msg) {
   if (msg.landlord != null && (!prev || prev.landlord == null)) {
     if (msg.landlord === msg.you) {
       voice.playLine(myCharacterId(), 'grab');
-    } else {
+    } else if (!seatIsBot(msg.landlord)) {
       voice.playLine(charOf(msg.landlord), 'start');
     }
     if (scene3d) scene3d.pulse('bid');
@@ -2814,7 +2818,8 @@ function onState(msg) {
   const newPassSeat = passSeats.find((seat) => !lastPassSeats.has(seat));
   if (passSeats.length > lastPassSeats.size && newPassSeat !== undefined) {
     audio.playSfx('pass');
-    voice.playLine(charOf(newPassSeat), 'pass');
+    // 电脑“不要”保持安静，真人不要才播报
+    if (!seatIsBot(newPassSeat)) voice.playLine(charOf(newPassSeat), 'pass');
   }
   lastPassSeats = new Set(passSeats);
 
@@ -3086,7 +3091,7 @@ function initDdz3dScene() {
   if (!window.WebGLRenderingContext) return null;
   const canvas = $('ddzScene');
   if (!canvas) return null;
-  scene3dPromise = import('./ddz3d.js?v=107')
+  scene3dPromise = import('./ddz3d.js?v=108')
     .then(({ DdzScene3D }) => {
       const instance = new DdzScene3D(canvas, {
         onFail: (reason) => fallbackDdz3d(reason)
