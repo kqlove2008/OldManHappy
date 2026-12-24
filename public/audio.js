@@ -1,6 +1,7 @@
 // 背景音乐使用本地 MP3：
 // - 大厅 / 匹配界面：audio/pm01.mp3
-// - 对局中：audio/pm02.mp3
+// - 斗地主等对局中：audio/pm02.mp3
+// - 新增四游戏专属配乐：象棋 audio/xq.mp3、五子棋 audio/gm.mp3、围棋 audio/go.mp3、梭哈 audio/sh.mp3
 // 通过 Web Audio 的 MediaElementSource + GainNode 做交叉淡入淡出、
 // 静音、语音播报时自动压低；音效仍为实时合成，无额外音频文件。
 
@@ -8,8 +9,14 @@ const STORAGE_KEY = 'ddz:audio';
 
 const TRACK_SRC = {
   lobby: 'audio/pm01.mp3',
-  game: 'audio/pm02.mp3'
+  game: 'audio/pm02.mp3',
+  xq: 'audio/xq.mp3',
+  gm: 'audio/gm.mp3',
+  go: 'audio/go.mp3',
+  sh: 'audio/sh.mp3'
 };
+const TRACK_NAMES = Object.keys(TRACK_SRC);
+const TRACK_LEVEL = { lobby: 1, game: 1, xq: 0.95, gm: 0.9, go: 0.9, sh: 0.95 };
 
 const BASE_VOLUME = 0.4;
 const FADE_STEP = 0.025;
@@ -26,10 +33,11 @@ class AudioEngine {
     this.ducked = false;
     this.duckUntil = 0;
     this.scene = 'lobby';
-    this.levels = { lobby: 0, game: 0 };
-    this.gains = { lobby: null, game: null };
+    this.levels = Object.fromEntries(TRACK_NAMES.map((n) => [n, 0]));
+    this.gains = Object.fromEntries(TRACK_NAMES.map((n) => [n, null]));
     this.tracks = {};
-    this.starting = { lobby: false, game: false };
+    this.starting = Object.fromEntries(TRACK_NAMES.map((n) => [n, false]));
+    this.failing = {};
     this.playing = false;
     this.tickTimer = null;
     this.noiseBuf = null;
@@ -174,7 +182,7 @@ class AudioEngine {
   }
 
   setScene(scene) {
-    if (scene !== 'lobby' && scene !== 'game') return;
+    if (!TRACK_SRC[scene]) return;
     this.scene = scene;
     if (this.enabled && this.started && !this.hidden) this.ensureTick();
   }
@@ -229,10 +237,10 @@ class AudioEngine {
     const base = this.enabled && this.started && !this.hidden ? BASE_VOLUME : 0;
     const targetVolume = base * (this.ducked ? 0.3 : 1);
 
-    for (const name of ['lobby', 'game']) {
+    for (const name of TRACK_NAMES) {
       const el = this.tracks[name];
       if (!el) continue;
-      const target = this.scene === name ? targetVolume : 0;
+      const target = this.scene === name ? targetVolume * (TRACK_LEVEL[name] ?? 1) : 0;
       let level = this.levels[name];
       if (target > level) level = Math.min(target, level + FADE_STEP);
       else if (target < level) level = Math.max(target, level - FADE_STEP);
@@ -333,7 +341,7 @@ class AudioEngine {
     if (this.hidden) {
       this.stopTick();
       for (const el of Object.values(this.tracks)) el.pause();
-      for (const name of ['lobby', 'game']) {
+      for (const name of TRACK_NAMES) {
         this.levels[name] = 0;
         const gain = this.gains[name];
         if (gain) gain.gain.value = 0;
@@ -540,6 +548,81 @@ class AudioEngine {
         this.tone(t, 225, { dur: 0.055, vol: 0.085, type: 'sine', bus });
         this.noise(t + 0.15, 0.032, 0.2, 1650, bus);
         this.tone(t + 0.15, 200, { dur: 0.055, vol: 0.075, type: 'sine', bus });
+        break;
+      // 象棋：木子落盘 / 吃子 / 将军 / 胜局
+      case 'xq_move':
+        this.noise(t, 0.03, 0.3, 1500, bus);
+        this.tone(t, 62, { dur: 0.055, vol: 0.14, type: 'triangle', bus });
+        this.tone(t + 0.012, 81, { dur: 0.06, vol: 0.06, type: 'sine', bus });
+        this.tone(t + 0.02, 43, { dur: 0.09, vol: 0.07, type: 'sine', bus });
+        break;
+      case 'xq_capture':
+        this.noise(t, 0.045, 0.42, 1900, bus);
+        this.tone(t, 52, { dur: 0.07, vol: 0.16, type: 'triangle', bus });
+        this.tone(t + 0.015, 40, { dur: 0.16, vol: 0.12, type: 'sine', bus });
+        this.noise(t + 0.05, 0.16, 0.13, 700, bus);
+        this.tone(t + 0.07, 74, { dur: 0.2, vol: 0.06, type: 'triangle', bus });
+        this.tone(t + 0.07, 81, { dur: 0.26, vol: 0.05, type: 'sine', bus });
+        break;
+      case 'xq_check':
+        this.tone(t, 45, { dur: 0.55, vol: 0.16, type: 'sine', bus });
+        this.tone(t, 52, { dur: 0.42, vol: 0.1, type: 'triangle', bus });
+        this.tone(t + 0.015, 64, { dur: 0.3, vol: 0.06, type: 'triangle', bus });
+        this.noise(t, 0.04, 0.2, 2400, bus);
+        this.tone(t + 0.2, 76, { dur: 0.32, vol: 0.075, type: 'triangle', bus });
+        this.tone(t + 0.32, 76, { dur: 0.32, vol: 0.05, type: 'triangle', bus });
+        break;
+      case 'xq_win':
+        this.tone(t, 43, { dur: 0.95, vol: 0.17, type: 'sine', bus });
+        this.tone(t, 50, { dur: 0.75, vol: 0.1, type: 'triangle', bus });
+        this.noise(t, 0.08, 0.22, 800, bus);
+        [62, 65, 69, 72, 74, 77, 81].forEach((m, i) =>
+          this.tone(t + 0.08 + i * 0.085, m, { dur: 0.55, vol: 0.085, type: 'triangle', bus })
+        );
+        break;
+      case 'xq_lose':
+        this.tone(t, 45, { dur: 0.8, vol: 0.13, type: 'sine', bus });
+        this.tone(t + 0.12, 43, { dur: 0.9, vol: 0.11, type: 'sine', bus });
+        [69, 67, 65, 62].forEach((m, i) =>
+          this.tone(t + 0.1 + i * 0.17, m, { dur: 0.5, vol: 0.07, type: 'triangle', bus })
+        );
+        break;
+      // 五子棋 / 围棋：落子 / 提子
+      case 'stone':
+        this.noise(t, 0.022, 0.36, 3200, bus);
+        this.tone(t, 86, { dur: 0.035, vol: 0.1, type: 'triangle', bus });
+        this.tone(t, 60, { dur: 0.05, vol: 0.1, type: 'sine', bus });
+        break;
+      case 'stone_capture':
+        this.noise(t, 0.03, 0.32, 2600, bus);
+        this.tone(t, 86, { dur: 0.04, vol: 0.09, type: 'triangle', bus });
+        this.tone(t + 0.05, 45, { dur: 0.2, vol: 0.1, type: 'sine', bus });
+        for (let i = 0; i < 4; i++) {
+          const tt = t + 0.08 + i * 0.04;
+          this.noise(tt, 0.025, 0.17, 3600 - i * 260, bus);
+          this.tone(tt, 88 - i * 3, { dur: 0.032, vol: 0.055, type: 'triangle', bus });
+        }
+        break;
+      // 梭哈：筹码 / 全下 / 发牌
+      case 'chip':
+        this.noise(t, 0.02, 0.24, 4200, bus);
+        this.tone(t, 96, { dur: 0.05, vol: 0.06, type: 'sine', bus });
+        this.tone(t + 0.035, 103, { dur: 0.07, vol: 0.05, type: 'triangle', bus });
+        this.noise(t + 0.06, 0.03, 0.16, 3000, bus);
+        break;
+      case 'allin':
+        this.noise(t, 0.08, 0.3, 900, bus);
+        this.tone(t, 43, { dur: 0.22, vol: 0.16, type: 'sine', bus });
+        for (let i = 0; i < 6; i++) {
+          const tt = t + 0.045 + i * 0.042;
+          this.noise(tt, 0.022, 0.2, 4300 - i * 180, bus);
+          this.tone(tt, 98 - i * 2, { dur: 0.04, vol: 0.05, type: 'triangle', bus });
+        }
+        break;
+      case 'card':
+        this.noise(t, 0.035, 0.3, 2600, bus);
+        this.noise(t + 0.03, 0.05, 0.14, 1400, bus);
+        this.tone(t + 0.01, 84, { dur: 0.03, vol: 0.05, type: 'triangle', bus });
         break;
       default:
         break;

@@ -2,8 +2,9 @@
 // 一个通用房间组件按 key 切换，复用大厅列表、等待面板与对局界面；
 // 规则纯函数来自 shared/extra-rules.js（与后端共用），棋盘用 Canvas 2D 绘制。
 import { avatarImgTag } from './shared/avatars.js';
+import { audio } from './audio.js?v=113';
 import {
-  xqIndex, xqPieceChar, xqPieceSide, xqMovesFrom,
+  xqIndex, xqPieceChar, xqPieceSide, xqMovesFrom, xqInCheck,
   gmIndex,
   goIndex, goTryMove,
   SH_SUITS, SH_RANK_LABELS, shCardRank, shCardSuit
@@ -147,6 +148,8 @@ export function createExtraRoom({ send, toast, haptics, isLoggedIn, needLogin } 
   let hall3d = null;
   let hall3dPromise = null;
   let hall3dFailed = false;
+  // 对局音效去重标记（按最近一次落子/动作/阶段，避免重复快照重复响）
+  const sfxMark = { xq: '', gm: '', go: '', sh: '', board: -1, xqPieces: -1 };
 
   const cfg = () => EXTRA_GAMES[key] || EXTRA_GAMES.xq;
   const me = () => (tableState ? tableState.players.find((p) => p.seat === tableState.you) : null);
@@ -175,6 +178,117 @@ export function createExtraRoom({ send, toast, haptics, isLoggedIn, needLogin } 
   }
   function listTablesForHall(arr) {
     return (arr || []).filter((t) => (t.hallId || 1) === hallNo);
+  }
+
+  /* =====================================================================
+     音效：开局 / 落子 / 吃子 / 将军 / 下注 / 结算
+     ===================================================================== */
+  function sfx(name) {
+    try { audio.playSfx(name); } catch {}
+  }
+  function resetSfxMark() {
+    sfxMark.xq = '';
+    sfxMark.gm = '';
+    sfxMark.go = '';
+    sfxMark.sh = '';
+    sfxMark.board = -1;
+    sfxMark.xqPieces = -1;
+  }
+  function pieceCount(board) {
+    let n = 0;
+    if (Array.isArray(board)) for (const p of board) if (p && p !== '.' && p !== 0) n++;
+    return n;
+  }
+  function playStateSfx(prev, msg) {
+    if (!msg || !key) return;
+    const prevPhase = prev ? prev.phase : null;
+    const st = msg;
+    // 新的一局开始
+    if (prevPhase !== 'playing' && st.phase === 'playing') {
+      if (key === 'sh') { sfx('card'); sfx('deal'); }
+      else { sfx('deal'); sfx('turn'); }
+    }
+    if (st.phase === 'playing' || st.phase === 'ended') {
+      const g = st.game;
+      if (key === 'xq' && g && Array.isArray(g.board)) {
+        const now = pieceCount(g.board);
+        const lm = g.lastMove;
+        if (lm && Number.isInteger(lm.from) && Number.isInteger(lm.to)) {
+          const sig = `${lm.seat}:${lm.from}>${lm.to}`;
+          if (sig !== sfxMark.xq) {
+            sfxMark.xq = sig;
+            const captured = sfxMark.xqPieces >= 0 && now < sfxMark.xqPieces;
+            const ended = st.phase === 'ended';
+            sfx(captured ? 'xq_capture' : 'xq_move');
+            if (!ended) {
+              const oppCheck = xqInCheck(g.board, 1 - lm.seat);
+              const meCheck = st.you != null && xqInCheck(g.board, st.you);
+              if (oppCheck || meCheck) sfx('xq_check');
+            }
+          }
+        }
+        sfxMark.xqPieces = now;
+      } else if (key === 'gm' && g && Array.isArray(g.board)) {
+        const lm = g.lastMove;
+        if (lm && Number.isInteger(lm.x) && Number.isInteger(lm.y)) {
+          const sig = `${lm.seat}:${lm.x},${lm.y}`;
+          if (sig !== sfxMark.gm) {
+            sfxMark.gm = sig;
+            sfx('stone');
+          }
+        }
+      } else if (key === 'go' && g && Array.isArray(g.board)) {
+        const lm = g.lastMove;
+        if (lm) {
+          const sig = lm.pass ? `pass:${lm.seat}` : `mv:${lm.seat}:${lm.x},${lm.y}`;
+          if (sig !== sfxMark.go) {
+            sfxMark.go = sig;
+            if (lm.pass) sfx('pass');
+            else if (Array.isArray(lm.captured) && lm.captured.length) sfx('stone_capture');
+            else sfx('stone');
+          }
+        }
+      } else if (key === 'sh' && g) {
+        const act = g.lastAction || '';
+        if (act === '底注 50') {
+          if (sfxMark.sh !== 'ante') { sfxMark.sh = 'ante'; sfx('chip'); }
+        } else if (act) {
+          const sig = `${g.lastActionSeat}:${act}`;
+          if (sig !== sfxMark.sh) {
+            sfxMark.sh = sig;
+            if (act.includes('弃牌')) sfx('pass');
+            else if (act.includes('梭哈')) sfx('allin');
+            else if (act.includes('加注') || act.includes('跟注')) sfx('chip');
+            else if (act.includes('过牌')) sfx('pass');
+          }
+        }
+      }
+    }
+    // 终局音效
+    if (prevPhase !== 'ended' && st.phase === 'ended') {
+      const res = st.result || {};
+      const draw = res.winnerSeat == null;
+      const won = !draw && res.winnerSeat === st.you;
+      if (key === 'xq') {
+        sfx(draw ? 'turn' : won ? 'xq_win' : 'xq_lose');
+      } else if (key === 'sh') {
+        sfx('card');
+        sfx(draw ? 'pass' : won ? 'win' : 'lose');
+      } else {
+        if (draw) sfx('pass');
+        else if (won) { sfx('win'); sfx('stone_capture'); }
+        else sfx('lose');
+      }
+    }
+    // 轮到我了：轻提示音
+    if (
+      st.phase === 'playing' &&
+      prev && prev.phase === 'playing' &&
+      st.turn === st.you &&
+      prev.turn !== st.turn
+    ) {
+      setTimeout(() => { if (tableState && tableState.phase === 'playing') sfx('turn'); }, 170);
+    }
   }
 
   /* =====================================================================
@@ -207,6 +321,7 @@ export function createExtraRoom({ send, toast, haptics, isLoggedIn, needLogin } 
       needLogin?.();
       return;
     }
+    sfx('select');
     haptics?.tap?.();
     send?.({ t: key + 'Sit', tableId: data.tableId, seat: data.seat });
   }
@@ -348,6 +463,7 @@ export function createExtraRoom({ send, toast, haptics, isLoggedIn, needLogin } 
       needLogin?.();
       return;
     }
+    sfx('select');
     haptics?.tap?.();
     send?.({ t: key + 'Sit', tableId, seat });
   }
@@ -411,6 +527,7 @@ export function createExtraRoom({ send, toast, haptics, isLoggedIn, needLogin } 
     const btn = e.target.closest('button[data-seat]');
     const st = tableState;
     if (!btn || btn.disabled || !st || st.phase !== 'lobby') return;
+    sfx('select');
     haptics?.tap?.();
     send?.({ t: key + 'Sit', tableId: st.tableId, seat: Number(btn.dataset.seat) });
   }
@@ -1018,6 +1135,17 @@ export function createExtraRoom({ send, toast, haptics, isLoggedIn, needLogin } 
     const py = ((e.clientY - rect.top) / rect.height) * g.H;
     const cell = pointToCell(key, px, py, isFlip());
     if (!cell) return;
+    if (key === 'gm' && st.game.board[gmIndex(cell.x, cell.y)] !== 0) { toast('这里已经有棋子了', 1400); sfx('deselect'); return; }
+    if (key === 'go') {
+      const idx0 = goIndex(cell.x, cell.y);
+      if (st.game.board[idx0] !== 0) { toast('这里已经有棋子了', 1400); sfx('deselect'); return; }
+      const r0 = goTryMove(st.game.board, idx0, st.you + 1, st.game.ko);
+      if (!r0.ok) {
+        toast(r0.reason === 'ko' ? '打劫：不能立即提回这一手' : r0.reason === 'suicide' ? '禁入点：落子后无气' : '这里不能落子', 1700);
+        sfx('foul');
+        return;
+      }
+    }
     if (key === 'xq') {
       const idx = xqIndex(cell.x, cell.y);
       const board = st.game.board;
@@ -1029,12 +1157,15 @@ export function createExtraRoom({ send, toast, haptics, isLoggedIn, needLogin } 
         return;
       }
       if (p && p !== '.' && xqPieceSide(p) === mySide) {
-        selectedFrom = selectedFrom === idx ? null : idx;
+        const nextSel = selectedFrom === idx ? null : idx;
+        selectedFrom = nextSel;
         haptics?.tap?.();
+        sfx(nextSel == null ? 'deselect' : 'select');
         drawBoard();
         if (el.hint) el.hint.textContent = hintText(st);
       } else if (selectedFrom != null) {
         selectedFrom = null;
+        sfx('deselect');
         drawBoard();
         if (el.hint) el.hint.textContent = hintText(st);
       }
@@ -1090,6 +1221,7 @@ export function createExtraRoom({ send, toast, haptics, isLoggedIn, needLogin } 
     if (!EXTRA_GAMES[gameKey]) return;
     if (key !== gameKey) {
       clearPending();
+      resetSfxMark();
       key = gameKey;
       tableState = null;
       tables = [];
@@ -1145,11 +1277,14 @@ export function createExtraRoom({ send, toast, haptics, isLoggedIn, needLogin } 
     clearPending();
     if (msg.phase === 'playing' || msg.phase === 'ended') view = 'game';
     else if (!prev || prev.tableId !== msg.tableId || view !== 'hall') view = 'panel';
+    if (msg.phase === 'lobby') resetSfxMark();
+    playStateSfx(prev, msg);
     if (isOpen) renderAll();
   }
 
   function onLeft() {
     clearPending();
+    resetSfxMark();
     tableState = null;
     selectedFrom = null;
     hoverCell = null;
@@ -1170,6 +1305,7 @@ export function createExtraRoom({ send, toast, haptics, isLoggedIn, needLogin } 
     if (!Number.isInteger(h) || h === hallNo) return;
     hallNo = h;
     haptics?.tap?.();
+    sfx('click');
     renderTabs();
     sendList();
   });
@@ -1177,6 +1313,7 @@ export function createExtraRoom({ send, toast, haptics, isLoggedIn, needLogin } 
   el.panelBack?.addEventListener('click', () => {
     if (!tableState) return;
     haptics?.tap?.();
+    sfx('click');
     view = 'hall';
     renderAll();
     sendList();
@@ -1184,6 +1321,7 @@ export function createExtraRoom({ send, toast, haptics, isLoggedIn, needLogin } 
   el.myTable?.addEventListener('click', () => {
     if (!tableState || tableState.you == null) return;
     haptics?.tap?.();
+    sfx('click');
     view = tableState.phase === 'lobby' ? 'panel' : 'game';
     renderAll();
   });
@@ -1191,15 +1329,17 @@ export function createExtraRoom({ send, toast, haptics, isLoggedIn, needLogin } 
     const meP = me();
     if (!meP || !tableState || tableState.phase !== 'lobby') return;
     haptics?.tap?.();
+    sfx('click');
     send?.({ t: key + 'Ready', on: !meP.ready });
   });
   el.fillBtn?.addEventListener('click', () => {
     if (!tableState || tableState.phase !== 'lobby' || el.fillBtn.disabled) return;
     haptics?.tap?.();
+    sfx('click');
     send?.({ t: key + 'FillBots' });
   });
-  el.leaveBtn?.addEventListener('click', () => { haptics?.tap?.(); leave(); });
-  el.leaveGame?.addEventListener('click', () => { haptics?.tap?.(); leave(); });
+  el.leaveBtn?.addEventListener('click', () => { haptics?.tap?.(); sfx('click'); leave(); });
+  el.leaveGame?.addEventListener('click', () => { haptics?.tap?.(); sfx('click'); leave(); });
   el.actionArea?.addEventListener('click', onActionAreaClick);
   el.canvas?.addEventListener('click', onBoardClick);
   el.canvas?.addEventListener('pointermove', onBoardMove);

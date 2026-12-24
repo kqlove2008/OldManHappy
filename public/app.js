@@ -9,7 +9,7 @@
   cardRank,
   cardSuit
 } from './shared/rules.js?v=73';
-import { audio } from './audio.js?v=111';
+import { audio } from './audio.js?v=113';
 import { voice } from './voice.js?v=69';
 import { haptics } from './haptics.js';
 import { rtc } from './rtc.js?v=105';
@@ -41,7 +41,7 @@ import { createGongzhuRoom } from './gongzhu.js?v=101';
 import { createDoushouRoom } from './doushou.js?v=101';
 import { createBilliardsRoom } from './billiards.js?v=101';
 import { createFeixingRoom } from './feixing.js?v=101';
-import { createExtraRoom, EXTRA_GAMES } from './extra.js?v=112';
+import { createExtraRoom, EXTRA_GAMES } from './extra.js?v=113';
 
 const $ = (id) => document.getElementById(id);
 
@@ -1359,7 +1359,9 @@ function showExtraRoom(gameKey) {
   doushou?.close?.();
   billiards?.close?.();
   fx?.close?.();
-  audio.setScene('lobby');
+  // 新增四游戏各自使用专属配乐：象棋 xq / 五子棋 gm / 围棋 go / 梭哈 sh
+  audio.unlock();
+  audio.setScene(EXTRA_GAMES[gameKey] ? gameKey : 'lobby');
   audio.setTension(0);
   for (const v of activeVoices.values()) if (v.timer) clearTimeout(v.timer);
   activeVoices.clear();
