@@ -10,7 +10,7 @@
   cardSuit
 } from './shared/rules.js?v=73';
 import { audio } from './audio.js?v=114';
-import { voice } from './voice.js?v=69';
+import { voice } from './voice.js?v=119';
 import { haptics } from './haptics.js';
 import { rtc } from './rtc.js?v=105';
 import { VOICE_LINES } from './shared/voice-lines.js';

@@ -1,4 +1,4 @@
-# 角色录音台词清单（每角色 25 条）
+# 角色录音台词清单（每角色 29 条）
 
 > 当前 `public/audio/voices/` 下是 AI 占位配音（不是本人录音）。
 > 把真人录音按下面文件名放到 `voice-raw/<角色id>/<文件名>`，然后运行：
@@ -28,6 +28,10 @@ node tools/import-voices.mjs
 | `stable.mp3` | 快捷语音·稳了：这把稳了，妥妥的 |
 | `thanks.mp3` | 快捷语音·承让/胜利：承让承让，客气啥 |
 | `again.mp3` | 快捷语音·再来一局/失败：再来一把，整就完了 |
+| `roast_praise.mp3` | 快捷语音·夸赞（粗口）：我操！你这牌打的太牛逼了 |
+| `roast_pass.mp3` | 快捷语音·不要/过（粗口）：操他妈，不要，过！ |
+| `roast_cantbeat.mp3` | 快捷语音·管不住（粗口）：我了个操，管不住 |
+| `roast_bomb.mp3` | 快捷语音·炸炸炸（粗口）：我尼玛，炸炸炸！ |
 | `start.mp3` | 其他玩家成为地主时：地主已产生，开始出牌 |
 | `type_single.mp3` | 出牌播报：单张 |
 | `type_pair.mp3` | 出牌播报：对子 |
@@ -60,6 +64,10 @@ node tools/import-voices.mjs
 | `stable.mp3` | 快捷语音·稳了：这局稳当的，放心吧 |
 | `thanks.mp3` | 快捷语音·承让/胜利：承让啦，谢谢啊 |
 | `again.mp3` | 快捷语音·再来一局/失败：再来一局，接着乐呵 |
+| `roast_praise.mp3` | 快捷语音·夸赞（粗口）：我操！你这牌打的太牛逼了 |
+| `roast_pass.mp3` | 快捷语音·不要/过（粗口）：操他妈，不要，过！ |
+| `roast_cantbeat.mp3` | 快捷语音·管不住（粗口）：我了个操，管不住 |
+| `roast_bomb.mp3` | 快捷语音·炸炸炸（粗口）：我尼玛，炸炸炸！ |
 | `start.mp3` | 其他玩家成为地主时：地主已产生，开始出牌 |
 | `type_single.mp3` | 出牌播报：单张 |
 | `type_pair.mp3` | 出牌播报：对子 |
@@ -92,6 +100,10 @@ node tools/import-voices.mjs
 | `stable.mp3` | 快捷语音·稳了：介把稳了，您了放心 |
 | `thanks.mp3` | 快捷语音·承让/胜利：承让承让，您了客气 |
 | `again.mp3` | 快捷语音·再来一局/失败：再来一把，乐呵乐呵 |
+| `roast_praise.mp3` | 快捷语音·夸赞（粗口）：我操！你这牌打的太牛逼了 |
+| `roast_pass.mp3` | 快捷语音·不要/过（粗口）：操他妈，不要，过！ |
+| `roast_cantbeat.mp3` | 快捷语音·管不住（粗口）：我了个操，管不住 |
+| `roast_bomb.mp3` | 快捷语音·炸炸炸（粗口）：我尼玛，炸炸炸！ |
 | `start.mp3` | 其他玩家成为地主时：地主已产生，开始出牌 |
 | `type_single.mp3` | 出牌播报：单张 |
 | `type_pair.mp3` | 出牌播报：对子 |
@@ -124,6 +136,10 @@ node tools/import-voices.mjs
 | `stable.mp3` | 快捷语音·稳了：介局稳稳的，放心吧 |
 | `thanks.mp3` | 快捷语音·承让/胜利：承让承让，谢谢您嘞 |
 | `again.mp3` | 快捷语音·再来一局/失败：再来一把呗，多哏儿啊 |
+| `roast_praise.mp3` | 快捷语音·夸赞（粗口）：我操！你这牌打的太牛逼了 |
+| `roast_pass.mp3` | 快捷语音·不要/过（粗口）：操他妈，不要，过！ |
+| `roast_cantbeat.mp3` | 快捷语音·管不住（粗口）：我了个操，管不住 |
+| `roast_bomb.mp3` | 快捷语音·炸炸炸（粗口）：我尼玛，炸炸炸！ |
 | `start.mp3` | 其他玩家成为地主时：地主已产生，开始出牌 |
 | `type_single.mp3` | 出牌播报：单张 |
 | `type_pair.mp3` | 出牌播报：对子 |
@@ -156,6 +172,10 @@ node tools/import-voices.mjs
 | `stable.mp3` | 快捷语音·稳了：这局稳了，木问题 |
 | `thanks.mp3` | 快捷语音·承让/胜利：承让承让，好说好说 |
 | `again.mp3` | 快捷语音·再来一局/失败：再来一局，杠赛来 |
+| `roast_praise.mp3` | 快捷语音·夸赞（粗口）：我操！你这牌打的太牛逼了 |
+| `roast_pass.mp3` | 快捷语音·不要/过（粗口）：操他妈，不要，过！ |
+| `roast_cantbeat.mp3` | 快捷语音·管不住（粗口）：我了个操，管不住 |
+| `roast_bomb.mp3` | 快捷语音·炸炸炸（粗口）：我尼玛，炸炸炸！ |
 | `start.mp3` | 其他玩家成为地主时：地主已产生，开始出牌 |
 | `type_single.mp3` | 出牌播报：单张 |
 | `type_pair.mp3` | 出牌播报：对子 |
@@ -188,6 +208,10 @@ node tools/import-voices.mjs
 | `stable.mp3` | 快捷语音·稳了：这局稳了，甭担心 |
 | `thanks.mp3` | 快捷语音·承让/胜利：承让啦，甭客气 |
 | `again.mp3` | 快捷语音·再来一局/失败：再来一把，多耍会儿 |
+| `roast_praise.mp3` | 快捷语音·夸赞（粗口）：我操！你这牌打的太牛逼了 |
+| `roast_pass.mp3` | 快捷语音·不要/过（粗口）：操他妈，不要，过！ |
+| `roast_cantbeat.mp3` | 快捷语音·管不住（粗口）：我了个操，管不住 |
+| `roast_bomb.mp3` | 快捷语音·炸炸炸（粗口）：我尼玛，炸炸炸！ |
 | `start.mp3` | 其他玩家成为地主时：地主已产生，开始出牌 |
 | `type_single.mp3` | 出牌播报：单张 |
 | `type_pair.mp3` | 出牌播报：对子 |
@@ -220,6 +244,10 @@ node tools/import-voices.mjs
 | `stable.mp3` | 快捷语音·稳了：这局稳咧，放心吧 |
 | `thanks.mp3` | 快捷语音·承让/胜利：承让承让，别客气 |
 | `again.mp3` | 快捷语音·再来一局/失败：再来一局，接着玩儿 |
+| `roast_praise.mp3` | 快捷语音·夸赞（粗口）：我操！你这牌打的太牛逼了 |
+| `roast_pass.mp3` | 快捷语音·不要/过（粗口）：操他妈，不要，过！ |
+| `roast_cantbeat.mp3` | 快捷语音·管不住（粗口）：我了个操，管不住 |
+| `roast_bomb.mp3` | 快捷语音·炸炸炸（粗口）：我尼玛，炸炸炸！ |
 | `start.mp3` | 其他玩家成为地主时：地主已产生，开始出牌 |
 | `type_single.mp3` | 出牌播报：单张 |
 | `type_pair.mp3` | 出牌播报：对子 |
@@ -252,6 +280,10 @@ node tools/import-voices.mjs
 | `stable.mp3` | 快捷语音·稳了：这局稳当咧 |
 | `thanks.mp3` | 快捷语音·承让/胜利：承让啦，谢谢 |
 | `again.mp3` | 快捷语音·再来一局/失败：再来一把呗，热闹 |
+| `roast_praise.mp3` | 快捷语音·夸赞（粗口）：我操！你这牌打的太牛逼了 |
+| `roast_pass.mp3` | 快捷语音·不要/过（粗口）：操他妈，不要，过！ |
+| `roast_cantbeat.mp3` | 快捷语音·管不住（粗口）：我了个操，管不住 |
+| `roast_bomb.mp3` | 快捷语音·炸炸炸（粗口）：我尼玛，炸炸炸！ |
 | `start.mp3` | 其他玩家成为地主时：地主已产生，开始出牌 |
 | `type_single.mp3` | 出牌播报：单张 |
 | `type_pair.mp3` | 出牌播报：对子 |
@@ -284,6 +316,10 @@ node tools/import-voices.mjs
 | `stable.mp3` | 快捷语音·稳了：这局稳了，没跑儿 |
 | `thanks.mp3` | 快捷语音·承让/胜利：承让承让，好说 |
 | `again.mp3` | 快捷语音·再来一局/失败：再来一把，忒过瘾 |
+| `roast_praise.mp3` | 快捷语音·夸赞（粗口）：我操！你这牌打的太牛逼了 |
+| `roast_pass.mp3` | 快捷语音·不要/过（粗口）：操他妈，不要，过！ |
+| `roast_cantbeat.mp3` | 快捷语音·管不住（粗口）：我了个操，管不住 |
+| `roast_bomb.mp3` | 快捷语音·炸炸炸（粗口）：我尼玛，炸炸炸！ |
 | `start.mp3` | 其他玩家成为地主时：地主已产生，开始出牌 |
 | `type_single.mp3` | 出牌播报：单张 |
 | `type_pair.mp3` | 出牌播报：对子 |
@@ -316,6 +352,10 @@ node tools/import-voices.mjs
 | `stable.mp3` | 快捷语音·稳了：这局稳稳的，甭怕 |
 | `thanks.mp3` | 快捷语音·承让/胜利：承让啦，客气啥 |
 | `again.mp3` | 快捷语音·再来一局/失败：再来一局，多好玩儿 |
+| `roast_praise.mp3` | 快捷语音·夸赞（粗口）：我操！你这牌打的太牛逼了 |
+| `roast_pass.mp3` | 快捷语音·不要/过（粗口）：操他妈，不要，过！ |
+| `roast_cantbeat.mp3` | 快捷语音·管不住（粗口）：我了个操，管不住 |
+| `roast_bomb.mp3` | 快捷语音·炸炸炸（粗口）：我尼玛，炸炸炸！ |
 | `start.mp3` | 其他玩家成为地主时：地主已产生，开始出牌 |
 | `type_single.mp3` | 出牌播报：单张 |
 | `type_pair.mp3` | 出牌播报：对子 |
@@ -348,6 +388,10 @@ node tools/import-voices.mjs
 | `stable.mp3` | 快捷语音·稳了：这局稳了，您就放宽心吧 |
 | `thanks.mp3` | 快捷语音·承让/胜利：承让承让，您客气了 |
 | `again.mp3` | 快捷语音·再来一局/失败：再来一把，咱接着玩儿 |
+| `roast_praise.mp3` | 快捷语音·夸赞（粗口）：我操！你这牌打的太牛逼了 |
+| `roast_pass.mp3` | 快捷语音·不要/过（粗口）：操他妈，不要，过！ |
+| `roast_cantbeat.mp3` | 快捷语音·管不住（粗口）：我了个操，管不住 |
+| `roast_bomb.mp3` | 快捷语音·炸炸炸（粗口）：我尼玛，炸炸炸！ |
 | `start.mp3` | 其他玩家成为地主时：地主已产生，开始出牌 |
 | `type_single.mp3` | 出牌播报：单张 |
 | `type_pair.mp3` | 出牌播报：对子 |
@@ -380,6 +424,10 @@ node tools/import-voices.mjs
 | `stable.mp3` | 快捷语音·稳了：这局稳了，您放心吧 |
 | `thanks.mp3` | 快捷语音·承让/胜利：承让啦，谢谢您嘞 |
 | `again.mp3` | 快捷语音·再来一局/失败：再来一局吧，多有意思呀 |
+| `roast_praise.mp3` | 快捷语音·夸赞（粗口）：我操！你这牌打的太牛逼了 |
+| `roast_pass.mp3` | 快捷语音·不要/过（粗口）：操他妈，不要，过！ |
+| `roast_cantbeat.mp3` | 快捷语音·管不住（粗口）：我了个操，管不住 |
+| `roast_bomb.mp3` | 快捷语音·炸炸炸（粗口）：我尼玛，炸炸炸！ |
 | `start.mp3` | 其他玩家成为地主时：地主已产生，开始出牌 |
 | `type_single.mp3` | 出牌播报：单张 |
 | `type_pair.mp3` | 出牌播报：对子 |
@@ -412,6 +460,10 @@ node tools/import-voices.mjs
 | `stable.mp3` | 快捷语音·稳了：这局稳咧，放一百个心 |
 | `thanks.mp3` | 快捷语音·承让/胜利：承让承让，客气啥哩 |
 | `again.mp3` | 快捷语音·再来一局/失败：再来一把，耍美咧 |
+| `roast_praise.mp3` | 快捷语音·夸赞（粗口）：我操！你这牌打的太牛逼了 |
+| `roast_pass.mp3` | 快捷语音·不要/过（粗口）：操他妈，不要，过！ |
+| `roast_cantbeat.mp3` | 快捷语音·管不住（粗口）：我了个操，管不住 |
+| `roast_bomb.mp3` | 快捷语音·炸炸炸（粗口）：我尼玛，炸炸炸！ |
 | `start.mp3` | 其他玩家成为地主时：地主已产生，开始出牌 |
 | `type_single.mp3` | 出牌播报：单张 |
 | `type_pair.mp3` | 出牌播报：对子 |
@@ -444,6 +496,10 @@ node tools/import-voices.mjs
 | `stable.mp3` | 快捷语音·稳了：这局稳当得很 |
 | `thanks.mp3` | 快捷语音·承让/胜利：承让咧，甭客气 |
 | `again.mp3` | 快捷语音·再来一局/失败：再来一把，热闹得很 |
+| `roast_praise.mp3` | 快捷语音·夸赞（粗口）：我操！你这牌打的太牛逼了 |
+| `roast_pass.mp3` | 快捷语音·不要/过（粗口）：操他妈，不要，过！ |
+| `roast_cantbeat.mp3` | 快捷语音·管不住（粗口）：我了个操，管不住 |
+| `roast_bomb.mp3` | 快捷语音·炸炸炸（粗口）：我尼玛，炸炸炸！ |
 | `start.mp3` | 其他玩家成为地主时：地主已产生，开始出牌 |
 | `type_single.mp3` | 出牌播报：单张 |
 | `type_pair.mp3` | 出牌播报：对子 |
@@ -476,6 +532,10 @@ node tools/import-voices.mjs
 | `stable.mp3` | 快捷语音·稳了：这把稳得很，莫慌 |
 | `thanks.mp3` | 快捷语音·承让/胜利：承让承让，莫客气 |
 | `again.mp3` | 快捷语音·再来一局/失败：再来一把，巴适 |
+| `roast_praise.mp3` | 快捷语音·夸赞（粗口）：我操！你这牌打的太牛逼了 |
+| `roast_pass.mp3` | 快捷语音·不要/过（粗口）：操他妈，不要，过！ |
+| `roast_cantbeat.mp3` | 快捷语音·管不住（粗口）：我了个操，管不住 |
+| `roast_bomb.mp3` | 快捷语音·炸炸炸（粗口）：我尼玛，炸炸炸！ |
 | `start.mp3` | 其他玩家成为地主时：地主已产生，开始出牌 |
 | `type_single.mp3` | 出牌播报：单张 |
 | `type_pair.mp3` | 出牌播报：对子 |
@@ -508,6 +568,10 @@ node tools/import-voices.mjs
 | `stable.mp3` | 快捷语音·稳了：这局稳当得板 |
 | `thanks.mp3` | 快捷语音·承让/胜利：承让咯，谢啦 |
 | `again.mp3` | 快捷语音·再来一局/失败：再来一局嘛，好耍 |
+| `roast_praise.mp3` | 快捷语音·夸赞（粗口）：我操！你这牌打的太牛逼了 |
+| `roast_pass.mp3` | 快捷语音·不要/过（粗口）：操他妈，不要，过！ |
+| `roast_cantbeat.mp3` | 快捷语音·管不住（粗口）：我了个操，管不住 |
+| `roast_bomb.mp3` | 快捷语音·炸炸炸（粗口）：我尼玛，炸炸炸！ |
 | `start.mp3` | 其他玩家成为地主时：地主已产生，开始出牌 |
 | `type_single.mp3` | 出牌播报：单张 |
 | `type_pair.mp3` | 出牌播报：对子 |
@@ -540,6 +604,10 @@ node tools/import-voices.mjs
 | `stable.mp3` | 快捷语音·稳了：呢铺稳阵，放心啦 |
 | `thanks.mp3` | 快捷语音·承让/胜利：承让晒，多谢 |
 | `again.mp3` | 快捷语音·再来一局/失败：再嚟一铺，好过瘾 |
+| `roast_praise.mp3` | 快捷语音·夸赞（粗口）：我操！你这牌打的太牛逼了 |
+| `roast_pass.mp3` | 快捷语音·不要/过（粗口）：操他妈，不要，过！ |
+| `roast_cantbeat.mp3` | 快捷语音·管不住（粗口）：我了个操，管不住 |
+| `roast_bomb.mp3` | 快捷语音·炸炸炸（粗口）：我尼玛，炸炸炸！ |
 | `start.mp3` | 其他玩家成为地主时：地主已产生，开始出牌 |
 | `type_single.mp3` | 出牌播报：单张 |
 | `type_pair.mp3` | 出牌播报：对子 |
@@ -572,6 +640,10 @@ node tools/import-voices.mjs
 | `stable.mp3` | 快捷语音·稳了：呢局好稳阵，唔使惊 |
 | `thanks.mp3` | 快捷语音·承让/胜利：承让啦，唔该晒 |
 | `again.mp3` | 快捷语音·再来一局/失败：再嚟一局啦，好开心 |
+| `roast_praise.mp3` | 快捷语音·夸赞（粗口）：我操！你这牌打的太牛逼了 |
+| `roast_pass.mp3` | 快捷语音·不要/过（粗口）：操他妈，不要，过！ |
+| `roast_cantbeat.mp3` | 快捷语音·管不住（粗口）：我了个操，管不住 |
+| `roast_bomb.mp3` | 快捷语音·炸炸炸（粗口）：我尼玛，炸炸炸！ |
 | `start.mp3` | 其他玩家成为地主时：地主已产生，开始出牌 |
 | `type_single.mp3` | 出牌播报：单张 |
 | `type_pair.mp3` | 出牌播报：对子 |
@@ -604,6 +676,10 @@ node tools/import-voices.mjs
 | `stable.mp3` | 快捷语音·稳了：这局稳了啦，安啦 |
 | `thanks.mp3` | 快捷语音·承让/胜利：承让承让，谢谢你喔 |
 | `again.mp3` | 快捷语音·再来一局/失败：再来一局啦，超好玩的 |
+| `roast_praise.mp3` | 快捷语音·夸赞（粗口）：我操！你这牌打的太牛逼了 |
+| `roast_pass.mp3` | 快捷语音·不要/过（粗口）：操他妈，不要，过！ |
+| `roast_cantbeat.mp3` | 快捷语音·管不住（粗口）：我了个操，管不住 |
+| `roast_bomb.mp3` | 快捷语音·炸炸炸（粗口）：我尼玛，炸炸炸！ |
 | `start.mp3` | 其他玩家成为地主时：地主已产生，开始出牌 |
 | `type_single.mp3` | 出牌播报：单张 |
 | `type_pair.mp3` | 出牌播报：对子 |
@@ -636,6 +712,442 @@ node tools/import-voices.mjs
 | `stable.mp3` | 快捷语音·稳了：这局稳稳的啦，放心 |
 | `thanks.mp3` | 快捷语音·承让/胜利：承让承让，谢谢你的啦 |
 | `again.mp3` | 快捷语音·再来一局/失败：再来一局嘛，很好玩耶 |
+| `roast_praise.mp3` | 快捷语音·夸赞（粗口）：我操！你这牌打的太牛逼了 |
+| `roast_pass.mp3` | 快捷语音·不要/过（粗口）：操他妈，不要，过！ |
+| `roast_cantbeat.mp3` | 快捷语音·管不住（粗口）：我了个操，管不住 |
+| `roast_bomb.mp3` | 快捷语音·炸炸炸（粗口）：我尼玛，炸炸炸！ |
+| `start.mp3` | 其他玩家成为地主时：地主已产生，开始出牌 |
+| `type_single.mp3` | 出牌播报：单张 |
+| `type_pair.mp3` | 出牌播报：对子 |
+| `type_trio.mp3` | 出牌播报：三张 |
+| `type_trio_single.mp3` | 出牌播报：三带一 |
+| `type_trio_pair.mp3` | 出牌播报：三带二 |
+| `type_straight.mp3` | 出牌播报：顺子 |
+| `type_straight_pair.mp3` | 出牌播报：连对 |
+| `type_plane.mp3` | 出牌播报：飞机 |
+| `type_plane_single.mp3` | 出牌播报：飞机带单 |
+| `type_plane_pair.mp3` | 出牌播报：飞机带对 |
+| `type_four_two_single.mp3` | 出牌播报：四带二 |
+| `type_four_two_pair.mp3` | 出牌播报：四带两对 |
+
+## 湖南男声（hunan_male）
+
+目录：`voice-raw/hunan_male/`
+
+| 文件名 | 使用场景/台词 |
+| --- | --- |
+| `sample.mp3` | 角色试听（选择角色时播放）：要得咯，这牌打得蛮傲 |
+| `hurry.mp3` | 快捷语音·催快点：快些子咯，我等到花儿都谢哒 |
+| `fight.mp3` | 快捷语音·别走继续：莫走咯，再搞两盘噻 |
+| `praise.mp3` | 快捷语音·夸对手：要得咯，你这牌打得蛮傲 |
+| `grab.mp3` | 快捷语音·抢地主：咯把地主我来做咯 |
+| `pass.mp3` | 快捷语音/不要：不要，过咯 |
+| `cantbeat.mp3` | 快捷语音/要不起：要不起咧，冇得办法 |
+| `bomb.mp3` | 炸弹：炸弹咧！怕啵 |
+| `rocket.mp3` | 王炸：王炸！看你何什接 |
+| `stable.mp3` | 快捷语音·稳了：咯局稳板哒，放心咯 |
+| `thanks.mp3` | 快捷语音·承让/胜利：承让咯，多谢哒 |
+| `again.mp3` | 快捷语音·再来一局/失败：再来一盘咯，韵味 |
+| `roast_praise.mp3` | 快捷语音·夸赞（粗口）：我操！你这牌打的太牛逼了 |
+| `roast_pass.mp3` | 快捷语音·不要/过（粗口）：操他妈，不要，过！ |
+| `roast_cantbeat.mp3` | 快捷语音·管不住（粗口）：我了个操，管不住 |
+| `roast_bomb.mp3` | 快捷语音·炸炸炸（粗口）：我尼玛，炸炸炸！ |
+| `start.mp3` | 其他玩家成为地主时：地主已产生，开始出牌 |
+| `type_single.mp3` | 出牌播报：单张 |
+| `type_pair.mp3` | 出牌播报：对子 |
+| `type_trio.mp3` | 出牌播报：三张 |
+| `type_trio_single.mp3` | 出牌播报：三带一 |
+| `type_trio_pair.mp3` | 出牌播报：三带二 |
+| `type_straight.mp3` | 出牌播报：顺子 |
+| `type_straight_pair.mp3` | 出牌播报：连对 |
+| `type_plane.mp3` | 出牌播报：飞机 |
+| `type_plane_single.mp3` | 出牌播报：飞机带单 |
+| `type_plane_pair.mp3` | 出牌播报：飞机带对 |
+| `type_four_two_single.mp3` | 出牌播报：四带二 |
+| `type_four_two_pair.mp3` | 出牌播报：四带两对 |
+
+## 湖南女声（hunan_female）
+
+目录：`voice-raw/hunan_female/`
+
+| 文件名 | 使用场景/台词 |
+| --- | --- |
+| `sample.mp3` | 角色试听（选择角色时播放）：韵味咧，这牌打得蛮灵泛 |
+| `hurry.mp3` | 快捷语音·催快点：快点子咯，莫磨磨蹭蹭哒 |
+| `fight.mp3` | 快捷语音·别走继续：莫走嘛，再玩一盘啰 |
+| `praise.mp3` | 快捷语音·夸对手：哟，你这牌打得蛮灵泛咧 |
+| `grab.mp3` | 快捷语音·抢地主：咯个地主我来当，要得啵 |
+| `pass.mp3` | 快捷语音/不要：不要，过啰 |
+| `cantbeat.mp3` | 快捷语音/要不起：要不起咧，真的冇得法 |
+| `bomb.mp3` | 炸弹：炸弹咧！吓哒啵 |
+| `rocket.mp3` | 王炸：王炸！看你哦改接 |
+| `stable.mp3` | 快捷语音·稳了：咯盘稳当得很，莫急 |
+| `thanks.mp3` | 快捷语音·承让/胜利：承让承让，客气啥啰 |
+| `again.mp3` | 快捷语音·再来一局/失败：再来一把啰，几多韵味 |
+| `roast_praise.mp3` | 快捷语音·夸赞（粗口）：我操！你这牌打的太牛逼了 |
+| `roast_pass.mp3` | 快捷语音·不要/过（粗口）：操他妈，不要，过！ |
+| `roast_cantbeat.mp3` | 快捷语音·管不住（粗口）：我了个操，管不住 |
+| `roast_bomb.mp3` | 快捷语音·炸炸炸（粗口）：我尼玛，炸炸炸！ |
+| `start.mp3` | 其他玩家成为地主时：地主已产生，开始出牌 |
+| `type_single.mp3` | 出牌播报：单张 |
+| `type_pair.mp3` | 出牌播报：对子 |
+| `type_trio.mp3` | 出牌播报：三张 |
+| `type_trio_single.mp3` | 出牌播报：三带一 |
+| `type_trio_pair.mp3` | 出牌播报：三带二 |
+| `type_straight.mp3` | 出牌播报：顺子 |
+| `type_straight_pair.mp3` | 出牌播报：连对 |
+| `type_plane.mp3` | 出牌播报：飞机 |
+| `type_plane_single.mp3` | 出牌播报：飞机带单 |
+| `type_plane_pair.mp3` | 出牌播报：飞机带对 |
+| `type_four_two_single.mp3` | 出牌播报：四带二 |
+| `type_four_two_pair.mp3` | 出牌播报：四带两对 |
+
+## 江西男声（jiangxi_male）
+
+目录：`voice-raw/jiangxi_male/`
+
+| 文件名 | 使用场景/台词 |
+| --- | --- |
+| `sample.mp3` | 角色试听（选择角色时播放）：恰噶，这牌打得蛮好 |
+| `hurry.mp3` | 快捷语音·催快点：快些子咯，我等到花儿都谢啰 |
+| `fight.mp3` | 快捷语音·别走继续：莫走得咯，再打两把啰 |
+| `praise.mp3` | 快捷语音·夸对手：恰噶！你个牌打得蛮好 |
+| `grab.mp3` | 快捷语音·抢地主：咯个地主我来当啰 |
+| `pass.mp3` | 快捷语音/不要：不要，过啰 |
+| `cantbeat.mp3` | 快捷语音/要不起：要不起哦，冇得法子 |
+| `bomb.mp3` | 炸弹：炸弹咯！吓到冇 |
+| `rocket.mp3` | 王炸：王炸！看你还接得啵 |
+| `stable.mp3` | 快捷语音·稳了：咯把稳得狠，莫慌 |
+| `thanks.mp3` | 快捷语音·承让/胜利：承让啰，多谢咯 |
+| `again.mp3` | 快捷语音·再来一局/失败：再来一把咯，几多好耍 |
+| `roast_praise.mp3` | 快捷语音·夸赞（粗口）：我操！你这牌打的太牛逼了 |
+| `roast_pass.mp3` | 快捷语音·不要/过（粗口）：操他妈，不要，过！ |
+| `roast_cantbeat.mp3` | 快捷语音·管不住（粗口）：我了个操，管不住 |
+| `roast_bomb.mp3` | 快捷语音·炸炸炸（粗口）：我尼玛，炸炸炸！ |
+| `start.mp3` | 其他玩家成为地主时：地主已产生，开始出牌 |
+| `type_single.mp3` | 出牌播报：单张 |
+| `type_pair.mp3` | 出牌播报：对子 |
+| `type_trio.mp3` | 出牌播报：三张 |
+| `type_trio_single.mp3` | 出牌播报：三带一 |
+| `type_trio_pair.mp3` | 出牌播报：三带二 |
+| `type_straight.mp3` | 出牌播报：顺子 |
+| `type_straight_pair.mp3` | 出牌播报：连对 |
+| `type_plane.mp3` | 出牌播报：飞机 |
+| `type_plane_single.mp3` | 出牌播报：飞机带单 |
+| `type_plane_pair.mp3` | 出牌播报：飞机带对 |
+| `type_four_two_single.mp3` | 出牌播报：四带二 |
+| `type_four_two_pair.mp3` | 出牌播报：四带两对 |
+
+## 江西女声（jiangxi_female）
+
+目录：`voice-raw/jiangxi_female/`
+
+| 文件名 | 使用场景/台词 |
+| --- | --- |
+| `sample.mp3` | 角色试听（选择角色时播放）：蛮俏皮咧，这牌打得真好 |
+| `hurry.mp3` | 快捷语音·催快点：快些子啰，等得我好着急咯 |
+| `fight.mp3` | 快捷语音·别走继续：莫走嘛，再耍一下啰 |
+| `praise.mp3` | 快捷语音·夸对手：哇，你个牌打得蛮俏皮咧 |
+| `grab.mp3` | 快捷语音·抢地主：地主我来当，要得不啰 |
+| `pass.mp3` | 快捷语音/不要：不要，过啰 |
+| `cantbeat.mp3` | 快捷语音/要不起：要不起哦，真冇办法 |
+| `bomb.mp3` | 炸弹：炸弹咯！吓倒你冇 |
+| `rocket.mp3` | 王炸：王炸！看你还咋个接 |
+| `stable.mp3` | 快捷语音·稳了：咯局稳当咯，放心啰 |
+| `thanks.mp3` | 快捷语音·承让/胜利：承让承让，多谢啰 |
+| `again.mp3` | 快捷语音·再来一局/失败：再来一把啰，蛮好耍 |
+| `roast_praise.mp3` | 快捷语音·夸赞（粗口）：我操！你这牌打的太牛逼了 |
+| `roast_pass.mp3` | 快捷语音·不要/过（粗口）：操他妈，不要，过！ |
+| `roast_cantbeat.mp3` | 快捷语音·管不住（粗口）：我了个操，管不住 |
+| `roast_bomb.mp3` | 快捷语音·炸炸炸（粗口）：我尼玛，炸炸炸！ |
+| `start.mp3` | 其他玩家成为地主时：地主已产生，开始出牌 |
+| `type_single.mp3` | 出牌播报：单张 |
+| `type_pair.mp3` | 出牌播报：对子 |
+| `type_trio.mp3` | 出牌播报：三张 |
+| `type_trio_single.mp3` | 出牌播报：三带一 |
+| `type_trio_pair.mp3` | 出牌播报：三带二 |
+| `type_straight.mp3` | 出牌播报：顺子 |
+| `type_straight_pair.mp3` | 出牌播报：连对 |
+| `type_plane.mp3` | 出牌播报：飞机 |
+| `type_plane_single.mp3` | 出牌播报：飞机带单 |
+| `type_plane_pair.mp3` | 出牌播报：飞机带对 |
+| `type_four_two_single.mp3` | 出牌播报：四带二 |
+| `type_four_two_pair.mp3` | 出牌播报：四带两对 |
+
+## 山西男声（shanxi_male）
+
+目录：`voice-raw/shanxi_male/`
+
+| 文件名 | 使用场景/台词 |
+| --- | --- |
+| `sample.mp3` | 角色试听（选择角色时播放）：不赖哇，这牌打得真得劲 |
+| `hurry.mp3` | 快捷语音·催快点：快些儿哇，额都等急咧 |
+| `fight.mp3` | 快捷语音·别走继续：甭走咧，再耍两把哇 |
+| `praise.mp3` | 快捷语音·夸对手：不赖哇，你这牌打得真得劲 |
+| `grab.mp3` | 快捷语音·抢地主：这地主，额来当咧哇 |
+| `pass.mp3` | 快捷语音/不要：不要，过哇 |
+| `cantbeat.mp3` | 快捷语音/要不起：要不起咧，真没招 |
+| `bomb.mp3` | 炸弹：炸弹！炸咧哇 |
+| `rocket.mp3` | 王炸：王炸！看你还咋接 |
+| `stable.mp3` | 快捷语音·稳了：这局稳当咧，甭急 |
+| `thanks.mp3` | 快捷语音·承让/胜利：承让咧，歇歇哇 |
+| `again.mp3` | 快捷语音·再来一局/失败：再来一把哇，闹他个痛快 |
+| `roast_praise.mp3` | 快捷语音·夸赞（粗口）：我操！你这牌打的太牛逼了 |
+| `roast_pass.mp3` | 快捷语音·不要/过（粗口）：操他妈，不要，过！ |
+| `roast_cantbeat.mp3` | 快捷语音·管不住（粗口）：我了个操，管不住 |
+| `roast_bomb.mp3` | 快捷语音·炸炸炸（粗口）：我尼玛，炸炸炸！ |
+| `start.mp3` | 其他玩家成为地主时：地主已产生，开始出牌 |
+| `type_single.mp3` | 出牌播报：单张 |
+| `type_pair.mp3` | 出牌播报：对子 |
+| `type_trio.mp3` | 出牌播报：三张 |
+| `type_trio_single.mp3` | 出牌播报：三带一 |
+| `type_trio_pair.mp3` | 出牌播报：三带二 |
+| `type_straight.mp3` | 出牌播报：顺子 |
+| `type_straight_pair.mp3` | 出牌播报：连对 |
+| `type_plane.mp3` | 出牌播报：飞机 |
+| `type_plane_single.mp3` | 出牌播报：飞机带单 |
+| `type_plane_pair.mp3` | 出牌播报：飞机带对 |
+| `type_four_two_single.mp3` | 出牌播报：四带二 |
+| `type_four_two_pair.mp3` | 出牌播报：四带两对 |
+
+## 山西女声（shanxi_female）
+
+目录：`voice-raw/shanxi_female/`
+
+| 文件名 | 使用场景/台词 |
+| --- | --- |
+| `sample.mp3` | 角色试听（选择角色时播放）：真俊咧，这牌打得真好 |
+| `hurry.mp3` | 快捷语音·催快点：快点儿哇，等得额心焦咧 |
+| `fight.mp3` | 快捷语音·别走继续：甭走哇，再耍一会儿 |
+| `praise.mp3` | 快捷语音·夸对手：哎呀，你这牌打得真俊咧 |
+| `grab.mp3` | 快捷语音·抢地主：这地主额来当，行哇 |
+| `pass.mp3` | 快捷语音/不要：不要，过咧 |
+| `cantbeat.mp3` | 快捷语音/要不起：要不起呀，木办法 |
+| `bomb.mp3` | 炸弹：炸弹！吓煞人咧 |
+| `rocket.mp3` | 王炸：王炸！看你咋个办 |
+| `stable.mp3` | 快捷语音·稳了：这局稳咧，甭怕 |
+| `thanks.mp3` | 快捷语音·承让/胜利：承让咧，客气个啥 |
+| `again.mp3` | 快捷语音·再来一局/失败：再来一把哇，多红火 |
+| `roast_praise.mp3` | 快捷语音·夸赞（粗口）：我操！你这牌打的太牛逼了 |
+| `roast_pass.mp3` | 快捷语音·不要/过（粗口）：操他妈，不要，过！ |
+| `roast_cantbeat.mp3` | 快捷语音·管不住（粗口）：我了个操，管不住 |
+| `roast_bomb.mp3` | 快捷语音·炸炸炸（粗口）：我尼玛，炸炸炸！ |
+| `start.mp3` | 其他玩家成为地主时：地主已产生，开始出牌 |
+| `type_single.mp3` | 出牌播报：单张 |
+| `type_pair.mp3` | 出牌播报：对子 |
+| `type_trio.mp3` | 出牌播报：三张 |
+| `type_trio_single.mp3` | 出牌播报：三带一 |
+| `type_trio_pair.mp3` | 出牌播报：三带二 |
+| `type_straight.mp3` | 出牌播报：顺子 |
+| `type_straight_pair.mp3` | 出牌播报：连对 |
+| `type_plane.mp3` | 出牌播报：飞机 |
+| `type_plane_single.mp3` | 出牌播报：飞机带单 |
+| `type_plane_pair.mp3` | 出牌播报：飞机带对 |
+| `type_four_two_single.mp3` | 出牌播报：四带二 |
+| `type_four_two_pair.mp3` | 出牌播报：四带两对 |
+
+## 徽州男声（huizhou_male）
+
+目录：`voice-raw/huizhou_male/`
+
+| 文件名 | 使用场景/台词 |
+| --- | --- |
+| `sample.mp3` | 角色试听（选择角色时播放）：好架势，这牌打得真排场 |
+| `hurry.mp3` | 快捷语音·催快点：快些子噢，我等得花都谢了噢 |
+| `fight.mp3` | 快捷语音·别走继续：莫走噢，再打两把噢 |
+| `praise.mp3` | 快捷语音·夸对手：好咯好咯，你这牌打得真架势 |
+| `grab.mp3` | 快捷语音·抢地主：这个地主我来做噢 |
+| `pass.mp3` | 快捷语音/不要：不要，过噢 |
+| `cantbeat.mp3` | 快捷语音/要不起：要不起噢，真没得法 |
+| `bomb.mp3` | 炸弹：炸弹噢！吓你一跳吧 |
+| `rocket.mp3` | 王炸：王炸噢！看你还怎么接 |
+| `stable.mp3` | 快捷语音·稳了：这局稳得很噢，放心 |
+| `thanks.mp3` | 快捷语音·承让/胜利：承让承让，多谢噢 |
+| `again.mp3` | 快捷语音·再来一局/失败：再来一把噢，热闹 |
+| `roast_praise.mp3` | 快捷语音·夸赞（粗口）：我操！你这牌打的太牛逼了 |
+| `roast_pass.mp3` | 快捷语音·不要/过（粗口）：操他妈，不要，过！ |
+| `roast_cantbeat.mp3` | 快捷语音·管不住（粗口）：我了个操，管不住 |
+| `roast_bomb.mp3` | 快捷语音·炸炸炸（粗口）：我尼玛，炸炸炸！ |
+| `start.mp3` | 其他玩家成为地主时：地主已产生，开始出牌 |
+| `type_single.mp3` | 出牌播报：单张 |
+| `type_pair.mp3` | 出牌播报：对子 |
+| `type_trio.mp3` | 出牌播报：三张 |
+| `type_trio_single.mp3` | 出牌播报：三带一 |
+| `type_trio_pair.mp3` | 出牌播报：三带二 |
+| `type_straight.mp3` | 出牌播报：顺子 |
+| `type_straight_pair.mp3` | 出牌播报：连对 |
+| `type_plane.mp3` | 出牌播报：飞机 |
+| `type_plane_single.mp3` | 出牌播报：飞机带单 |
+| `type_plane_pair.mp3` | 出牌播报：飞机带对 |
+| `type_four_two_single.mp3` | 出牌播报：四带二 |
+| `type_four_two_pair.mp3` | 出牌播报：四带两对 |
+
+## 徽州女声（huizhou_female）
+
+目录：`voice-raw/huizhou_female/`
+
+| 文件名 | 使用场景/台词 |
+| --- | --- |
+| `sample.mp3` | 角色试听（选择角色时播放）：真排场噢，这牌打得好 |
+| `hurry.mp3` | 快捷语音·催快点：快点儿噢，等得我急死噢 |
+| `fight.mp3` | 快捷语音·别走继续：莫走嘛，再玩一会儿噢 |
+| `praise.mp3` | 快捷语音·夸对手：哟，你这牌打得真排场噢 |
+| `grab.mp3` | 快捷语音·抢地主：地主我来当噢，瞧好 |
+| `pass.mp3` | 快捷语音/不要：不要，过噢 |
+| `cantbeat.mp3` | 快捷语音/要不起：要不起噢，真没法子 |
+| `bomb.mp3` | 炸弹：炸弹噢！吓着你了吧 |
+| `rocket.mp3` | 王炸：王炸噢！看你怎么办 |
+| `stable.mp3` | 快捷语音·稳了：这局稳当当噢 |
+| `thanks.mp3` | 快捷语音·承让/胜利：承让噢，谢谢噢 |
+| `again.mp3` | 快捷语音·再来一局/失败：再来一局噢，真有趣 |
+| `roast_praise.mp3` | 快捷语音·夸赞（粗口）：我操！你这牌打的太牛逼了 |
+| `roast_pass.mp3` | 快捷语音·不要/过（粗口）：操他妈，不要，过！ |
+| `roast_cantbeat.mp3` | 快捷语音·管不住（粗口）：我了个操，管不住 |
+| `roast_bomb.mp3` | 快捷语音·炸炸炸（粗口）：我尼玛，炸炸炸！ |
+| `start.mp3` | 其他玩家成为地主时：地主已产生，开始出牌 |
+| `type_single.mp3` | 出牌播报：单张 |
+| `type_pair.mp3` | 出牌播报：对子 |
+| `type_trio.mp3` | 出牌播报：三张 |
+| `type_trio_single.mp3` | 出牌播报：三带一 |
+| `type_trio_pair.mp3` | 出牌播报：三带二 |
+| `type_straight.mp3` | 出牌播报：顺子 |
+| `type_straight_pair.mp3` | 出牌播报：连对 |
+| `type_plane.mp3` | 出牌播报：飞机 |
+| `type_plane_single.mp3` | 出牌播报：飞机带单 |
+| `type_plane_pair.mp3` | 出牌播报：飞机带对 |
+| `type_four_two_single.mp3` | 出牌播报：四带二 |
+| `type_four_two_pair.mp3` | 出牌播报：四带两对 |
+
+## 上海男声（shanghai_male）
+
+目录：`voice-raw/shanghai_male/`
+
+| 文件名 | 使用场景/台词 |
+| --- | --- |
+| `sample.mp3` | 角色试听（选择角色时播放）：老灵额，迭只牌打得真好 |
+| `hurry.mp3` | 快捷语音·催快点：侬快点好伐，我等到花儿也谢脱了 |
+| `fight.mp3` | 快捷语音·别走继续：覅走呀，再白相两盘伐 |
+| `praise.mp3` | 快捷语音·夸对手：侬只牌打得老灵额 |
+| `grab.mp3` | 快捷语音·抢地主：地主我来做伐 |
+| `pass.mp3` | 快捷语音/不要：覅要，过伐 |
+| `cantbeat.mp3` | 快捷语音/要不起：要勿起，真嘸没办法 |
+| `bomb.mp3` | 炸弹：炸弹！吓侬一跳伐 |
+| `rocket.mp3` | 王炸：王炸！看侬哪能接 |
+| `stable.mp3` | 快捷语音·稳了：迭盘稳了，放心伐 |
+| `thanks.mp3` | 快捷语音·承让/胜利：承让承让，谢谢侬伐 |
+| `again.mp3` | 快捷语音·再来一局/失败：再来一盘伐，闹猛 |
+| `roast_praise.mp3` | 快捷语音·夸赞（粗口）：我操！你这牌打的太牛逼了 |
+| `roast_pass.mp3` | 快捷语音·不要/过（粗口）：操他妈，不要，过！ |
+| `roast_cantbeat.mp3` | 快捷语音·管不住（粗口）：我了个操，管不住 |
+| `roast_bomb.mp3` | 快捷语音·炸炸炸（粗口）：我尼玛，炸炸炸！ |
+| `start.mp3` | 其他玩家成为地主时：地主已产生，开始出牌 |
+| `type_single.mp3` | 出牌播报：单张 |
+| `type_pair.mp3` | 出牌播报：对子 |
+| `type_trio.mp3` | 出牌播报：三张 |
+| `type_trio_single.mp3` | 出牌播报：三带一 |
+| `type_trio_pair.mp3` | 出牌播报：三带二 |
+| `type_straight.mp3` | 出牌播报：顺子 |
+| `type_straight_pair.mp3` | 出牌播报：连对 |
+| `type_plane.mp3` | 出牌播报：飞机 |
+| `type_plane_single.mp3` | 出牌播报：飞机带单 |
+| `type_plane_pair.mp3` | 出牌播报：飞机带对 |
+| `type_four_two_single.mp3` | 出牌播报：四带二 |
+| `type_four_two_pair.mp3` | 出牌播报：四带两对 |
+
+## 上海女声（shanghai_female）
+
+目录：`voice-raw/shanghai_female/`
+
+| 文件名 | 使用场景/台词 |
+| --- | --- |
+| `sample.mp3` | 角色试听（选择角色时播放）：灵光额，迭只牌打得老好额 |
+| `hurry.mp3` | 快捷语音·催快点：侬快眼好伐，我等得急煞了 |
+| `fight.mp3` | 快捷语音·别走继续：覅走呀，再白相歇歇伐 |
+| `praise.mp3` | 快捷语音·夸对手：哟，侬迭只牌打得老灵光额 |
+| `grab.mp3` | 快捷语音·抢地主：地主我来当，侬看好伐 |
+| `pass.mp3` | 快捷语音/不要：覅要，过伐 |
+| `cantbeat.mp3` | 快捷语音/要不起：要勿起呀，真嘸办法 |
+| `bomb.mp3` | 炸弹：炸弹！吓侬一跳伐 |
+| `rocket.mp3` | 王炸：王炸！看侬哪能办 |
+| `stable.mp3` | 快捷语音·稳了：迭盘稳当当，覅急 |
+| `thanks.mp3` | 快捷语音·承让/胜利：承让承让，谢谢侬 |
+| `again.mp3` | 快捷语音·再来一局/失败：再来一盘伐，老闹猛额 |
+| `roast_praise.mp3` | 快捷语音·夸赞（粗口）：我操！你这牌打的太牛逼了 |
+| `roast_pass.mp3` | 快捷语音·不要/过（粗口）：操他妈，不要，过！ |
+| `roast_cantbeat.mp3` | 快捷语音·管不住（粗口）：我了个操，管不住 |
+| `roast_bomb.mp3` | 快捷语音·炸炸炸（粗口）：我尼玛，炸炸炸！ |
+| `start.mp3` | 其他玩家成为地主时：地主已产生，开始出牌 |
+| `type_single.mp3` | 出牌播报：单张 |
+| `type_pair.mp3` | 出牌播报：对子 |
+| `type_trio.mp3` | 出牌播报：三张 |
+| `type_trio_single.mp3` | 出牌播报：三带一 |
+| `type_trio_pair.mp3` | 出牌播报：三带二 |
+| `type_straight.mp3` | 出牌播报：顺子 |
+| `type_straight_pair.mp3` | 出牌播报：连对 |
+| `type_plane.mp3` | 出牌播报：飞机 |
+| `type_plane_single.mp3` | 出牌播报：飞机带单 |
+| `type_plane_pair.mp3` | 出牌播报：飞机带对 |
+| `type_four_two_single.mp3` | 出牌播报：四带二 |
+| `type_four_two_pair.mp3` | 出牌播报：四带两对 |
+
+## 保定男声（baoding_male）
+
+目录：`voice-raw/baoding_male/`
+
+| 文件名 | 使用场景/台词 |
+| --- | --- |
+| `sample.mp3` | 角色试听（选择角色时播放）：得劲儿，这牌打得真不赖呗 |
+| `hurry.mp3` | 快捷语音·催快点：快着点儿呗，我这都等半天了 |
+| `fight.mp3` | 快捷语音·别走继续：别走呗，再玩儿两把 |
+| `praise.mp3` | 快捷语音·夸对手：得劲儿！你这牌打得真不赖 |
+| `grab.mp3` | 快捷语音·抢地主：这地主我来当，你就擎好儿呗 |
+| `pass.mp3` | 快捷语音/不要：不要，过呗 |
+| `cantbeat.mp3` | 快捷语音/要不起：要不起呗，真没辙 |
+| `bomb.mp3` | 炸弹：炸弹！给你来个响的呗 |
+| `rocket.mp3` | 王炸：王炸！这回没跑儿了吧 |
+| `stable.mp3` | 快捷语音·稳了：这局稳了，你就放心吧呗 |
+| `thanks.mp3` | 快捷语音·承让/胜利：承让承让，客气啥呗 |
+| `again.mp3` | 快捷语音·再来一局/失败：再来一把呗，多热闹 |
+| `roast_praise.mp3` | 快捷语音·夸赞（粗口）：我操！你这牌打的太牛逼了 |
+| `roast_pass.mp3` | 快捷语音·不要/过（粗口）：操他妈，不要，过！ |
+| `roast_cantbeat.mp3` | 快捷语音·管不住（粗口）：我了个操，管不住 |
+| `roast_bomb.mp3` | 快捷语音·炸炸炸（粗口）：我尼玛，炸炸炸！ |
+| `start.mp3` | 其他玩家成为地主时：地主已产生，开始出牌 |
+| `type_single.mp3` | 出牌播报：单张 |
+| `type_pair.mp3` | 出牌播报：对子 |
+| `type_trio.mp3` | 出牌播报：三张 |
+| `type_trio_single.mp3` | 出牌播报：三带一 |
+| `type_trio_pair.mp3` | 出牌播报：三带二 |
+| `type_straight.mp3` | 出牌播报：顺子 |
+| `type_straight_pair.mp3` | 出牌播报：连对 |
+| `type_plane.mp3` | 出牌播报：飞机 |
+| `type_plane_single.mp3` | 出牌播报：飞机带单 |
+| `type_plane_pair.mp3` | 出牌播报：飞机带对 |
+| `type_four_two_single.mp3` | 出牌播报：四带二 |
+| `type_four_two_pair.mp3` | 出牌播报：四带两对 |
+
+## 保定女声（baoding_female）
+
+目录：`voice-raw/baoding_female/`
+
+| 文件名 | 使用场景/台词 |
+| --- | --- |
+| `sample.mp3` | 角色试听（选择角色时播放）：真地道呗，这牌打得好 |
+| `hurry.mp3` | 快捷语音·催快点：快点儿呗，等得我都着急了 |
+| `fight.mp3` | 快捷语音·别走继续：别走呗，再玩会儿呗 |
+| `praise.mp3` | 快捷语音·夸对手：哟，你这牌打得真地道呗 |
+| `grab.mp3` | 快捷语音·抢地主：这地主我来当，瞧好儿呗 |
+| `pass.mp3` | 快捷语音/不要：不要，过呗 |
+| `cantbeat.mp3` | 快捷语音/要不起：要不起呗，真没法儿 |
+| `bomb.mp3` | 炸弹：炸弹！吓你一跳呗 |
+| `rocket.mp3` | 王炸：王炸！看你还怎么接呗 |
+| `stable.mp3` | 快捷语音·稳了：这局稳稳的，甭担心呗 |
+| `thanks.mp3` | 快捷语音·承让/胜利：承让啦，谢谢呗 |
+| `again.mp3` | 快捷语音·再来一局/失败：再来一局呗，多有意思 |
+| `roast_praise.mp3` | 快捷语音·夸赞（粗口）：我操！你这牌打的太牛逼了 |
+| `roast_pass.mp3` | 快捷语音·不要/过（粗口）：操他妈，不要，过！ |
+| `roast_cantbeat.mp3` | 快捷语音·管不住（粗口）：我了个操，管不住 |
+| `roast_bomb.mp3` | 快捷语音·炸炸炸（粗口）：我尼玛，炸炸炸！ |
 | `start.mp3` | 其他玩家成为地主时：地主已产生，开始出牌 |
 | `type_single.mp3` | 出牌播报：单张 |
 | `type_pair.mp3` | 出牌播报：对子 |

@@ -10,7 +10,11 @@ export const VOICE_LINES = [
   { id: 'rocket', text: '王炸' },
   { id: 'stable', text: '这局稳了' },
   { id: 'thanks', text: '承让了' },
-  { id: 'again', text: '再来一局' }
+  { id: 'again', text: '再来一局' },
+  { id: 'roast_praise', text: '我操！你这牌打的太牛逼了' },
+  { id: 'roast_pass', text: '操他妈，不要，过！' },
+  { id: 'roast_cantbeat', text: '我了个操，管不住' },
+  { id: 'roast_bomb', text: '我尼玛，炸炸炸！' }
 ];
 
 export const VOICE_MAP = Object.fromEntries(VOICE_LINES.map((v) => [v.id, v.text]));

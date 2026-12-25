@@ -8,7 +8,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const script = recordingScript();
 
-let md = '# 角色录音台词清单（每角色 25 条）\n\n';
+let md = '# 角色录音台词清单（每角色 29 条）\n\n';
 md += '> 当前 `public/audio/voices/` 下是 AI 占位配音（不是本人录音）。\n';
 md += '> 把真人录音按下面文件名放到 `voice-raw/<角色id>/<文件名>`，然后运行：\n\n';
 md += '```bash\nnode tools/import-voices.mjs\n```\n\n';
@@ -57,6 +57,10 @@ function getLabels() {
     stable: '快捷语音·稳了：',
     thanks: '快捷语音·承让/胜利：',
     again: '快捷语音·再来一局/失败：',
+    roast_praise: '快捷语音·夸赞（粗口）：',
+    roast_pass: '快捷语音·不要/过（粗口）：',
+    roast_cantbeat: '快捷语音·管不住（粗口）：',
+    roast_bomb: '快捷语音·炸炸炸（粗口）：',
     start: '其他玩家成为地主时：',
     type_single: '出牌播报：',
     type_pair: '出牌播报：',

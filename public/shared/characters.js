@@ -203,6 +203,126 @@ export const CHARACTERS = [
     pitch: 1.16,
     rate: 1.02,
     sample: '唉哟，这手牌打得也太好了吧'
+  },
+  {
+    id: 'hunan_male',
+    gender: 'm',
+    name: '湖南男声',
+    emoji: '🌶️',
+    desc: '湖南口音 · 爽利男声',
+    pitch: 0.9,
+    rate: 1.02,
+    sample: '要得咯，这牌打得蛮傲'
+  },
+  {
+    id: 'hunan_female',
+    gender: 'f',
+    name: '湖南女声',
+    emoji: '🌺',
+    desc: '湖南口音 · 火辣女声',
+    pitch: 1.1,
+    rate: 1.04,
+    sample: '韵味咧，这牌打得蛮灵泛'
+  },
+  {
+    id: 'jiangxi_male',
+    gender: 'm',
+    name: '江西男声',
+    emoji: '🍊',
+    desc: '江西口音 · 耿直男声',
+    pitch: 0.9,
+    rate: 0.98,
+    sample: '恰噶，这牌打得蛮好'
+  },
+  {
+    id: 'jiangxi_female',
+    gender: 'f',
+    name: '江西女声',
+    emoji: '🍑',
+    desc: '江西口音 · 甜辣女声',
+    pitch: 1.1,
+    rate: 1.02,
+    sample: '蛮俏皮咧，这牌打得真好'
+  },
+  {
+    id: 'shanxi_male',
+    gender: 'm',
+    name: '山西男声',
+    emoji: '🍜',
+    desc: '山西口音 · 厚道男声',
+    pitch: 0.86,
+    rate: 0.96,
+    sample: '不赖哇，这牌打得真得劲'
+  },
+  {
+    id: 'shanxi_female',
+    gender: 'f',
+    name: '山西女声',
+    emoji: '🌾',
+    desc: '山西口音 · 爽快女声',
+    pitch: 1.08,
+    rate: 1,
+    sample: '真俊咧，这牌打得真好'
+  },
+  {
+    id: 'huizhou_male',
+    gender: 'm',
+    name: '徽州男声',
+    emoji: '🏞️',
+    desc: '徽州口音 · 淳朴男声',
+    pitch: 0.88,
+    rate: 0.96,
+    sample: '好架势，这牌打得真排场'
+  },
+  {
+    id: 'huizhou_female',
+    gender: 'f',
+    name: '徽州女声',
+    emoji: '🌸',
+    desc: '徽州口音 · 温婉女声',
+    pitch: 1.1,
+    rate: 1,
+    sample: '真排场噢，这牌打得好'
+  },
+  {
+    id: 'shanghai_male',
+    gender: 'm',
+    name: '上海男声',
+    emoji: '🌆',
+    desc: '上海口音 · 老克勒男声',
+    pitch: 0.92,
+    rate: 0.98,
+    sample: '老灵额，迭只牌打得真好'
+  },
+  {
+    id: 'shanghai_female',
+    gender: 'f',
+    name: '上海女声',
+    emoji: '💐',
+    desc: '上海口音 · 嗲糯女声',
+    pitch: 1.12,
+    rate: 1,
+    sample: '灵光额，迭只牌打得老好额'
+  },
+  {
+    id: 'baoding_male',
+    gender: 'm',
+    name: '保定男声',
+    emoji: '🌽',
+    desc: '保定口音 · 实在男声',
+    pitch: 0.88,
+    rate: 0.98,
+    sample: '得劲儿，这牌打得真不赖呗'
+  },
+  {
+    id: 'baoding_female',
+    gender: 'f',
+    name: '保定女声',
+    emoji: '🌻',
+    desc: '保定口音 · 爽朗女声',
+    pitch: 1.08,
+    rate: 1,
+    sample: '真地道呗，这牌打得好'
   }
 ];
 
@@ -479,6 +599,162 @@ const CHARACTER_LINES = {
     stable: '这局稳稳的啦，放心',
     thanks: '承让承让，谢谢你的啦',
     again: '再来一局嘛，很好玩耶'
+  },
+  hunan_male: {
+    hurry: '快些子咯，我等到花儿都谢哒',
+    fight: '莫走咯，再搞两盘噻',
+    praise: '要得咯，你这牌打得蛮傲',
+    grab: '咯把地主我来做咯',
+    pass: '不要，过咯',
+    cantbeat: '要不起咧，冇得办法',
+    bomb: '炸弹咧！怕啵',
+    rocket: '王炸！看你何什接',
+    stable: '咯局稳板哒，放心咯',
+    thanks: '承让咯，多谢哒',
+    again: '再来一盘咯，韵味'
+  },
+  hunan_female: {
+    hurry: '快点子咯，莫磨磨蹭蹭哒',
+    fight: '莫走嘛，再玩一盘啰',
+    praise: '哟，你这牌打得蛮灵泛咧',
+    grab: '咯个地主我来当，要得啵',
+    pass: '不要，过啰',
+    cantbeat: '要不起咧，真的冇得法',
+    bomb: '炸弹咧！吓哒啵',
+    rocket: '王炸！看你哦改接',
+    stable: '咯盘稳当得很，莫急',
+    thanks: '承让承让，客气啥啰',
+    again: '再来一把啰，几多韵味'
+  },
+  jiangxi_male: {
+    hurry: '快些子咯，我等到花儿都谢啰',
+    fight: '莫走得咯，再打两把啰',
+    praise: '恰噶！你个牌打得蛮好',
+    grab: '咯个地主我来当啰',
+    pass: '不要，过啰',
+    cantbeat: '要不起哦，冇得法子',
+    bomb: '炸弹咯！吓到冇',
+    rocket: '王炸！看你还接得啵',
+    stable: '咯把稳得狠，莫慌',
+    thanks: '承让啰，多谢咯',
+    again: '再来一把咯，几多好耍'
+  },
+  jiangxi_female: {
+    hurry: '快些子啰，等得我好着急咯',
+    fight: '莫走嘛，再耍一下啰',
+    praise: '哇，你个牌打得蛮俏皮咧',
+    grab: '地主我来当，要得不啰',
+    pass: '不要，过啰',
+    cantbeat: '要不起哦，真冇办法',
+    bomb: '炸弹咯！吓倒你冇',
+    rocket: '王炸！看你还咋个接',
+    stable: '咯局稳当咯，放心啰',
+    thanks: '承让承让，多谢啰',
+    again: '再来一把啰，蛮好耍'
+  },
+  shanxi_male: {
+    hurry: '快些儿哇，额都等急咧',
+    fight: '甭走咧，再耍两把哇',
+    praise: '不赖哇，你这牌打得真得劲',
+    grab: '这地主，额来当咧哇',
+    pass: '不要，过哇',
+    cantbeat: '要不起咧，真没招',
+    bomb: '炸弹！炸咧哇',
+    rocket: '王炸！看你还咋接',
+    stable: '这局稳当咧，甭急',
+    thanks: '承让咧，歇歇哇',
+    again: '再来一把哇，闹他个痛快'
+  },
+  shanxi_female: {
+    hurry: '快点儿哇，等得额心焦咧',
+    fight: '甭走哇，再耍一会儿',
+    praise: '哎呀，你这牌打得真俊咧',
+    grab: '这地主额来当，行哇',
+    pass: '不要，过咧',
+    cantbeat: '要不起呀，木办法',
+    bomb: '炸弹！吓煞人咧',
+    rocket: '王炸！看你咋个办',
+    stable: '这局稳咧，甭怕',
+    thanks: '承让咧，客气个啥',
+    again: '再来一把哇，多红火'
+  },
+  huizhou_male: {
+    hurry: '快些子噢，我等得花都谢了噢',
+    fight: '莫走噢，再打两把噢',
+    praise: '好咯好咯，你这牌打得真架势',
+    grab: '这个地主我来做噢',
+    pass: '不要，过噢',
+    cantbeat: '要不起噢，真没得法',
+    bomb: '炸弹噢！吓你一跳吧',
+    rocket: '王炸噢！看你还怎么接',
+    stable: '这局稳得很噢，放心',
+    thanks: '承让承让，多谢噢',
+    again: '再来一把噢，热闹'
+  },
+  huizhou_female: {
+    hurry: '快点儿噢，等得我急死噢',
+    fight: '莫走嘛，再玩一会儿噢',
+    praise: '哟，你这牌打得真排场噢',
+    grab: '地主我来当噢，瞧好',
+    pass: '不要，过噢',
+    cantbeat: '要不起噢，真没法子',
+    bomb: '炸弹噢！吓着你了吧',
+    rocket: '王炸噢！看你怎么办',
+    stable: '这局稳当当噢',
+    thanks: '承让噢，谢谢噢',
+    again: '再来一局噢，真有趣'
+  },
+  shanghai_male: {
+    hurry: '侬快点好伐，我等到花儿也谢脱了',
+    fight: '覅走呀，再白相两盘伐',
+    praise: '侬只牌打得老灵额',
+    grab: '地主我来做伐',
+    pass: '覅要，过伐',
+    cantbeat: '要勿起，真嘸没办法',
+    bomb: '炸弹！吓侬一跳伐',
+    rocket: '王炸！看侬哪能接',
+    stable: '迭盘稳了，放心伐',
+    thanks: '承让承让，谢谢侬伐',
+    again: '再来一盘伐，闹猛'
+  },
+  shanghai_female: {
+    hurry: '侬快眼好伐，我等得急煞了',
+    fight: '覅走呀，再白相歇歇伐',
+    praise: '哟，侬迭只牌打得老灵光额',
+    grab: '地主我来当，侬看好伐',
+    pass: '覅要，过伐',
+    cantbeat: '要勿起呀，真嘸办法',
+    bomb: '炸弹！吓侬一跳伐',
+    rocket: '王炸！看侬哪能办',
+    stable: '迭盘稳当当，覅急',
+    thanks: '承让承让，谢谢侬',
+    again: '再来一盘伐，老闹猛额'
+  },
+  baoding_male: {
+    hurry: '快着点儿呗，我这都等半天了',
+    fight: '别走呗，再玩儿两把',
+    praise: '得劲儿！你这牌打得真不赖',
+    grab: '这地主我来当，你就擎好儿呗',
+    pass: '不要，过呗',
+    cantbeat: '要不起呗，真没辙',
+    bomb: '炸弹！给你来个响的呗',
+    rocket: '王炸！这回没跑儿了吧',
+    stable: '这局稳了，你就放心吧呗',
+    thanks: '承让承让，客气啥呗',
+    again: '再来一把呗，多热闹'
+  },
+  baoding_female: {
+    hurry: '快点儿呗，等得我都着急了',
+    fight: '别走呗，再玩会儿呗',
+    praise: '哟，你这牌打得真地道呗',
+    grab: '这地主我来当，瞧好儿呗',
+    pass: '不要，过呗',
+    cantbeat: '要不起呗，真没法儿',
+    bomb: '炸弹！吓你一跳呗',
+    rocket: '王炸！看你还怎么接呗',
+    stable: '这局稳稳的，甭担心呗',
+    thanks: '承让啦，谢谢呗',
+    again: '再来一局呗，多有意思'
   }
 };
 
@@ -527,7 +803,7 @@ export function characterLine(character, id) {
   return CHARACTER_LINES[c]?.[id] || VOICE_MAP[id];
 }
 
-// 录音清单：每个角色需要 25 个文件
+// 录音清单：每个角色需要 29 个文件
 export const RECORDING_LINE_IDS = [
   'sample',
   'hurry',
@@ -541,6 +817,10 @@ export const RECORDING_LINE_IDS = [
   'stable',
   'thanks',
   'again',
+  'roast_praise',
+  'roast_pass',
+  'roast_cantbeat',
+  'roast_bomb',
   'start',
   'type_single',
   'type_pair',

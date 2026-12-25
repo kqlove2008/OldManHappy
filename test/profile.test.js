@@ -16,8 +16,14 @@ import {
   CHARACTERS,
   DEFAULT_CHARACTER,
   characterLine,
-  characterById
+  characterById,
+  RECORDING_LINE_IDS,
+  recordingScript
 } from '../public/shared/characters.js';
+import { VOICE_LINES } from '../public/shared/voice-lines.js';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 test('撒币与等级：按分数结算、升级与破产补助', () => {
   assert.equal(COIN_UNIT, 100);
@@ -57,7 +63,7 @@ test('撒币与等级：按分数结算、升级与破产补助', () => {
   assert.equal(broke.actualCoinDelta, 0);
 });
 
-test('角色配置：二十种地方口音及各自快捷语音', () => {
+test('角色配置：三十二种地方口音及各自快捷语音', () => {
   assert.deepEqual(
     CHARACTERS.map((c) => c.name),
     [
@@ -80,7 +86,19 @@ test('角色配置：二十种地方口音及各自快捷语音', () => {
       '粤语男声',
       '粤语女声',
       '台湾男声',
-      '台湾女声'
+      '台湾女声',
+      '湖南男声',
+      '湖南女声',
+      '江西男声',
+      '江西女声',
+      '山西男声',
+      '山西女声',
+      '徽州男声',
+      '徽州女声',
+      '上海男声',
+      '上海女声',
+      '保定男声',
+      '保定女声'
     ]
   );
   assert.equal(characterById('not-exists').id, DEFAULT_CHARACTER);
@@ -93,4 +111,24 @@ test('角色配置：二十种地方口音及各自快捷语音', () => {
   assert.equal(characterLine('dongbei_male', 'not-a-voice'), null);
   assert.ok(characterLine('dongbei_male', 'bomb'));
   assert.equal(characterLine('tianjin_male', 'bomb'), '炸弹！嚯，热闹了');
+});
+
+test('语音清单：29 条台词（含 4 条粗口快捷语音）且每个角色音频齐全', () => {
+  const roasts = ['roast_praise', 'roast_pass', 'roast_cantbeat', 'roast_bomb'];
+  assert.equal(RECORDING_LINE_IDS.length, 29);
+  for (const id of roasts) assert.ok(RECORDING_LINE_IDS.includes(id));
+  assert.deepEqual(
+    VOICE_LINES.filter((v) => roasts.includes(v.id)).map((v) => v.text),
+    ['我操！你这牌打的太牛逼了', '操他妈，不要，过！', '我了个操，管不住', '我尼玛，炸炸炸！']
+  );
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  for (const c of recordingScript()) {
+    assert.equal(c.files.length, 29);
+    for (const f of c.files) {
+      const file = path.join(root, 'public', 'audio', 'voices', c.id, f.file);
+      assert.ok(fs.existsSync(file), `缺少音频 ${c.id}/${f.file}`);
+      assert.ok(fs.statSync(file).size > 1000, `音频为空 ${c.id}/${f.file}`);
+      assert.ok(typeof f.text === 'string' && f.text.length > 0, `缺少台词 ${c.id}/${f.id}`);
+    }
+  }
 });
