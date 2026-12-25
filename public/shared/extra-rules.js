@@ -222,6 +222,25 @@ export function xqPickMove(board, seat, level = 10) {
    二、五子棋 Gomoku（15×15，五连及以上获胜）
    ========================================================================= */
 export const GM_SIZE = 15;
+const GM_WIN = 1000000;
+const GM_DOUBLE_THREAT = 300000;
+const GM_DIRS = [[1, 0], [0, 1], [1, 1], [1, -1]];
+// 全部横/竖/斜方向的 5 格窗口（共 572 个），用于精确识别成五点与跳形冲四
+const GM_WINDOWS = (() => {
+  const list = [];
+  for (const [dx, dy] of GM_DIRS) {
+    for (let y = 0; y < GM_SIZE; y++) {
+      for (let x = 0; x < GM_SIZE; x++) {
+        const ex = x + dx * 4, ey = y + dy * 4;
+        if (ex < 0 || ex >= GM_SIZE || ey < 0 || ey >= GM_SIZE) continue;
+        const cells = [];
+        for (let k = 0; k < 5; k++) cells.push((y + dy * k) * GM_SIZE + (x + dx * k));
+        list.push(cells);
+      }
+    }
+  }
+  return list;
+})();
 export function gmNewBoard() {
   return new Array(GM_SIZE * GM_SIZE).fill(0);
 }
@@ -246,9 +265,56 @@ export function gmFindWin(board, x, y, seat) {
   return null;
 }
 
+// 当前盘面上能立即成五（连续 ≥5）的所有空点索引
+function gmWinCellIdx(board, color) {
+  const wins = [];
+  const seen = new Uint8Array(GM_SIZE * GM_SIZE);
+  for (let wi = 0; wi < GM_WINDOWS.length; wi++) {
+    const w = GM_WINDOWS[wi];
+    let count = 0, empty = -1, blocked = false;
+    for (let k = 0; k < 5; k++) {
+      const v = board[w[k]];
+      if (v === color) count++;
+      else if (v === 0) empty = w[k];
+      else { blocked = true; break; }
+    }
+    if (blocked || count !== 4 || empty < 0 || seen[empty]) continue;
+    seen[empty] = 1;
+    wins.push(empty);
+  }
+  return wins;
+}
+
+export function gmWinPoints(board, seat) {
+  return gmWinCellIdx(board, seat + 1).map((idx) => ({ x: idx % GM_SIZE, y: Math.floor(idx / GM_SIZE) }));
+}
+
+// 假设 (x,y) 已落 color：统计它新制造出的「下一手成五点」数量（含跳四/跳三形状）
+function gmLocalWinCount(board, x, y, color) {
+  const seen = [];
+  for (let di = 0; di < GM_DIRS.length; di++) {
+    const dx = GM_DIRS[di][0], dy = GM_DIRS[di][1];
+    for (let k = 0; k < 5; k++) {
+      const sx = x - dx * k, sy = y - dy * k;
+      const ex = sx + dx * 4, ey = sy + dy * 4;
+      if (sx < 0 || sy < 0 || ex < 0 || ey < 0 || ex >= GM_SIZE || ey >= GM_SIZE) continue;
+      let count = 0, empty = -1, blocked = false;
+      for (let j = 0; j < 5; j++) {
+        const idx = (sy + dy * j) * GM_SIZE + (sx + dx * j);
+        const v = board[idx];
+        if (v === color) count++;
+        else if (v === 0) empty = idx;
+        else { blocked = true; break; }
+      }
+      if (!blocked && count === 4 && empty >= 0 && !seen.includes(empty)) seen.push(empty);
+    }
+  }
+  return seen.length;
+}
+
 function gmLineScore(board, x, y, color) {
   let total = 0;
-  for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [1, -1]]) {
+  for (const [dx, dy] of GM_DIRS) {
     let count = 1;
     let openA = false, openB = false;
     let nx = x + dx, ny = y + dy;
@@ -258,13 +324,97 @@ function gmLineScore(board, x, y, color) {
     while (nx >= 0 && nx < GM_SIZE && ny >= 0 && ny < GM_SIZE && board[gmIndex(nx, ny)] === color) { count++; nx -= dx; ny -= dy; }
     if (nx >= 0 && nx < GM_SIZE && ny >= 0 && ny < GM_SIZE && board[gmIndex(nx, ny)] === 0) openB = true;
     const open = (openA ? 1 : 0) + (openB ? 1 : 0);
-    if (count >= 5) total += 1000000;
+    if (count >= 5) total += GM_WIN;
     else if (count === 4) total += open >= 2 ? 100000 : open === 1 ? 12000 : 0;
     else if (count === 3) total += open >= 2 ? 9000 : open === 1 ? 900 : 0;
     else if (count === 2) total += open >= 2 ? 520 : open === 1 ? 80 : 0;
     else total += open >= 2 ? 18 : open === 1 ? 4 : 0;
   }
   return total;
+}
+
+// 扫描盘面：成五点 + 所有能形成「冲四」的落点（3 子 + 2 空的 5 格窗口，两空点互为威胁点）
+// 这种窗口扫描天然覆盖跳四/跳三，不再只认连续棋形
+function gmThreatScan(board, color) {
+  const wins = [];
+  const winSeen = new Uint8Array(GM_SIZE * GM_SIZE);
+  const moves = new Map();
+  for (let wi = 0; wi < GM_WINDOWS.length; wi++) {
+    const w = GM_WINDOWS[wi];
+    let count = 0, e1 = -1, e2 = -1, blocked = false;
+    for (let k = 0; k < 5; k++) {
+      const v = board[w[k]];
+      if (v === color) count++;
+      else if (v === 0) { if (e1 < 0) e1 = w[k]; else e2 = w[k]; }
+      else { blocked = true; break; }
+    }
+    if (blocked) continue;
+    if (count === 4) {
+      if (e1 >= 0 && !winSeen[e1]) { winSeen[e1] = 1; wins.push(e1); }
+    } else if (count === 3 && e2 >= 0) {
+      let arr = moves.get(e1);
+      if (!arr) moves.set(e1, (arr = []));
+      if (!arr.includes(e2)) arr.push(e2);
+      arr = moves.get(e2);
+      if (!arr) moves.set(e2, (arr = []));
+      if (!arr.includes(e1)) arr.push(e1);
+    }
+  }
+  return { wins, moves };
+}
+
+// 冲四做杀（VCF）：只搜索强制手（落子后形成成五点）
+// 我方走冲四/双四 → 对手只有被迫堵点；若我方形成 ≥2 个成五点则下一手必胜
+function gmSearchVcf(board, color, depth, budget) {
+  if (depth <= 0 || budget.nodes <= 0) return null;
+  budget.nodes -= 1;
+  const me = gmThreatScan(board, color);
+  if (me.wins.length) return me.wins[0];
+  const opp = 3 - color;
+  const oppWins = gmWinCellIdx(board, opp);
+  // 对手有两个成五点且我方不能立即成五 → 已无法防守
+  if (oppWins.length >= 2) return null;
+  let candidates;
+  if (oppWins.length === 1) {
+    // 对手已有冲四：我方只能堵住该点，且堵点还必须能反手形成冲四
+    candidates = me.moves.has(oppWins[0]) ? [oppWins[0]] : [];
+  } else {
+    candidates = Array.from(me.moves.keys());
+  }
+  if (!candidates.length) return null;
+  // 先试能形成更多成五点的点（双四/四三），再试靠近中心的点
+  candidates.sort((a, b) => {
+    const da = me.moves.get(a).length, db = me.moves.get(b).length;
+    if (db !== da) return db - da;
+    const ca = Math.abs((a % GM_SIZE) - 7) + Math.abs(Math.floor(a / GM_SIZE) - 7);
+    const cb = Math.abs((b % GM_SIZE) - 7) + Math.abs(Math.floor(b / GM_SIZE) - 7);
+    return ca - cb;
+  });
+  for (let ci = 0; ci < candidates.length; ci++) {
+    const m = candidates[ci];
+    if (board[m] !== 0) continue;
+    const targets = me.moves.get(m).filter((t) => t !== m && board[t] === 0);
+    if (!targets.length) continue;
+    board[m] = color;
+    if (targets.length >= 2) {
+      board[m] = 0;
+      return m;
+    }
+    const block = targets[0];
+    board[block] = opp;
+    const sub = depth > 1 ? gmSearchVcf(board, color, depth - 1, budget) : null;
+    board[block] = 0;
+    board[m] = 0;
+    if (sub != null) return m;
+  }
+  return null;
+}
+
+export function gmPickVcf(board, seat, maxDepth = 4, maxNodes = 4000) {
+  const budget = { nodes: maxNodes };
+  const idx = gmSearchVcf(board, seat + 1, maxDepth, budget);
+  if (idx == null) return null;
+  return { x: idx % GM_SIZE, y: Math.floor(idx / GM_SIZE) };
 }
 
 export function gmPickMove(board, seat, level = 10) {
@@ -278,6 +428,22 @@ export function gmPickMove(board, seat, level = 10) {
   }
   const myColor = seat + 1;
   const oppColor = 3 - myColor;
+
+  // 1) 立即成五（含跳四补点）
+  const myWins = gmWinCellIdx(board, myColor);
+  if (myWins.length) {
+    const idx = myWins[0];
+    return { x: idx % GM_SIZE, y: Math.floor(idx / GM_SIZE) };
+  }
+
+  // 2) 冲四做杀搜索：等级越高搜索越深（低等级不开启）
+  const vcfDepth = level >= 15 ? 4 : level >= 12 ? 3 : level >= 8 ? 2 : 0;
+  if (vcfDepth > 0) {
+    const vcf = gmPickVcf(board, seat, vcfDepth, 4000);
+    if (vcf) return vcf;
+  }
+
+  // 3) 静态棋形评分
   let bestScore = -Infinity;
   let best = [];
   for (const cell of empty) {
@@ -291,11 +457,16 @@ export function gmPickMove(board, seat, level = 10) {
     if (!near) continue;
     board[idx] = myColor;
     const atk = gmLineScore(board, cell.x, cell.y, myColor);
+    const atkWins = gmLocalWinCount(board, cell.x, cell.y, myColor);
     board[idx] = oppColor;
     const def = gmLineScore(board, cell.x, cell.y, oppColor);
+    const defWins = gmLocalWinCount(board, cell.x, cell.y, oppColor);
     board[idx] = 0;
-    if (atk >= 1000000) return { x: cell.x, y: cell.y };
-    let score = atk * 1.12 + def * 1.0;
+    if (atk >= GM_WIN) return { x: cell.x, y: cell.y };
+    // 精确威胁修正：跳四/双冲四不再被连续棋形评分低估
+    const atkVal = Math.max(atk, atkWins >= 2 ? GM_DOUBLE_THREAT : atkWins === 1 ? 12000 : 0);
+    const defVal = Math.max(def, defWins >= 2 ? GM_DOUBLE_THREAT : defWins === 1 ? 12000 : 0);
+    let score = atkVal * 1.12 + defVal * 1.0;
     if (cell.x >= 5 && cell.x <= 9 && cell.y >= 5 && cell.y <= 9) score += 6;
     if (level < 13) score += (Math.random() - 0.5) * (13 - level) * 160;
     if (score > bestScore) { bestScore = score; best = [cell]; }

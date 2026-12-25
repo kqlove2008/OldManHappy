@@ -6,7 +6,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import {
   XQ_COLS, xqInitialBoard, xqLegalMovesForSeat, xqMovesFrom, xqApplyMove, xqInCheck, xqPickMove,
-  xqIndex, GM_SIZE, gmNewBoard, gmIndex, gmFindWin, gmPickMove,
+  xqIndex, GM_SIZE, gmNewBoard, gmIndex, gmFindWin, gmPickMove, gmPickVcf, gmWinPoints,
   goNewBoard, goIndex, goTryMove, goScore, goLegalMoves, goPickMove,
   shNewDeck, shEvaluate, shEvaluatePartial, shCompare, shActions, shPickAction, shCardRank, shCardSuit,
   shFirstSeat, shHandName
@@ -102,6 +102,46 @@ test('五子棋：横竖斜五连检测、机器人优先连五/堵四', () => {
   const win = gmPickMove(f, 0, 16);
   assert.ok((win.x === 2 || win.x === 7) && win.y === 7);
   assert.equal(gmFindWin(f, win.x, win.y, 0)?.length, 5);
+});
+
+test('五子棋：竖向/长连/满盘和棋、跳形威胁、等级梯度与冲四做杀（VCF）', () => {
+  // 竖向五连与长连（6 子）均判胜
+  const v = gmNewBoard();
+  for (let i = 0; i < 5; i++) v[gmIndex(9, 2 + i)] = 1;
+  assert.equal(gmFindWin(v, 9, 4, 0)?.length, 5);
+  const over = gmNewBoard();
+  for (let i = 0; i < 6; i++) over[gmIndex(2, 1 + i)] = 2;
+  assert.equal(gmFindWin(over, 2, 3, 1)?.length, 6);
+
+  // 跳形识别：白 (4,5)(5,5)(7,5) 下 (8,5) 后形成 4,5,_7,5,8,5，下一手威胁 (6,5)
+  const jump = gmNewBoard();
+  for (const [x, y] of [[4, 5], [5, 5], [7, 5], [8, 5]]) jump[gmIndex(x, y)] = 2;
+  assert.ok(gmWinPoints(jump, 1).some((p) => p.x === 6 && p.y === 5));
+
+  // 满盘且无五连：无点可下（和棋）
+  const full = gmNewBoard();
+  for (let y = 0; y < GM_SIZE; y++) for (let x = 0; x < GM_SIZE; x++) full[gmIndex(x, y)] = (x + 2 * y) % 4 < 2 ? 1 : 2;
+  assert.equal(gmPickMove(full, 0, 16), null);
+
+  // 两步连续冲四杀：白 (7,5) 冲四 → 黑被迫堵 (8,5) → 白 (7,4) 活四
+  const vcf = gmNewBoard();
+  for (const [x, y] of [[4, 5], [5, 5], [6, 5], [7, 6], [7, 7]]) vcf[gmIndex(x, y)] = 2;
+  vcf[gmIndex(3, 5)] = 1;
+  assert.equal(gmPickVcf(vcf, 1, 1), null, '深度 1 看不到两步杀');
+  assert.deepEqual(gmPickVcf(vcf, 1, 2), { x: 7, y: 5 });
+  assert.deepEqual(gmPickMove(vcf, 1, 16), { x: 7, y: 5 });
+  // 搜索过程回滚临时落子，不污染棋盘
+  assert.equal(vcf[gmIndex(7, 5)], 0);
+  assert.equal(vcf[gmIndex(8, 5)], 0);
+
+  // 等级梯度 + 做杀优先于盲堵：白有四三 (7,7) 机会，黑另有活三
+  const race = gmNewBoard();
+  for (const [x, y] of [[4, 7], [5, 7], [6, 7], [7, 8], [7, 9]]) race[gmIndex(x, y)] = 2;
+  race[gmIndex(3, 7)] = 1; // 黑堵白横三左端
+  for (const [x, y] of [[4, 10], [5, 10], [6, 10]]) race[gmIndex(x, y)] = 1;
+  assert.deepEqual(gmPickMove(race, 1, 3), { x: 7, y: 10 }, '低等级无 VCF，只能先堵黑活三');
+  assert.deepEqual(gmPickMove(race, 1, 8), { x: 7, y: 7 }, '中等等级开启 VCF，直接四三做杀');
+  assert.deepEqual(gmPickMove(race, 1, 16), { x: 7, y: 7 }, '高等级 VCF 做杀');
 });
 
 test('围棋：提子、禁入点、打劫、数子与机器人合法落子', () => {

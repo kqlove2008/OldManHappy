@@ -727,14 +727,8 @@ export function createExtraRoom({ send, toast, haptics, isLoggedIn, needLogin } 
       ctx.beginPath(); ctx.arc(p.x, p.y, 4.2, 0, Math.PI * 2); ctx.fill();
     }
     const board = st.game ? st.game.board : [];
-    // 最后一步
+    // 悬停预览（空点，画在棋子下层）
     const lm = st.game && st.game.lastMove;
-    if (lm && Number.isInteger(lm.x) && Number.isInteger(lm.y)) {
-      const p = drawPos('gm', lm.x, lm.y);
-      ctx.beginPath(); ctx.arc(p.x, p.y, 7, 0, Math.PI * 2);
-      ctx.fillStyle = '#ffe08a'; ctx.fill();
-    }
-    // 悬停预览
     if (hoverCell && myTurn() && board[gmIndex(hoverCell.x, hoverCell.y)] === 0) {
       const p = drawPos('gm', hoverCell.x, hoverCell.y);
       ctx.save(); ctx.globalAlpha = 0.38; drawStone(ctx, p.x, p.y, 16.5, st.you + 1); ctx.restore();
@@ -746,6 +740,19 @@ export function createExtraRoom({ send, toast, haptics, isLoggedIn, needLogin } 
         const p = drawPos('gm', x, y);
         drawStone(ctx, p.x, p.y, 16.5, v);
       }
+    }
+    // 最后一步标记：画在棋子上层的小金点（避免被棋子盖住）
+    if (lm && Number.isInteger(lm.x) && Number.isInteger(lm.y)) {
+      const p = drawPos('gm', lm.x, lm.y);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 5.2, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffd23f';
+      ctx.fill();
+      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = 'rgba(88,42,4,.88)';
+      ctx.stroke();
+      ctx.restore();
     }
     // 胜利五连高亮
     const wl = st.game && st.game.winLine;
