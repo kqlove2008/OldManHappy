@@ -6,6 +6,7 @@ import { VOICE_MAP } from './voice-lines.js';
 export const CHARACTERS = [
   {
     id: 'dongbei_male',
+    gender: 'm',
     name: '东北男声',
     emoji: '🧣',
     desc: '东北口音 · 豪爽男声',
@@ -15,6 +16,7 @@ export const CHARACTERS = [
   },
   {
     id: 'dongbei_female',
+    gender: 'f',
     name: '东北女声',
     emoji: '🌻',
     desc: '东北口音 · 爽朗女声',
@@ -24,6 +26,7 @@ export const CHARACTERS = [
   },
   {
     id: 'tianjin_male',
+    gender: 'm',
     name: '天津男声',
     emoji: '🎭',
     desc: '天津口音 · 幽默男声',
@@ -33,6 +36,7 @@ export const CHARACTERS = [
   },
   {
     id: 'tianjin_female',
+    gender: 'f',
     name: '天津女声',
     emoji: '🍬',
     desc: '天津口音 · 干脆女声',
@@ -42,6 +46,7 @@ export const CHARACTERS = [
   },
   {
     id: 'shandong_male',
+    gender: 'm',
     name: '山东男声',
     emoji: '⛰️',
     desc: '山东口音 · 厚道男声',
@@ -51,6 +56,7 @@ export const CHARACTERS = [
   },
   {
     id: 'shandong_female',
+    gender: 'f',
     name: '山东女声',
     emoji: '🌾',
     desc: '山东口音 · 朴实女声',
@@ -60,6 +66,7 @@ export const CHARACTERS = [
   },
   {
     id: 'handan_male',
+    gender: 'm',
     name: '邯郸男声',
     emoji: '🏛️',
     desc: '邯郸口音 · 沉稳男声',
@@ -69,6 +76,7 @@ export const CHARACTERS = [
   },
   {
     id: 'handan_female',
+    gender: 'f',
     name: '邯郸女声',
     emoji: '🌺',
     desc: '邯郸口音 · 温和女声',
@@ -78,6 +86,7 @@ export const CHARACTERS = [
   },
   {
     id: 'tangshan_male',
+    gender: 'm',
     name: '唐山男声',
     emoji: '🍢',
     desc: '唐山口音 · 实在男声',
@@ -87,6 +96,7 @@ export const CHARACTERS = [
   },
   {
     id: 'tangshan_female',
+    gender: 'f',
     name: '唐山女声',
     emoji: '🌹',
     desc: '唐山口音 · 热情女声',
@@ -96,6 +106,7 @@ export const CHARACTERS = [
   },
   {
     id: 'beijing_male',
+    gender: 'm',
     name: '北京男声',
     emoji: '🏮',
     desc: '北京口音 · 京味儿男声',
@@ -105,6 +116,7 @@ export const CHARACTERS = [
   },
   {
     id: 'beijing_female',
+    gender: 'f',
     name: '北京女声',
     emoji: '🎐',
     desc: '北京口音 · 爽利女声',
@@ -113,7 +125,48 @@ export const CHARACTERS = [
     sample: '哎哟喂，您这牌打得可真讲究'
   },
   {
+    id: 'shaanxi_male',
+    gender: 'm',
+    name: '陕西男声',
+    emoji: '🍜',
+    desc: '陕西口音 · 耿直男声',
+    pitch: 0.84,
+    rate: 0.96,
+    sample: '额滴神呀，这牌打得嫽扎咧'
+  },
+  {
+    id: 'shaanxi_female',
+    gender: 'f',
+    name: '陕西女声',
+    emoji: '🍎',
+    desc: '陕西口音 · 爽直女声',
+    pitch: 1.1,
+    rate: 1.0,
+    sample: '来咧来咧，这牌打得嫽得很'
+  },
+  {
+    id: 'sichuan_male',
+    gender: 'm',
+    name: '四川男声',
+    emoji: '🌶️',
+    desc: '四川口音 · 耿直男声',
+    pitch: 0.96,
+    rate: 1.04,
+    sample: '莫慌嘛，这牌打得巴适得板'
+  },
+  {
+    id: 'sichuan_female',
+    gender: 'f',
+    name: '四川女声',
+    emoji: '🍲',
+    desc: '四川口音 · 火辣女声',
+    pitch: 1.14,
+    rate: 1.04,
+    sample: '要得嘛，这牌打得真巴适'
+  },
+  {
     id: 'yue_male',
+    gender: 'm',
     name: '粤语男声',
     emoji: '🐉',
     desc: '粤语口音 · 豪气男声',
@@ -123,6 +176,7 @@ export const CHARACTERS = [
   },
   {
     id: 'yue_female',
+    gender: 'f',
     name: '粤语女声',
     emoji: '🍵',
     desc: '粤语口音 · 爽朗女声',
@@ -132,6 +186,7 @@ export const CHARACTERS = [
   },
   {
     id: 'taiwan_male',
+    gender: 'm',
     name: '台湾男声',
     emoji: '🍹',
     desc: '台湾腔 · 温和男声',
@@ -141,6 +196,7 @@ export const CHARACTERS = [
   },
   {
     id: 'taiwan_female',
+    gender: 'f',
     name: '台湾女声',
     emoji: '🌸',
     desc: '台湾腔 · 甜美女生',
@@ -320,6 +376,58 @@ const CHARACTER_LINES = {
     thanks: '承让啦，谢谢您嘞',
     again: '再来一局吧，多有意思呀'
   },
+  shaanxi_male: {
+    hurry: '快些儿嘛，额都等急咧',
+    fight: '甭走嘛，再耍两把',
+    praise: '嫽扎咧，这牌打得好得很',
+    grab: '这地主，额来当',
+    pass: '不要，过',
+    cantbeat: '要不起，额没招咧',
+    bomb: '炸弹！炸咧',
+    rocket: '王炸！看你还咋接',
+    stable: '这局稳咧，放一百个心',
+    thanks: '承让承让，客气啥哩',
+    again: '再来一把，耍美咧'
+  },
+  shaanxi_female: {
+    hurry: '快点儿嘛，等得额都心急咧',
+    fight: '甭走甭走，再耍会儿',
+    praise: '哎呀，这牌打得真嫽',
+    grab: '这地主，额来当咧',
+    pass: '不要，过',
+    cantbeat: '要不起呀，没法儿咧',
+    bomb: '炸弹！嘹咋咧',
+    rocket: '王炸！看你还咋办',
+    stable: '这局稳当得很',
+    thanks: '承让咧，甭客气',
+    again: '再来一把，热闹得很'
+  },
+  sichuan_male: {
+    hurry: '搞快点嘛，等到花儿都谢了',
+    fight: '莫走嘛，再整两把噻',
+    praise: '巴适得板，这牌打得好凶',
+    grab: '这个地主，我来当噻',
+    pass: '不要，过噻',
+    cantbeat: '要不起，莫得办法',
+    bomb: '炸弹！炸起',
+    rocket: '王炸！看你还爪子',
+    stable: '这把稳得很，莫慌',
+    thanks: '承让承让，莫客气',
+    again: '再来一把，巴适'
+  },
+  sichuan_female: {
+    hurry: '快点儿噻，等得好着急哦',
+    fight: '莫走哦，再耍一会儿嘛',
+    praise: '安逸，这牌打得真好',
+    grab: '地主我来当，要得',
+    pass: '不要，过咯',
+    cantbeat: '要不起，没得法咯',
+    bomb: '炸弹！安得儿逸',
+    rocket: '王炸！看你咋个办',
+    stable: '这局稳当得板',
+    thanks: '承让咯，谢啦',
+    again: '再来一局嘛，好耍'
+  },
   yue_male: {
     hurry: '快啲啦，等到颈都长埋',
     fight: '唔好走住，再打多两铺',
@@ -386,6 +494,31 @@ export function characterById(id) {
 
 export function isCharacter(id) {
   return CHARACTERS.some((c) => c.id === id);
+}
+
+// 角色语音性别：'m' 男声 / 'f' 女声（与头像 gender 对齐）
+export function characterGender(id) {
+  const c = characterById(id);
+  if (c && (c.gender === 'f' || c.gender === 'm')) return c.gender;
+  return String(c?.id || id || '').endsWith('_female') ? 'f' : 'm';
+}
+
+export function charactersByGender(gender) {
+  const g = gender === 'f' || gender === 'female' ? 'f' : 'm';
+  return CHARACTERS.filter((c) => characterGender(c.id) === g);
+}
+
+// 给电脑/默认角色按头像性别挑一个同性别、未占用的配音角色
+export function pickCharacterForGender(gender, used = [], rand = Math.random) {
+  const g = gender === 'f' || gender === 'female' ? 'f' : 'm';
+  const usedSet = new Set();
+  for (const id of used || []) usedSet.add(normalizeCharacter(id));
+  const pool = CHARACTERS.filter((c) => characterGender(c.id) === g && !usedSet.has(c.id));
+  const list = pool.length ? pool : CHARACTERS.filter((c) => characterGender(c.id) === g);
+  if (!list.length) return DEFAULT_CHARACTER;
+  const r = typeof rand === 'function' ? rand() : Math.random();
+  const idx = Math.min(list.length - 1, Math.max(0, Math.floor(r * list.length)));
+  return list[idx].id;
 }
 
 export function characterLine(character, id) {

@@ -14,10 +14,11 @@ import {
   CHARACTERS,
   characterLine,
   DEFAULT_CHARACTER,
-  normalizeCharacter
+  normalizeCharacter,
+  pickCharacterForGender
 } from '../public/shared/characters.js';
 import { applyProgress, INITIAL_COINS, levelFromExp } from '../public/shared/progression.js';
-import { AVATARS, DEFAULT_AVATAR, normalizeAvatar, resolveAvatar } from '../public/shared/avatars.js';
+import { AVATARS, DEFAULT_AVATAR, avatarById, normalizeAvatar, resolveAvatar } from '../public/shared/avatars.js';
 import { applyGameResult, publicUser } from './users.js';
 
 const BID_SECONDS = 30;
@@ -101,16 +102,14 @@ export class Room {
   addBot(name) {
     if (this.players.length >= 3) return null;
     const prof = botProfileFor(name);
-    const used = new Set(this.players.map((p) => normalizeCharacter(p.character)));
-    const pool = CHARACTERS.map((c) => c.id).filter((id) => !used.has(id));
-    const character = pool.length
-      ? pool[Math.floor(Math.random() * pool.length)]
-      : DEFAULT_CHARACTER;
-    const usedAvatars = new Set(this.players.map((p) => p.avatar));
-    const avatarPool = AVATARS.map((a) => a.id).filter((id) => !usedAvatars.has(id));
-    const avatar = avatarPool.length
-      ? avatarPool[Math.floor(Math.random() * avatarPool.length)]
-      : AVATARS[Math.floor(Math.random() * AVATARS.length)].id;
+    // 先选电脑头像（尽量不与桌上重复），再按头像性别选同性别配音角色，避免女角色配男声/男角色配女声
+    const usedAvatars = new Set(this.players.map((p) => normalizeAvatar(p.avatar || DEFAULT_AVATAR)));
+    const avatarPool = AVATARS.filter((a) => !usedAvatars.has(a.id));
+    const avatarPoolUse = avatarPool.length ? avatarPool : AVATARS;
+    const avatarObj = avatarPoolUse[Math.floor(Math.random() * avatarPoolUse.length)] || AVATARS[0];
+    const avatar = avatarObj.id;
+    const usedCharacters = new Set(this.players.map((p) => normalizeCharacter(p.character)));
+    const character = pickCharacterForGender(avatarById(avatar).gender, usedCharacters);
     const p = {
       id: 'bot-' + Math.random().toString(36).slice(2, 9),
       name,
