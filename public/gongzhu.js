@@ -25,8 +25,8 @@ function heartValue(card, n, revealed) {
   else if (rank === 13) v = -40;
   else if (rank === 12) v = -30;
   else if (rank === 11) v = -20;
-  else if (rank >= 5) v = -10;
-  else v = n === 2 ? -10 : 0;
+  else if (rank >= 5 && rank <= 10) v = -10; // 5..10
+  else v = n === 2 ? -10 : 0; // 2(rank 15)/3/4
   if (n === 4 && card === HA && revealed.has(HA)) v *= 2;
   return v;
 }
@@ -41,7 +41,7 @@ function scoreCardValue(card, n, revealed) {
 
 function isScoreCard(card, n) {
   if (card === SQ || card === DJ || card === C10) return true;
-  if (suitOf(card) === 1) return n === 2 || rankOf(card) >= 5;
+  if (suitOf(card) === 1) return n === 2 || (rankOf(card) >= 5 && rankOf(card) <= 14);
   return false;
 }
 
@@ -63,8 +63,7 @@ function capturedBasicScore(captured, n, revealed) {
   let subtotal = heartsScore + pigScore + sheepScore;
   if (hasTrans) subtotal *= n === 4 && revealed.has(C10) ? 4 : 2;
   let score = subtotal;
-  if (allHearts && hasPig && hasSheep && hasTrans) score = n === 2 ? 1200 : 800;
-  else if (n === 2 && allHearts) score += 200;
+  if (n !== 2 && allHearts && hasPig && hasSheep && hasTrans) score = 800;
   return score;
 }
 
@@ -591,7 +590,7 @@ export function createGongzhuRoom({ send, toast, haptics, onHallUpdate, onViewCh
         const info = $('gzRevealInfo');
         if (info) {
           const names = st.revealed.length
-            ? st.revealed.map((c) => `${cardLabel(c)}(×2)`).join('、')
+            ? st.revealed.map((c) => `${cardLabel(c)}(${c === C10 ? '×4' : '×2'})`).join('、')
             : '尚未亮牌';
           const done = st.revealDone[you];
           info.textContent = done ? `已选择完毕 · 已亮：${names}` : `已亮：${names}`;
@@ -706,6 +705,11 @@ export function createGongzhuRoom({ send, toast, haptics, onHallUpdate, onViewCh
     let basicLine = '';
     if (st.n === 2 && res.basicScores) {
       basicLine = `<div class="gz-result-basic">四组基本分：${res.basicScores.map((v, i) => `牌组${i + 1} ${fmtScore(v)}`).join(' · ')}（对家差值计分）</div>`;
+      if (Array.isArray(res.teamBasicScores)) {
+        const n0 = esc(st.players[0]?.name || '玩家1');
+        const n1 = esc(st.players[1]?.name || '玩家2');
+        basicLine += `<div class="gz-result-basic">对家基本分：${n0} ${fmtScore(res.teamBasicScores[0])} · ${n1} ${fmtScore(res.teamBasicScores[1])}</div>`;
+      }
     }
     const winNames = ended
       ? st.players.filter((p) => winnerSet.has(p.index)).map((p) => p.name).join('、')

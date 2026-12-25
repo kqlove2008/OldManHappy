@@ -48,10 +48,40 @@ function heartValue(card, n, revealed) {
   else if (rank === 13) v = -40;
   else if (rank === 12) v = -30;
   else if (rank === 11) v = -20;
-  else if (rank >= 5) v = -10;
-  else v = n === 2 ? -10 : 0; // 2/3/4
+  else if (rank >= 5 && rank <= 10) v = -10; // 5..10
+  else v = n === 2 ? -10 : 0; // 2(rank 15)/3/4
   if (n === 4 && card === HA && revealed && revealed.has(HA)) v *= 2;
   return v;
+}
+
+// 单副牌组（3/4 人局即单个玩家手牌）的基础分
+function groupBasicScore(taken, n, revealed) {
+  let heartsSum = 0;
+  let allHearts = true;
+  for (const h of HEARTS) {
+    if (taken.has(h)) heartsSum += heartValue(h, n, revealed);
+    else allHearts = false;
+  }
+  const hasPig = taken.has(SQ);
+  const hasSheep = taken.has(DJ);
+  const hasTrans = taken.has(C10);
+
+  let heartsScore = heartsSum;
+  if (n !== 2 && allHearts) heartsScore = 200; // 满红
+
+  let pigScore = 0;
+  let sheepScore = 0;
+  if (hasPig) pigScore = n === 4 && revealed.has(SQ) ? -200 : -100;
+  if (hasSheep) sheepScore = n === 4 && revealed.has(DJ) ? 200 : 100;
+
+  let subtotal = heartsScore + pigScore + sheepScore;
+  if (hasTrans) subtotal *= n === 4 && revealed.has(C10) ? 4 : 2;
+  let score = subtotal;
+
+  if (n !== 2 && allHearts && hasPig && hasSheep && hasTrans) {
+    score = 800; // 3/4人：全收800
+  }
+  return score;
 }
 
 function scoreHand(table, game) {
@@ -59,48 +89,48 @@ function scoreHand(table, game) {
   const revealed = game.revealed;
   const basic = [];
   for (let v = 0; v < game.handCount; v++) {
-    const taken = new Set(game.captured[v]);
-    let heartsSum = 0;
-    let allHearts = true;
-    for (const h of HEARTS) {
-      if (taken.has(h)) heartsSum += heartValue(h, n, revealed);
-      else allHearts = false;
-    }
-    const hasPig = taken.has(SQ);
-    const hasSheep = taken.has(DJ);
-    const hasTrans = taken.has(C10);
-
-    let heartsScore = heartsSum;
-    if (n !== 2 && allHearts) heartsScore = 200; // 满红
-
-    let pigScore = 0;
-    let sheepScore = 0;
-    if (hasPig) pigScore = n === 4 && revealed.has(SQ) ? -200 : -100;
-    if (hasSheep) sheepScore = n === 4 && revealed.has(DJ) ? 200 : 100;
-
-    let subtotal = heartsScore + pigScore + sheepScore;
-    if (hasTrans) subtotal *= n === 4 && revealed.has(C10) ? 4 : 2;
-    let score = subtotal;
-
-    if (allHearts && hasPig && hasSheep && hasTrans) {
-      score = n === 2 ? 1200 : 800; // 2人：大全1200；3/4人：满贯800
-    } else if (n === 2 && allHearts) {
-      score += 200; // 2人：小全正常计分后 +200
-    }
-    basic.push(score);
+    basic.push(groupBasicScore(new Set(game.captured[v]), n, revealed));
   }
 
   let handScores;
+  let teamBasicScores = null;
   if (n === 2) {
-    const team0 = basic[0] + basic[2];
-    const team1 = basic[1] + basic[3];
-    const delta = team0 - team1;
+    // 2 人局每人控两副牌：满红 / 全收按玩家两手牌合并判定
+    teamBasicScores = [0, 0];
+    for (let team = 0; team < 2; team++) {
+      const union = new Set();
+      for (let v = 0; v < game.handCount; v++) {
+        if (game.handSeats[v] !== team) continue;
+        for (const c of game.captured[v]) union.add(c);
+      }
+      let allHearts = true;
+      for (const h of HEARTS) {
+        if (!union.has(h)) {
+          allHearts = false;
+          break;
+        }
+      }
+      const hasPig = union.has(SQ);
+      const hasSheep = union.has(DJ);
+      const hasTrans = union.has(C10);
+      if (allHearts && hasPig && hasSheep && hasTrans) {
+        teamBasicScores[team] = 1200; // 2人：大全1200
+      } else {
+        let teamScore = 0;
+        for (let v = 0; v < game.handCount; v++) {
+          if (game.handSeats[v] === team) teamScore += basic[v];
+        }
+        if (allHearts) teamScore += 200; // 2人：小全正常计分后 +200
+        teamBasicScores[team] = teamScore;
+      }
+    }
+    const delta = teamBasicScores[0] - teamBasicScores[1];
     handScores = [delta, -delta];
   } else {
     handScores = basic.slice(0, n);
   }
   for (let i = 0; i < n; i++) table.match.cumulative[i] += handScores[i];
-  return { basic, handScores, cumulative: table.match.cumulative.slice() };
+  return { basic, handScores, teamBasicScores, cumulative: table.match.cumulative.slice() };
 }
 
 export function createGongzhuHub({
@@ -259,7 +289,6 @@ export function createGongzhuHub({
       handSeats: game ? game.handSeats.slice() : [],
       handCounts: game ? game.hands.map((h) => h.length) : [],
       myHands,
-      captured: game ? game.captured.map((arr) => arr.slice()) : [],
       capturedHands: game ? game.captured.map((arr) => arr.slice()) : [],
       revealed: game ? [...game.revealed] : [],
       revealDone: game ? game.revealDone.slice() : [],
@@ -666,6 +695,7 @@ export function createGongzhuHub({
       handIndex,
       basicScores: result.basic,
       handScores: result.handScores,
+      teamBasicScores: result.teamBasicScores,
       cumulative: result.cumulative,
       matchEnded,
       winners,
@@ -774,7 +804,14 @@ export function createGongzhuHub({
       send(ws, { t: 'authRequired', message: '请先登录或注册再进入拱猪厅' });
       return null;
     }
-    if (ws.meta.roomId != null || ws.meta.chkTableId != null || ws.meta.dsTableId != null || ws.meta.blTableId != null) {
+    if (
+      ws.meta.roomId != null ||
+      ws.meta.chkTableId != null ||
+      ws.meta.dsTableId != null ||
+      ws.meta.blTableId != null ||
+      ws.meta.fxTableId != null ||
+      ws.meta.extraTableId != null
+    ) {
       send(ws, { t: 'error', message: '请先离开其他棋桌' });
       return null;
     }
@@ -858,6 +895,13 @@ export function createGongzhuHub({
     p.ready = false;
     clearWsSeat(ws);
     if (notify) send(ws, { t: 'gzLeft' });
+    // 没有任何在线真人时立即回收牌桌，避免剩余电脑空转整局
+    if (!table.players.some((q) => !q.isBot && q.ws && q.ws.readyState === 1)) {
+      resetToLobby(table);
+      broadcastState(table);
+      broadcastTables();
+      return;
+    }
     if (table.phase === 'reveal' && table.game) {
       const idx = table.game.players.findIndex((q) => q.id === p.id);
       if (idx >= 0) table.game.revealDone[idx] = true;
