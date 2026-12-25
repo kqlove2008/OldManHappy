@@ -34,8 +34,8 @@ export const EXTRA_GAMES = {
   sh: {
     key: 'sh', label: '梭哈', glyph: '梭',
     seats: ['红方', '蓝方'],
-    sub: '五张成手 · 一局定胜负',
-    rule: '每方 5 张牌单轮下注 · 同花顺>四条>葫芦>同花>顺子>三条>两对>一对>散牌'
+    sub: '五张梭哈 · 分街下注',
+    rule: '五张梭哈 · 一暗四明分街发牌 · 每街一轮下注 · 同花顺>四条>葫芦>同花>顺子>三条>两对>一对>散牌'
   }
 };
 
@@ -251,15 +251,16 @@ export function createExtraRoom({ send, toast, haptics, isLoggedIn, needLogin } 
       } else if (key === 'sh' && g) {
         const act = g.lastAction || '';
         if (act === '底注 50') {
-          if (sfxMark.sh !== 'ante') { sfxMark.sh = 'ante'; sfx('chip'); }
+          if (sfxMark.sh !== 'ante') { sfxMark.sh = 'ante'; sfx('chip'); sfx('deal'); }
         } else if (act) {
-          const sig = `${g.lastActionSeat}:${act}`;
+          const sig = `${g.street || 0}:${g.lastActionSeat}:${act}`;
           if (sig !== sfxMark.sh) {
             sfxMark.sh = sig;
             if (act.includes('弃牌')) sfx('pass');
             else if (act.includes('梭哈')) sfx('allin');
-            else if (act.includes('加注') || act.includes('跟注')) sfx('chip');
+            else if (act.includes('加注') || act.includes('跟注') || act.includes('下注')) sfx('chip');
             else if (act.includes('过牌')) sfx('pass');
+            else if (act.includes('发第')) sfx('deal');
           }
         }
       }
@@ -844,15 +845,16 @@ export function createExtraRoom({ send, toast, haptics, isLoggedIn, needLogin } 
     const cards = [holeCard, ...(c.up || []).map((id) => cardHtml(id, true))].join('');
     const name = g.handNames && g.handNames[seat] ? g.handNames[seat] : '';
     const active = st.phase === 'playing' && g.turn === seat;
+    const handLabel = name || (holeShown ? '' : '暗牌');
     return `<div class="sh-player${isMe ? ' me' : ' opp'} seat-${seat}${active ? ' active' : ''}">
       <div class="sh-player-head">
         <span class="chk-player-avatar">${avatarHtml(p.avatar)}</span>
         <b>${esc(p.name)}${isMe ? '（你）' : ''}</b>
-        <span class="sh-hand-name">${esc(name || (holeShown ? '' : '暗牌'))}</span>
+        <span class="sh-hand-name">${esc(handLabel)}</span>
         ${active ? '<span class="sh-turn-tag">行动中</span>' : ''}
       </div>
       <div class="sh-cards">${cards}</div>
-      <div class="sh-player-foot">筹码 <b>${g.stacks[seat]}</b> · 本轮已下 <b>${g.committed[seat]}</b></div>
+      <div class="sh-player-foot">筹码 <b>${g.stacks[seat]}</b> · 本街已下 <b>${g.committed[seat]}</b></div>
     </div>`;
   }
 
@@ -866,7 +868,7 @@ export function createExtraRoom({ send, toast, haptics, isLoggedIn, needLogin } 
       <div class="sh-side sh-opp">${shSideHtml(st, opp, false)}</div>
       <div class="sh-center">
         <div class="sh-pot">底池 <b>${g.pot}</b></div>
-        <div class="sh-center-meta"><span>当前注 ${g.currentBet}</span><span>加注 ${g.raiseCount}/4</span>${lastLine}</div>
+        <div class="sh-center-meta"><span>${esc(g.streetLabel || '发牌中')}</span><span>当前注 ${g.currentBet}</span><span>加注 ${g.raiseCount}/${g.maxRaises || 4}</span>${lastLine}</div>
       </div>
       <div class="sh-side sh-me">${shSideHtml(st, st.you, true)}</div>
     </div>`;
@@ -897,7 +899,7 @@ export function createExtraRoom({ send, toast, haptics, isLoggedIn, needLogin } 
     const c = cfg();
     const g = st.game || {};
     const lv = `Lv.${p.level || 1}`;
-    if (key === 'sh') return `筹码 ${g.stacks ? g.stacks[p.seat] : '-'} · 本轮已下 ${g.committed ? g.committed[p.seat] : '-'} · ${lv}`;
+    if (key === 'sh') return `筹码 ${g.stacks ? g.stacks[p.seat] : '-'} · 本街已下 ${g.committed ? g.committed[p.seat] : '-'} · ${lv}`;
     if (key === 'go') return `${c.seats[p.seat]} · 提子 ${g.captures ? g.captures[p.seat] : 0} · ${lv}`;
     return `${c.seats[p.seat]} · ${lv}`;
   }
@@ -928,9 +930,10 @@ export function createExtraRoom({ send, toast, haptics, isLoggedIn, needLogin } 
       const g = st.game || {};
       if (!my) return `等待 ${turnName} 下注…`;
       if (pending) return '正在提交…';
+      const street = g.streetLabel ? `当前${g.streetLabel}。` : '';
       return g.toCall > 0
-        ? `对方下注：需跟注 ${g.toCall} 筹码，可选择跟注、加注或弃牌`
-        : '无人下注：可过牌或加注（每局限加注 4 次）';
+        ? `${street}对方下注：需跟注 ${g.toCall} 筹码，可选择跟注、加注或弃牌`
+        : `${street}无人下注：可过牌或下注（每街最多加注 4 次）`;
     }
     return '';
   }
@@ -1007,7 +1010,8 @@ export function createExtraRoom({ send, toast, haptics, isLoggedIn, needLogin } 
           if (acts.includes('check')) btns.push(`<button type="button" class="btn primary sh-act-btn" data-sh-action="check" ${pending ? 'disabled' : ''}>过牌</button>`);
           if (acts.includes('call')) btns.push(`<button type="button" class="btn primary sh-act-btn" data-sh-action="call" ${pending ? 'disabled' : ''}>跟注 ${g.toCall || 0}</button>`);
           for (const amt of (Array.isArray(g.raiseOptions) ? g.raiseOptions : [])) {
-            btns.push(`<button type="button" class="btn ghost sh-act-btn" data-sh-action="raise" data-amount="${Number(amt)}" ${pending ? 'disabled' : ''}>加注 ${Number(amt)}</button>`);
+            const raiseLabel = (g.currentBet || 0) > 0 || (g.toCall || 0) > 0 ? `加注 ${Number(amt)}` : `下注 ${Number(amt)}`;
+            btns.push(`<button type="button" class="btn ghost sh-act-btn" data-sh-action="raise" data-amount="${Number(amt)}" ${pending ? 'disabled' : ''}>${raiseLabel}</button>`);
           }
           if (acts.includes('allin')) btns.push(`<button type="button" class="btn ghost sh-act-btn danger" data-sh-action="allin" ${pending ? 'disabled' : ''}>梭哈</button>`);
           if (acts.includes('fold')) btns.push(`<button type="button" class="btn ghost sh-act-btn" data-sh-action="fold" ${pending ? 'disabled' : ''}>弃牌</button>`);

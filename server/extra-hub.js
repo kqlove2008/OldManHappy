@@ -7,7 +7,8 @@ import {
   xqPieceChar, xqPieceSide, xqPickMove,
   GM_SIZE, gmNewBoard, gmIndex, gmFindWin, gmPickMove,
   goNewBoard, goTryMove, goScore, goPickMove,
-  shNewDeck, shEvaluate, shCompare, shActions, shPickAction
+  shNewDeck, shEvaluate, shHandName, shCompare, shActions, shPickAction,
+  shFirstSeat, shStreetLabel, SH_MIN_RAISE, SH_MAX_RAISES
 } from '../public/shared/extra-rules.js';
 
 const HALL_COUNT = 6;
@@ -135,6 +136,8 @@ export function createExtraHub(opts = {}) {
     }));
     const canAct = table.phase === 'playing' && g.turn === seat;
     const info = canAct ? shActions(g, seat) : { toCall: Math.max(0, g.currentBet - g.committed[seat]), actions: [], raiseOptions: [] };
+    const myCards = g.cards[seat] || [];
+    const oppUp = (g.cards[1 - seat] || []).slice(1);
     return {
       cards,
       stacks: g.stacks.slice(),
@@ -142,7 +145,11 @@ export function createExtraHub(opts = {}) {
       pot: g.pot,
       currentBet: g.currentBet,
       turn: g.turn,
+      street: g.street || (g.cards[0] ? g.cards[0].length : 0),
+      streetLabel: shStreetLabel(g.street || (g.cards[0] ? g.cards[0].length : 0)),
+      firstSeat: g.firstSeat ?? null,
       raiseCount: g.raiseCount,
+      maxRaises: SH_MAX_RAISES,
       lastAction: g.lastAction || '',
       lastActionSeat: g.lastActionSeat ?? null,
       toCall: info.toCall,
@@ -150,8 +157,11 @@ export function createExtraHub(opts = {}) {
       raiseOptions: info.raiseOptions || [],
       revealed,
       handNames: revealed
-        ? [shEvaluate(g.cards[0]).name, shEvaluate(g.cards[1]).name]
-        : [shEvaluate(g.cards[seat]).name, null],
+        ? [shHandName(g.cards[0]), shHandName(g.cards[1])]
+        : [
+            seat === 0 ? shHandName(myCards) : shHandName(oppUp),
+            seat === 1 ? shHandName(myCards) : shHandName(oppUp)
+          ],
       winnerSeat: g.winnerSeat ?? null,
       tie: !!g.tie,
       reason: g.reason || ''
@@ -361,11 +371,11 @@ export function createExtraHub(opts = {}) {
         else act = { action: 'fold' };
       }
       // 电脑选出的加注额可能不合法（如筹码不足），逐级回退保证不会卡死回合
-      if (!applyShAction(table, seat, act, true, isBot)) {
+      if (!applyShAction(table, seat, act, timedOut, isBot)) {
         const fallback = info.actions.includes('check')
           ? { action: 'check' }
           : info.actions.includes('call') ? { action: 'call' } : { action: 'fold' };
-        if (!applyShAction(table, seat, fallback, true, isBot)) endGame(table, 1 - seat, '操作无效');
+        if (!applyShAction(table, seat, fallback, timedOut, isBot)) endGame(table, 1 - seat, '操作无效');
       }
     }
   }
@@ -480,9 +490,25 @@ export function createExtraHub(opts = {}) {
     g.pot += amt;
     return amt;
   }
+  function shDealTo(g, street) {
+    while (g.cards[0].length < street && g.deck.length >= 2) {
+      g.cards[0].push(g.deck.pop());
+      g.cards[1].push(g.deck.pop());
+    }
+    g.street = g.cards[0].length;
+  }
+  function shResetStreetBet(g) {
+    g.committed = [0, 0];
+    g.currentBet = 0;
+    g.raiseCount = 0;
+    g.lastCheck = false;
+    g.firstSeat = shFirstSeat(g);
+    g.turn = g.firstSeat;
+  }
   function shShowdown(table) {
     const g = table.sh;
     normalizeSh(g);
+    shDealTo(g, 5);
     const e0 = shEvaluate(g.cards[0]);
     const e1 = shEvaluate(g.cards[1]);
     const cmp = shCompare(e0, e1);
@@ -508,6 +534,37 @@ export function createExtraHub(opts = {}) {
     table.sh = g;
     endGame(table, winnerSeat, g.reason, { tie: g.tie, handNames: names, stacks: g.stacks.slice(), revealed: true });
   }
+  function shAllInLocked(g) {
+    return g.stacks[0] <= 0 || g.stacks[1] <= 0;
+  }
+  function shRunOut(table) {
+    const g = table.sh;
+    normalizeSh(g);
+    while (g.street < 5) {
+      shDealTo(g, g.street + 1);
+      pushLog(table, `全下后发${shStreetLabel(g.street)}`);
+    }
+    shShowdown(table);
+  }
+  function shFinishStreet(table) {
+    const g = table.sh;
+    normalizeSh(g);
+    if (g.street >= 5) {
+      shShowdown(table);
+      return;
+    }
+    if (shAllInLocked(g)) {
+      shRunOut(table);
+      return;
+    }
+    shDealTo(g, g.street + 1);
+    shResetStreetBet(g);
+    const first = playerAt(table, g.turn);
+    g.lastAction = `发${shStreetLabel(g.street)}`;
+    g.lastActionSeat = null;
+    pushLog(table, `发${shStreetLabel(g.street)}，${first?.name || ''} 先说话`);
+    afterTurn(table);
+  }
   function applyShAction(table, seat, act, auto = false, isBot = false) {
     if (table.phase !== 'playing' || !table.sh || table.sh.turn !== seat || table.sh.finished) return false;
     const g = table.sh;
@@ -521,7 +578,7 @@ export function createExtraHub(opts = {}) {
       if (info.rawCall > 0) return false;
       g.lastAction = '过牌';
       pushLog(table, `${pname} 过牌`);
-      if (g.lastCheck) { shShowdown(table); return true; }
+      if (g.lastCheck || g.stacks[1 - seat] <= 0) { shFinishStreet(table); return true; }
       g.lastCheck = true;
       g.turn = 1 - seat;
       afterTurn(table);
@@ -533,7 +590,7 @@ export function createExtraHub(opts = {}) {
       g.lastAction = `跟注 ${amt}`;
       pushLog(table, `${pname} 跟注 ${amt}`);
       g.lastCheck = false;
-      shShowdown(table);
+      shFinishStreet(table);
       return true;
     }
     if (action === 'fold') {
@@ -551,18 +608,21 @@ export function createExtraHub(opts = {}) {
       return true;
     }
     if (action === 'raise') {
-      const amount = Math.floor(Number(act?.amount) || 0);
-      if (amount < 50 || amount > g.stacks[seat] || g.raiseCount >= 4) return false;
-      const newCommit = g.committed[seat] + amount;
-      if (newCommit <= g.currentBet || newCommit - g.currentBet < 50) return false;
-      shCommit(g, seat, amount);
-      g.currentBet = newCommit;
+      const raiseBy = Math.floor(Number(act?.amount) || 0);
+      const need = info.toCall + raiseBy;
+      if (raiseBy < SH_MIN_RAISE || need > g.stacks[seat] || g.raiseCount >= SH_MAX_RAISES) return false;
+      shCommit(g, seat, need);
+      g.currentBet = g.committed[seat];
       g.raiseCount += 1;
       g.lastCheck = false;
-      g.lastAction = `加注到 ${newCommit}`;
-      pushLog(table, `${pname} 加注到 ${newCommit}`);
+      const verb = info.rawCall > 0 ? '加注到' : '下注';
+      g.lastAction = info.rawCall > 0 ? `加注到 ${g.currentBet}` : `下注 ${raiseBy}`;
+      pushLog(table, `${pname} ${verb} ${info.rawCall > 0 ? g.currentBet : raiseBy}`);
       g.turn = 1 - seat;
-      if (g.stacks[1 - seat] <= 0) { shShowdown(table); return true; }
+      if (g.stacks[1 - seat] <= 0) {
+        shFinishStreet(table);
+        return true;
+      }
       afterTurn(table);
       return true;
     }
@@ -579,9 +639,12 @@ export function createExtraHub(opts = {}) {
       g.lastCheck = false;
       g.lastAction = `梭哈（全下 ${amount}）`;
       pushLog(table, `${pname} 梭哈！全下 ${amount}`);
-      if (wasCall) { shShowdown(table); return true; }
+      if (wasCall) { shFinishStreet(table); return true; }
       g.turn = 1 - seat;
-      if (g.stacks[1 - seat] <= 0) { shShowdown(table); return true; }
+      if (g.stacks[1 - seat] <= 0) {
+        shFinishStreet(table);
+        return true;
+      }
       afterTurn(table);
       return true;
     }
@@ -615,17 +678,16 @@ export function createExtraHub(opts = {}) {
     } else if (key === 'sh') {
       table.gameState = null;
       const deck = shNewDeck();
-      const cards = [
-        [deck.pop(), deck.pop(), deck.pop(), deck.pop(), deck.pop()],
-        [deck.pop(), deck.pop(), deck.pop(), deck.pop(), deck.pop()]
-      ];
       table.sh = {
-        cards,
+        deck,
+        cards: [[], []],
         stacks: [950, 950],
-        committed: [50, 50],
+        committed: [0, 0],
         pot: 100,
-        currentBet: 50,
+        currentBet: 0,
+        street: 0,
         turn: 0,
+        firstSeat: 0,
         raiseCount: 0,
         lastCheck: false,
         lastAction: '底注 50',
@@ -636,7 +698,10 @@ export function createExtraHub(opts = {}) {
         tie: false,
         reason: ''
       };
-      pushLog(table, '对局开始：双方各下底注 50，黑桃/红桃 5 张梭哈');
+      shDealTo(table.sh, 2);
+      shResetStreetBet(table.sh);
+      const first = playerAt(table, table.sh.turn);
+      pushLog(table, `对局开始：双方各下底注 50，先发一暗一明，${first?.name || ''} 先说话`);
     }
     sendState(table);
     broadcastTables(key, table.hallId);

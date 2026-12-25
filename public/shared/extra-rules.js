@@ -457,12 +457,16 @@ export function goPickMove(board, color, ko = null, level = 10) {
 }
 
 /* =========================================================================
-   四、梭哈 Showhand（52 张牌 5 张成手；同花顺 > 四条 > 葫芦 > 同花 > 顺子 > 三条 > 两对 > 一对 > 散牌）
+   四、梭哈 Showhand（五张梭哈：1 暗 4 明，分街发牌，每街一轮下注）
+   牌型：同花顺 > 四条 > 葫芦 > 同花 > 顺子 > 三条 > 两对 > 一对 > 散牌
    ========================================================================= */
 export const SH_SUITS = ['♠', '♥', '♣', '♦'];
 export const SH_SUIT_NAMES = ['黑桃', '红桃', '梅花', '方块'];
 export const SH_RANK_LABELS = { 2: '2', 3: '3', 4: '4', 5: '5', 6: '6', 7: '7', 8: '8', 9: '9', 10: '10', 11: 'J', 12: 'Q', 13: 'K', 14: 'A' };
 export const SH_HAND_NAMES = ['散牌', '一对', '两对', '三条', '顺子', '同花', '葫芦', '四条', '同花顺'];
+export const SH_STREET_LABELS = { 2: '第二张', 3: '第三张', 4: '第四张', 5: '第五张' };
+export const SH_MIN_RAISE = 50;
+export const SH_MAX_RAISES = 4;
 export function shCardRank(id) { return 2 + Math.floor(id / 4); }
 export function shCardSuit(id) { return id % 4; }
 export function shNewDeck() {
@@ -501,6 +505,35 @@ export function shEvaluate(cards) {
   return { cat, name: SH_HAND_NAMES[cat], score: [cat, ...kickers] };
 }
 
+// 未满 5 张时只判定已成手的对子/三条/四条，供当前街显示和比明牌
+export function shEvaluatePartial(cards) {
+  if (!Array.isArray(cards) || !cards.length) return { cat: -1, name: '', score: [-1] };
+  if (cards.length === 5) return shEvaluate(cards);
+  const ranks = cards.map(shCardRank).sort((a, b) => b - a);
+  const counts = new Map();
+  for (const r of ranks) counts.set(r, (counts.get(r) || 0) + 1);
+  const groups = [...counts.entries()].sort((a, b) => b[1] - a[1] || b[0] - a[0]);
+  let cat, kickers;
+  if (groups[0][1] === 4) { cat = 7; kickers = [groups[0][0], ...groups.slice(1).map((g) => g[0])]; }
+  else if (groups[0][1] === 3) { cat = 3; kickers = [groups[0][0], ...groups.slice(1).map((g) => g[0])]; }
+  else if (groups[0][1] === 2 && groups[1] && groups[1][1] === 2) {
+    cat = 2;
+    kickers = [groups[0][0], groups[1][0], ...groups.slice(2).map((g) => g[0])];
+  } else if (groups[0][1] === 2) {
+    cat = 1;
+    kickers = [groups[0][0], ...groups.slice(1).map((g) => g[0])];
+  } else {
+    cat = 0;
+    kickers = ranks.slice();
+  }
+  return { cat, name: SH_HAND_NAMES[cat], score: [cat, ...kickers] };
+}
+
+export function shHandName(cards) {
+  const ev = !cards || cards.length < 5 ? shEvaluatePartial(cards) : shEvaluate(cards);
+  return ev.name || '';
+}
+
 export function shCompare(a, b) {
   const sa = Array.isArray(a) ? a : a.score;
   const sb = Array.isArray(b) ? b : b.score;
@@ -515,76 +548,138 @@ export function shDisplayCard(id) {
   return `${SH_RANK_LABELS[shCardRank(id)]}${SH_SUITS[shCardSuit(id)]}`;
 }
 
+export function shStreetLabel(street) {
+  return SH_STREET_LABELS[street] || `第${street}张`;
+}
+
+// 明牌大的先说话：先比明牌成手，再比点数；第二张同点时黑桃 > 红桃 > 梅花 > 方块
+export function shFirstSeat(game) {
+  const up0 = (game?.cards?.[0] || []).slice(1);
+  const up1 = (game?.cards?.[1] || []).slice(1);
+  if (!up0.length || !up1.length) return 0;
+  if (up0.length === 1 && up1.length === 1) {
+    const r0 = shCardRank(up0[0]);
+    const r1 = shCardRank(up1[0]);
+    if (r0 !== r1) return r0 > r1 ? 0 : 1;
+    return shCardSuit(up0[0]) <= shCardSuit(up1[0]) ? 0 : 1;
+  }
+  const cmp = shCompare(shEvaluatePartial(up0), shEvaluatePartial(up1));
+  if (cmp !== 0) return cmp > 0 ? 0 : 1;
+  return 0;
+}
+
+function shRaiseOptions(game, seat, actions, stack, toCall, rawCall) {
+  if (!actions.includes('raise')) return [];
+  const maxBy = rawCall > 0 ? stack - toCall : stack;
+  const opts = [100, 300, 1000].filter((n) => n >= SH_MIN_RAISE && n <= maxBy);
+  if (!opts.length && maxBy >= SH_MIN_RAISE) opts.push(maxBy);
+  return opts;
+}
+
 // 当前可执行动作（后端校验与前端按钮共用）
+// raise 的 amount 表示在跟注之外再加多少；无人下注时 amount 就是本街下注额
 export function shActions(game, seat) {
-  if (!game || game.finished) return { toCall: 0, stack: 0, actions: [] };
+  if (!game || game.finished) return { toCall: 0, stack: 0, actions: [], raiseOptions: [] };
   const stack = game.stacks[seat];
   const committed = game.committed[seat];
   const rawCall = Math.max(0, game.currentBet - committed);
   const toCall = Math.min(stack, rawCall);
   const actions = [];
+  if (stack <= 0) return { toCall: 0, rawCall, stack, actions, minRaise: SH_MIN_RAISE, raiseOptions: [] };
+  // 对手已全下（没有剩余筹码）：只能跟注/弃牌或过牌，不能再加注/梭哈超过对手可跟注的额度
+  const oppAllIn = Array.isArray(game.stacks) && game.stacks[1 - seat] <= 0;
   if (rawCall <= 0) {
-    actions.push('check', 'allin');
-    if (game.raiseCount < 4 && stack >= 50) actions.push('raise');
+    actions.push('check');
+    if (!oppAllIn) {
+      actions.push('allin');
+      if (game.raiseCount < SH_MAX_RAISES && stack >= SH_MIN_RAISE) actions.push('raise');
+    }
   } else {
     actions.push('fold', 'call');
-    if (stack > 0) actions.push('allin');
-    if (game.raiseCount < 4 && stack - toCall >= 50) actions.push('raise');
+    if (!oppAllIn) {
+      actions.push('allin');
+      if (game.raiseCount < SH_MAX_RAISES && stack - toCall >= SH_MIN_RAISE) actions.push('raise');
+    }
   }
-  return { toCall, rawCall, stack, actions, minRaise: 50, raiseOptions: [100, 300, 1000].filter((n) => actions.includes('raise') && n <= stack - toCall + (rawCall > 0 ? toCall : 0) && n + committed > game.currentBet) };
+  return {
+    toCall,
+    rawCall,
+    stack,
+    actions,
+    minRaise: SH_MIN_RAISE,
+    raiseOptions: shRaiseOptions(game, seat, actions, stack, toCall, rawCall)
+  };
 }
 
-// 机器人梭哈动作
+function shMadeStrength(cards, street) {
+  const ev = cards.length >= 5 ? shEvaluate(cards) : shEvaluatePartial(cards);
+  let cat = ev.cat;
+  // 早期未成对的大牌按高张强度处理，避免把两张散牌当成最终散牌直接弃掉
+  if (cat <= 0) {
+    const high = Math.max(...cards.map(shCardRank), 0);
+    if (high >= 14) cat = street <= 3 ? 1 : 0;
+    else if (high >= 12 && street <= 2) cat = 1;
+  }
+  return { cat, ev, street };
+}
+
+// 机器人梭哈动作：看自己当前成手、对手明牌和本街注码
 export function shPickAction(game, seat, level = 10) {
   const info = shActions(game, seat);
   if (!info.actions.length) return null;
-  const hand = shEvaluate(game.cards[seat]);
-  const cat = hand.cat;
+  const mine = game.cards[seat] || [];
+  const street = mine.length || game.street || 2;
+  const { cat, ev } = shMadeStrength(mine, street);
+  const oppUp = (game.cards[1 - seat] || []).slice(1);
+  const oppShow = oppUp.length ? shEvaluatePartial(oppUp) : { cat: 0, score: [0] };
   const rnd = Math.random;
   const has = (a) => info.actions.includes(a);
   const toCall = info.toCall;
+  const ahead = shCompare(shEvaluatePartial(mine.slice(1)), oppShow) >= 0;
+  const strong = cat >= 3 || (cat >= 2 && street >= 4) || (cat >= 1 && (ev.score[1] || 0) >= 12);
+  const medium = cat >= 1 || ahead;
+
+  const raiseAmt = () => {
+    const opts = info.raiseOptions || [];
+    if (!opts.length) return null;
+    if (strong && opts.includes(300)) return 300;
+    if (opts.includes(100)) return 100;
+    return opts[0];
+  };
+
   if (toCall <= 0) {
-    if (cat >= 6 && has('allin') && rnd() < 0.35 + level * 0.02) return { action: 'allin' };
+    if (strong && has('allin') && street >= 5 && rnd() < 0.28 + level * 0.015) return { action: 'allin' };
     if (has('raise')) {
-      let chance = 0;
-      if (cat >= 4) chance = 0.9;
-      else if (cat >= 2) chance = 0.55 + level * 0.015;
-      else if (cat === 1) chance = 0.35;
-      else chance = 0.12 + (level < 8 ? 0.12 : 0);
-      if (rnd() < Math.min(0.92, chance)) {
-        const amt = cat >= 4 ? 300 : cat >= 2 ? 150 : 100;
-        if (amt >= 50 && amt <= info.stack) return { action: 'raise', amount: amt };
-        return { action: 'raise', amount: 100 };
+      let chance = 0.1;
+      if (strong) chance = 0.72 + level * 0.01;
+      else if (medium) chance = 0.28 + level * 0.012;
+      else if (level < 8) chance = 0.18;
+      if (rnd() < Math.min(0.9, chance)) {
+        const amt = raiseAmt();
+        if (amt) return { action: 'raise', amount: amt };
       }
     }
     return { action: 'check' };
   }
-  // 面对下注
+
   const ratio = toCall / Math.max(1, info.stack + toCall);
-  if (cat >= 6) {
-    if (has('allin') && rnd() < 0.5 + level * 0.015) return { action: 'allin' };
-    if (has('raise') && rnd() < 0.55 && info.stack > toCall + 50) return { action: 'raise', amount: Math.min(300, info.stack - toCall) };
+  if (strong) {
+    if (has('allin') && street >= 5 && rnd() < 0.32 + level * 0.012) return { action: 'allin' };
+    if (has('raise') && rnd() < 0.4) {
+      const amt = raiseAmt();
+      if (amt && info.stack > toCall + amt) return { action: 'raise', amount: amt };
+    }
     return { action: 'call' };
   }
-  if (cat >= 4) {
-    if (has('raise') && rnd() < 0.35 && info.stack > toCall + 50) return { action: 'raise', amount: Math.min(200, info.stack - toCall) };
-    return { action: 'call' };
+  if (cat >= 2 || (cat >= 1 && (ev.score[1] || 0) >= 11)) {
+    if (ratio <= 0.45 || toCall <= 200) return { action: 'call' };
+    return level >= 10 && ratio > 0.6 ? { action: 'fold' } : { action: 'call' };
   }
-  if (cat >= 3) {
-    if (ratio <= 0.55 || level < 8) return { action: 'call' };
+  if (medium) {
+    if (toCall <= 100 || ratio <= 0.22) return { action: 'call' };
+    if (level < 8 && rnd() < 0.35) return { action: 'call' };
     return { action: 'fold' };
   }
-  if (cat === 2) {
-    if (toCall <= 250 || ratio <= 0.25) return { action: 'call' };
-    return { action: 'fold' };
-  }
-  if (cat === 1) {
-    const pairRank = hand.score[1] || 0;
-    const limit = pairRank >= 11 ? 200 : 100;
-    if (toCall <= limit && (level >= 6 || rnd() < 0.5)) return { action: 'call' };
-    return { action: 'fold' };
-  }
-  // 散牌：偶尔偷鸡跟小注
-  if (toCall <= 50 && rnd() < (level < 8 ? 0.3 : 0.12)) return { action: 'call' };
+  if (toCall <= 50 && rnd() < (level < 8 ? 0.28 : 0.1)) return { action: 'call' };
   return { action: 'fold' };
 }

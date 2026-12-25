@@ -8,7 +8,8 @@ import {
   XQ_COLS, xqInitialBoard, xqLegalMovesForSeat, xqMovesFrom, xqApplyMove, xqInCheck, xqPickMove,
   xqIndex, GM_SIZE, gmNewBoard, gmIndex, gmFindWin, gmPickMove,
   goNewBoard, goIndex, goTryMove, goScore, goLegalMoves, goPickMove,
-  shNewDeck, shEvaluate, shCompare, shActions, shPickAction, shCardRank, shCardSuit
+  shNewDeck, shEvaluate, shEvaluatePartial, shCompare, shActions, shPickAction, shCardRank, shCardSuit,
+  shFirstSeat, shHandName
 } from '../public/shared/extra-rules.js';
 
 /* ================= 规则单测 ================= */
@@ -172,21 +173,38 @@ test('梭哈：牌型大小、比较、可选动作与机器人动作', () => {
   // 同牌型比踢脚
   assert.equal(shCompare(pair, shEvaluate(cards([12, 12, 3, 6, 10]))), -1);
   assert.equal(shCompare(shEvaluate(cards([12, 12, 3, 6, 10])), pair), 1);
-  // 动作
-  const base = { stacks: [950, 950], committed: [50, 50], currentBet: 50, raiseCount: 0, finished: false };
+  // 未满 5 张只判定已成手牌型；提前弃牌摊牌也不会出现“无效”
+  assert.equal(shEvaluatePartial(cards([12, 12])).name, '一对');
+  assert.equal(shEvaluatePartial(cards([9, 9, 9, 2])).name, '三条');
+  assert.equal(shHandName(cards([14, 3])), '散牌');
+  assert.equal(shHandName(cards([9, 9])), '一对');
+  // 面对已全下的对手只能跟注或弃牌，不能再加注/梭哈
+  const vsAllIn = shActions({ stacks: [0, 900], committed: [200, 0], currentBet: 200, raiseCount: 1, finished: false }, 1);
+  assert.deepEqual(vsAllIn.actions, ['fold', 'call']);
+  assert.equal(vsAllIn.raiseOptions.length, 0);
+  // 第二张明牌大的先说话；同点比花色，黑桃大于方块
+  const firstHigh = shFirstSeat({ cards: [[cards([3])[0], cards([9], 0)[0]], [cards([4])[0], cards([13], 3)[0]]] });
+  assert.equal(firstHigh, 1);
+  const firstSuit = shFirstSeat({ cards: [[cards([2])[0], (14 - 2) * 4 + 0], [cards([5])[0], (14 - 2) * 4 + 3]] });
+  assert.equal(firstSuit, 0);
+  // 动作：新一街从 0 注开始
+  const base = { stacks: [950, 950], committed: [0, 0], currentBet: 0, raiseCount: 0, finished: false };
   const info = shActions(base, 0);
   assert.ok(info.actions.includes('check') && info.actions.includes('allin') && !info.actions.includes('fold'));
   assert.equal(info.toCall, 0);
-  const info2 = shActions({ ...base, committed: [50, 150], currentBet: 150, stacks: [950, 850] }, 0);
+  assert.ok(info.raiseOptions.includes(100));
+  const info2 = shActions({ ...base, committed: [0, 100], currentBet: 100, stacks: [950, 850] }, 0);
   assert.ok(info2.actions.includes('fold') && info2.actions.includes('call') && info2.actions.includes('raise'));
   assert.equal(info2.toCall, 100);
+  assert.ok(info2.raiseOptions.includes(100), '跟注后仍可再加注 100');
   // 任意合法牌局下机器人动作都必须在可选列表内
   for (let t = 0; t < 50; t++) {
     const deck = shNewDeck();
+    const n = 2 + (t % 4);
     const g = {
-      cards: [deck.slice(0, 5), deck.slice(5, 10)],
+      cards: [deck.slice(0, n), deck.slice(5, 5 + n)],
       stacks: [100 + Math.floor(Math.random() * 900), 100 + Math.floor(Math.random() * 900)],
-      committed: [50, 50], currentBet: 50, raiseCount: 0, finished: false
+      committed: [0, 0], currentBet: 0, raiseCount: 0, finished: false, street: n
     };
     for (const seat of [0, 1]) {
       const act = shPickAction(g, seat, 3 + t % 16);
@@ -313,17 +331,34 @@ test('新增四游戏大厅：入座/补电脑/对弈/结算/离开', async () =
     await waitFor(() => a.states.sh?.tableId === 4001 && a.states.sh.phase === 'lobby', 2000, 'shSit');
     send(a, { t: 'shReady', on: true });
     send(a, { t: 'shFillBots' });
-    await waitFor(() => a.states.sh.phase === 'playing' && a.states.sh.game.turn === 0, 2000, 'shStart');
-    send(a, { t: 'shAction', action: 'check' });
-    await waitFor(() => a.states.sh.phase === 'ended' || (a.states.sh.game.turn === 0 && a.states.sh.game.lastActionSeat === 1), 2500, 'shBot');
-    if (a.states.sh.phase === 'playing') {
-      const acts = a.states.sh.game.actions;
-      send(a, { t: 'shAction', action: acts.includes('call') ? 'call' : acts.includes('check') ? 'check' : 'fold' });
-      await waitFor(() => a.states.sh.phase === 'ended', 2000, 'shEnd');
+    await waitFor(() => a.states.sh.phase === 'playing' && a.states.sh.game && a.states.sh.game.street === 2, 2000, 'shStart');
+    assert.equal(a.states.sh.game.cards[0].up.length, 1);
+    assert.equal(a.states.sh.game.cards[1].up.length, 1);
+    const started = Date.now();
+    while (a.states.sh.phase === 'playing' && Date.now() - started < 12000) {
+      if (a.states.sh.game.turn === 0) {
+        const acts = a.states.sh.game.actions || [];
+        const action = acts.includes('check') ? 'check' : acts.includes('call') ? 'call' : 'fold';
+        const prev = `${a.states.sh.game.street}:${a.states.sh.game.lastAction}:${a.states.sh.game.turn}:${a.states.sh.phase}`;
+        send(a, { t: 'shAction', action });
+        await waitFor(
+          () => a.states.sh.phase === 'ended' || `${a.states.sh.game.street}:${a.states.sh.game.lastAction}:${a.states.sh.game.turn}:${a.states.sh.phase}` !== prev,
+          2500,
+          'shAct'
+        );
+      } else {
+        await waitFor(
+          () => a.states.sh.phase === 'ended' || a.states.sh.game.turn === 0,
+          2500,
+          'shTurn'
+        );
+      }
     }
     const end = a.states.sh;
     assert.equal(end.phase, 'ended');
     assert.ok(end.game && end.game.revealed === true);
+    assert.equal(end.game.cards[0].up.length, 4);
+    assert.equal(end.game.cards[1].up.length, 4);
     // 自动回大厅后无真人则清空整桌
     send(a, { t: 'shLeave' });
     await waitFor(() => a.left.sh, 1500, 'shLeft');
