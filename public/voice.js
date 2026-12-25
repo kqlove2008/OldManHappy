@@ -136,7 +136,7 @@ class VoiceEngine {
 
   lineUrl(characterId, lineId) {
     const c = characterById(characterId).id;
-    return new URL(`audio/voices/${c}/${lineId}.mp3?v=119`, document.baseURI).href;
+    return new URL(`audio/voices/${c}/${lineId}.mp3?v=120`, document.baseURI).href;
   }
 
   async loadBuffer(characterId, lineId) {

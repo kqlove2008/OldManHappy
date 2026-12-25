@@ -10,7 +10,7 @@
   cardSuit
 } from './shared/rules.js?v=73';
 import { audio } from './audio.js?v=114';
-import { voice } from './voice.js?v=119';
+import { voice } from './voice.js?v=120';
 import { haptics } from './haptics.js';
 import { rtc } from './rtc.js?v=105';
 import { VOICE_LINES } from './shared/voice-lines.js';
@@ -3021,7 +3021,6 @@ function onState(msg) {
   }
   lastHandSig = handSig;
 
-  const seatIsBot = (seat) => !!(msg.players || []).find((p) => p.seat === seat)?.isBot;
   const playSig = msg.lastPlay ? `${msg.lastPlay.seat}:${msg.lastPlay.cards.join(',')}` : '';
   if (playSig && playSig !== lastPlaySig) {
     const type = msg.lastPlay.type;
@@ -3036,11 +3035,7 @@ function onState(msg) {
   lastPlaySig = playSig;
 
   if (msg.landlord != null && (!prev || prev.landlord == null)) {
-    if (msg.landlord === msg.you) {
-      voice.playLine(myCharacterId(), 'grab');
-    } else if (!seatIsBot(msg.landlord)) {
-      voice.playLine(charOf(msg.landlord), 'start');
-    }
+    // 地主产生只做画面提示，不自动播报“地主已产生/开始出牌”，避免每局重复吵人
     if (scene3d) scene3d.pulse('bid');
   }
 
@@ -3092,7 +3087,7 @@ function onState(msg) {
     } else {
       haptics.lose();
     }
-    voice.playLine(myCharacterId(), won ? 'thanks' : 'again');
+    // 结算只保留胜负音效/动画，不自动播报承让/再来一局等闲聊语音
   }
   lastPhase = msg.phase;
 
