@@ -49,11 +49,11 @@ import {
   normalizeAvatar
 } from './shared/avatars.js';
 import { createCheckersRoom } from './checkers.js?v=101';
-import { createGongzhuRoom } from './gongzhu.js?v=121';
+import { createGongzhuRoom } from './gongzhu.js?v=122';
 import { createDoushouRoom } from './doushou.js?v=101';
 import { createBilliardsRoom } from './billiards.js?v=101';
 import { createFeixingRoom } from './feixing.js?v=101';
-import { createExtraRoom, EXTRA_GAMES } from './extra.js?v=121';
+import { createExtraRoom, EXTRA_GAMES } from './extra.js?v=122';
 
 const $ = (id) => document.getElementById(id);
 
@@ -259,6 +259,7 @@ function applyCardBackUI() {
   document.body.dataset.cardBack = b.id;
   document.documentElement.style.setProperty('--card-back-img', `url("cardbacks/${b.id}.svg")`);
   if (scene3d && typeof scene3d.setCardBack === 'function') scene3d.setCardBack(b.id);
+  try { window.dispatchEvent(new CustomEvent('ddz:cardback', { detail: { id: b.id } })); } catch {}
 }
 
 function chooseCardBack(id) {

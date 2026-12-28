@@ -123,7 +123,7 @@ export function createExtraRoom({ send, toast, haptics, isLoggedIn, needLogin } 
     panelTitle: $('extraPanelTitle'), panelStatus: $('extraPanelStatus'), panelSeats: $('extraPanelSeats'),
     panelBack: $('extraPanelBack'), readyBtn: $('extraReadyBtn'), fillBtn: $('extraFillBtn'), leaveBtn: $('extraLeaveBtn'),
     gameLabel: $('extraGameLabel'), ruleLabel: $('extraRuleLabel'), scoreboard: $('extraScoreboard'),
-    boardStage: $('extraBoardStage'), canvas: $('extraBoard'), sh: $('extraSh'), overlay: $('extraResultOverlay'),
+    boardWrap: $('extraBoardWrap'), boardStage: $('extraBoardStage'), canvas: $('extraBoard'), sh: $('extraSh'), sh3d: $('shTable3d'), overlay: $('extraResultOverlay'),
     turnDot: $('extraTurnDot'), turnName: $('extraTurnName'), playersList: $('extraPlayersList'),
     actionArea: $('extraActionArea'), hint: $('extraHint'), moves: $('extraMoves'), leaveGame: $('extraLeaveGame')
   };
@@ -149,6 +149,13 @@ export function createExtraRoom({ send, toast, haptics, isLoggedIn, needLogin } 
   let hall3d = null;
   let hall3dPromise = null;
   let hall3dFailed = false;
+  let shTable3d = null;
+  let shTable3dPromise = null;
+  let shTable3dFailed = false;
+  window.addEventListener('ddz:cardback', (e) => {
+    const id = (e && e.detail && e.detail.id) || document.body.dataset.cardBack || 'wasteland';
+    shTable3d?.setCardBack(id);
+  });
   // 对局音效去重标记（按最近一次落子/动作/阶段，避免重复快照重复响）
   const sfxMark = { xq: '', gm: '', go: '', sh: '', board: -1, xqPieces: -1 };
 
@@ -365,6 +372,83 @@ export function createExtraRoom({ send, toast, haptics, isLoggedIn, needLogin } 
         hall3d = null;
         syncHallMode();
       });
+  }
+
+  /* ---------- 梭哈 3D 牌桌：与斗地主一致的圆桌、椅子、3D 人物 ---------- */
+  function sh3dVisible() {
+    return key === 'sh' && view === 'game' && !!shTable3d;
+  }
+
+  function ensureShTable3D() {
+    if (shTable3d || shTable3dFailed || shTable3dPromise) {
+      if (shTable3d) syncShTable3D();
+      return shTable3dPromise;
+    }
+    if (!el.sh3d || !window.WebGLRenderingContext) {
+      shTable3dFailed = true;
+      return null;
+    }
+    shTable3dPromise = import('./cardtable3d.js?v=122')
+      .then(({ CardTable3D }) => {
+        shTable3d = new CardTable3D(el.sh3d, { game: 'showhand', title: '五张梭哈' });
+        shTable3dPromise = null;
+        shTable3d.setReducedMotion(document.body.classList.contains('reduce-motion'));
+        shTable3d.setCardBack(document.body.dataset.cardBack || 'wasteland');
+        window.__ddzShTable3d = shTable3d;
+        applySh3DLayout();
+        syncShTable3D();
+        return shTable3d;
+      })
+      .catch(() => {
+        shTable3dPromise = null;
+        shTable3dFailed = true;
+        shTable3d = null;
+        applySh3DLayout();
+        return null;
+      });
+    return shTable3dPromise;
+  }
+
+  function applySh3DLayout() {
+    const on = sh3dVisible();
+    el.boardWrap?.classList.toggle('sh-3d-on', on);
+    el.sh3d?.classList.toggle('hidden', !on);
+    if (on) {
+      shTable3d.setActive(true);
+      shTable3d.resize();
+    } else {
+      shTable3d?.setActive(false);
+    }
+  }
+
+  function syncShTable3D() {
+    if (!shTable3d) return;
+    const st = tableState;
+    if (!st || key !== 'sh' || view !== 'game') {
+      applySh3DLayout();
+      return;
+    }
+    const g = st.game || {};
+    const you = Number.isFinite(st.you) ? st.you : 0;
+    const players = (st.players || []).map((p) => {
+      const c = g.cards && g.cards[p.seat] ? g.cards[p.seat] : null;
+      const held = c ? (c.hole != null ? 1 : 0) + (Array.isArray(c.up) ? c.up.length : 0) : 2;
+      return {
+        seat: p.seat,
+        avatar: p.avatar,
+        cardCount: Math.max(2, Math.min(5, held || 2)),
+        active: st.phase === 'playing' && st.turn === p.seat,
+        won: st.phase === 'ended' && !!(st.result && st.result.winnerSeat === p.seat)
+      };
+    });
+    shTable3d.setReducedMotion(document.body.classList.contains('reduce-motion'));
+    shTable3d.setCardBack(document.body.dataset.cardBack || 'wasteland');
+    shTable3d.setState({
+      you,
+      players,
+      activeSeat: st.phase === 'playing' ? st.turn : null
+    });
+    applySh3DLayout();
   }
 
   /* =====================================================================
@@ -1060,10 +1144,16 @@ export function createExtraRoom({ send, toast, haptics, isLoggedIn, needLogin } 
       el.canvas.classList.add('hidden');
       el.sh.classList.remove('hidden');
       renderSh(st);
+      ensureShTable3D();
+      if (shTable3d) syncShTable3D();
+      else applySh3DLayout();
     } else {
       el.sh.classList.add('hidden');
       el.canvas.classList.remove('hidden');
       drawBoard();
+      shTable3d?.setActive(false);
+      el.boardWrap?.classList.remove('sh-3d-on');
+      el.sh3d?.classList.add('hidden');
     }
   }
 
@@ -1093,6 +1183,11 @@ export function createExtraRoom({ send, toast, haptics, isLoggedIn, needLogin } 
       if (hall3d) hall3d.setActive(false);
       if (view === 'panel') renderPanel();
       else renderGame();
+    }
+    if (!(view === 'game' && key === 'sh')) {
+      shTable3d?.setActive(false);
+      el.boardWrap?.classList.remove('sh-3d-on');
+      el.sh3d?.classList.add('hidden');
     }
   }
 

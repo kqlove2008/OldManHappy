@@ -120,6 +120,10 @@ export function createGongzhuRoom({ send, toast, haptics, onHallUpdate, onViewCh
   const trickEl = $('gzTrick');
   const handsEl = $('gzHands');
   const tableArea = gameView ? gameView.querySelector('.gz-table-area') : null;
+  const table3dCanvas = $('gzTable3d');
+  let table3d = null;
+  let table3dPromise = null;
+  let table3dFailed = false;
   const overlayEl = $('gzResultOverlay');
   const trickScoreEl = $('gzTrickScore');
   const capturedEl = $('gzCaptured');
@@ -135,6 +139,10 @@ export function createGongzhuRoom({ send, toast, haptics, onHallUpdate, onViewCh
   let view = 'hall';
   let isOpen = false;
   let lastNotifiedView = '';
+  window.addEventListener('ddz:cardback', (e) => {
+    const id = (e && e.detail && e.detail.id) || document.body.dataset.cardBack || 'wasteland';
+    table3d?.setCardBack(id);
+  });
   let handRevealed = false;
   let pendingPlay = false;
   let pendingTimer = 0;
@@ -150,8 +158,8 @@ export function createGongzhuRoom({ send, toast, haptics, onHallUpdate, onViewCh
     pendingPlay = false;
   }
 
-  /* ---------------- 内嵌 Unity WebGL（3D 椭圆牌桌 + 对手牌堆；失败回退网页牌桌） ---------------- */
-  const USE_UNITY = true;
+  /* ---------------- 旧 Unity WebGL 拱猪牌桌已停用，改用与斗地主统一的 Three.js 3D 牌桌 ---------------- */
+  const USE_UNITY = false;
   let unityFrame = null;
   let unityReady = false;
   let unityFailed = false;
@@ -731,6 +739,56 @@ export function createGongzhuRoom({ send, toast, haptics, onHallUpdate, onViewCh
     </div>`;
   }
 
+  function ensureTable3D() {
+    if (table3d || table3dFailed || !table3dCanvas) return table3d;
+    if (!table3dPromise) {
+      table3dPromise = import('./cardtable3d.js?v=122')
+        .then(({ CardTable3D }) => {
+          if (table3dFailed) return null;
+          const inst = new CardTable3D(table3dCanvas, { game: 'gongzhu', title: '欢乐拱猪' });
+          inst.setReducedMotion(document.body.classList.contains('reduce-motion'));
+          inst.setCardBack(document.body.dataset.cardBack || 'wasteland');
+          table3d = inst;
+          tableArea?.classList.add('has-3d');
+          if (view === 'game') {
+            inst.setActive(true);
+            syncTable3D();
+          }
+          return inst;
+        })
+        .catch(() => {
+          table3dFailed = true;
+          tableArea?.classList.remove('has-3d');
+          return null;
+        });
+    }
+    return table3d;
+  }
+
+  function syncTable3D() {
+    const st = tableState;
+    if (!table3d || !st || view !== 'game') return;
+    const n = st.n || st.players.length;
+    const turnSeatIndex = st.phase === 'play' ? st.handSeats?.[st.turnHand] : null;
+    const winnerSet = new Set(st.phase === 'ended' ? st.winnerSeats || [] : []);
+    const counts = Array.isArray(st.handCounts) ? st.handCounts : [];
+    const handSeats = Array.isArray(st.handSeats) ? st.handSeats : [];
+    const players = st.players.map((p) => {
+      let cardsLeft = 0;
+      for (let v = 0; v < counts.length; v++) if (handSeats[v] === p.index) cardsLeft += counts[v] || 0;
+      return {
+        seat: p.index,
+        avatar: p.avatar,
+        cardCount: Math.max(2, cardsLeft || p.handCount || 6),
+        active: st.phase === 'play' && turnSeatIndex === p.index,
+        won: winnerSet.has(p.index)
+      };
+    });
+    table3d.setReducedMotion(document.body.classList.contains('reduce-motion'));
+    table3d.setCardBack(document.body.dataset.cardBack || 'wasteland');
+    table3d.setState({ you: st.you, players, activeSeat: turnSeatIndex, count: n });
+  }
+
   function syncViews() {
     const seated = !!(tableState && tableState.you != null);
     if (!seated) view = 'hall';
@@ -739,6 +797,12 @@ export function createGongzhuRoom({ send, toast, haptics, onHallUpdate, onViewCh
     panelView.classList.toggle('hidden', view !== 'panel');
     gameView.classList.toggle('hidden', view !== 'game');
     gameView.closest('.gz-shell')?.classList.toggle('gz-in-game', view === 'game');
+    if (view === 'game') {
+      ensureTable3D();
+      table3d?.setActive(true);
+    } else {
+      table3d?.setActive(false);
+    }
     if (view !== 'game') handRevealed = false;
     if (myTableBtn) myTableBtn.classList.toggle('hidden', !(seated && view === 'hall'));
     if (view !== lastNotifiedView) {
@@ -764,6 +828,7 @@ export function createGongzhuRoom({ send, toast, haptics, onHallUpdate, onViewCh
     if (view === 'panel') renderPanel();
     if (view === 'game') {
       renderGame();
+      syncTable3D();
       if (lastNotifiedView === 'game' && !handRevealed) {
         handRevealed = true;
         ensureHandVisible();
