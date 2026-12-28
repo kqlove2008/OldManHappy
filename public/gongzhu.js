@@ -1,6 +1,7 @@
 // 拱猪厅：6 个大厅 × 4 张 3D 棋桌 × 4 个座位，在线 2/3/4 人规则与亮牌/结算界面。
 import { avatarImgTag } from './shared/avatars.js';
 import { audio } from './audio.js';
+import { applyCardFace } from './shared/cards-ui.js';
 
 const SEAT_COUNT = 4;
 const SUITS = ['♠', '♥', '♣', '♦'];
@@ -285,7 +286,13 @@ export function createGongzhuRoom({ send, toast, haptics, onHallUpdate, onViewCh
     el.dataset.card = String(card);
     const tag = mini ? '' : cardTag(card);
     el.title = tag ? `${cardLabel(card)} · ${tag}` : cardLabel(card);
-    el.innerHTML = `<span class="c-corner"><b>${RANK_LABEL[rank]}</b><i>${suit}</i></span><span class="c-center">${suit}</span>${revealed ? '<span class="gz-card-flag">亮</span>' : ''}${tag ? `<span class="gz-card-tag">${tag}</span>` : ''}`;
+    applyCardFace(el, { rankLabel: RANK_LABEL[rank], suit, red: isRed(card) });
+    if (revealed || tag) {
+      el.insertAdjacentHTML(
+        'beforeend',
+        `${revealed ? '<span class="gz-card-flag">亮</span>' : ''}${tag ? `<span class="gz-card-tag">${tag}</span>` : ''}`
+      );
+    }
     return el;
   }
 

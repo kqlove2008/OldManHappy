@@ -10,7 +10,7 @@
   cardSuit
 } from './shared/rules.js?v=73';
 import { audio } from './audio.js?v=114';
-import { voice } from './voice.js?v=120';
+import { voice } from './voice.js?v=121';
 import { haptics } from './haptics.js';
 import { rtc } from './rtc.js?v=105';
 import { VOICE_LINES } from './shared/voice-lines.js';
@@ -23,6 +23,18 @@ import {
   RECORDING_LINE_IDS,
   FIXED_LINES
 } from './shared/characters.js';
+import {
+  CARD_BACKS,
+  CARD_BACK_MAP,
+  DEFAULT_CARD_BACK,
+  isCardBackId,
+  computeUnlockedBacks,
+  evaluateAchievements,
+  normalizeCardBack,
+  normalizeCardStats,
+  normalizeUnlockedBacks
+} from './shared/card-backs.js';
+import { applyCardFace } from './shared/cards-ui.js';
 import {
   INITIAL_COINS,
   levelProgress,
@@ -37,11 +49,11 @@ import {
   normalizeAvatar
 } from './shared/avatars.js';
 import { createCheckersRoom } from './checkers.js?v=101';
-import { createGongzhuRoom } from './gongzhu.js?v=101';
+import { createGongzhuRoom } from './gongzhu.js?v=121';
 import { createDoushouRoom } from './doushou.js?v=101';
 import { createBilliardsRoom } from './billiards.js?v=101';
 import { createFeixingRoom } from './feixing.js?v=101';
-import { createExtraRoom, EXTRA_GAMES } from './extra.js?v=114';
+import { createExtraRoom, EXTRA_GAMES } from './extra.js?v=121';
 
 const $ = (id) => document.getElementById(id);
 
@@ -131,6 +143,7 @@ let prefs = loadPrefs();
 /* ---------- 账号 / 等级 / 撒币 / 角色 ---------- */
 const TOKEN_KEY = 'ddz:token';
 const GUEST_CHAR_KEY = 'ddz:character';
+const GUEST_BACK_KEY = 'ddz:cardBack';
 const CLIENT_ID_KEY = 'ddz:clientId';
 const RESUME_KEY = 'ddz:resume';
 
@@ -175,6 +188,16 @@ let guestProfile = {
       return DEFAULT_CHARACTER;
     }
   })(),
+  cardBack: (() => {
+    try {
+      const b = localStorage.getItem(GUEST_BACK_KEY);
+      return b && isCardBackId(b) ? b : DEFAULT_CARD_BACK;
+    } catch {
+      return DEFAULT_CARD_BACK;
+    }
+  })(),
+  unlockedBacks: [DEFAULT_CARD_BACK],
+  cardStats: normalizeCardStats({}),
   guest: true
 };
 let regCharacter = DEFAULT_CHARACTER;
@@ -220,6 +243,102 @@ function saveGuestCharacter(id) {
   try {
     localStorage.setItem(GUEST_CHAR_KEY, guestProfile.character);
   } catch {}
+}
+
+function myCardBack() {
+  if (profile) {
+    const unlocked = computeUnlockedBacks(profile.cardStats, profile.unlockedBacks);
+    return normalizeCardBack(profile.cardBack, unlocked);
+  }
+  return DEFAULT_CARD_BACK;
+}
+
+function applyCardBackUI() {
+  const id = myCardBack();
+  const b = CARD_BACK_MAP[id] || CARD_BACK_MAP[DEFAULT_CARD_BACK];
+  document.body.dataset.cardBack = b.id;
+  document.documentElement.style.setProperty('--card-back-img', `url("cardbacks/${b.id}.svg")`);
+  if (scene3d && typeof scene3d.setCardBack === 'function') scene3d.setCardBack(b.id);
+}
+
+function chooseCardBack(id) {
+  if (!isCardBackId(id)) return;
+  const me = profile || guestProfile;
+  const unlocked = profile ? computeUnlockedBacks(profile.cardStats, profile.unlockedBacks) : [DEFAULT_CARD_BACK];
+  if (!unlocked.includes(id)) {
+    const b = CARD_BACK_MAP[id];
+    toast(`「${b?.name || id}」尚未解锁：${b?.tag || '完成对应成就'}`, 2800);
+    haptics.warn();
+    return;
+  }
+  me.cardBack = id;
+  if (profile) {
+    profile.unlockedBacks = unlocked;
+    send({ t: 'setCardBack', cardBack: id });
+  } else {
+    try {
+      localStorage.setItem(GUEST_BACK_KEY, id);
+    } catch {}
+  }
+  applyCardBackUI();
+  renderProfileUI();
+  if (state) render();
+  haptics.tap();
+  toast(`已切换卡背：${CARD_BACK_MAP[id].name}`, 1800);
+}
+
+function renderCardBackGrid(el) {
+  if (!el) return;
+  const me = profile || guestProfile;
+  const unlocked = profile ? computeUnlockedBacks(profile.cardStats, profile.unlockedBacks) : [DEFAULT_CARD_BACK];
+  const current = myCardBack();
+  el.innerHTML = '';
+  for (const b of CARD_BACKS) {
+    const ok = unlocked.includes(b.id);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'cardback-choice' + (b.id === current ? ' active' : '') + (ok ? '' : ' locked');
+    btn.dataset.cardBack = b.id;
+    btn.disabled = !ok;
+    const ach = b.achievement ? evaluateAchievements(me.cardStats || {}, unlocked).find((a) => a.backId === b.id) : null;
+    btn.title = `${b.name} · ${b.tag}${b.desc ? '：' + b.desc : ''}${ach ? `（成就进度 ${ach.pct}%）` : ''}`;
+    btn.innerHTML = `<span class="cb-preview" style="background-image:url('cardbacks/${b.id}.svg')"></span>
+      <span class="cb-text"><b>${esc(b.name)}</b><small>${ok ? esc(b.tag) : `🔒 ${esc(b.tag)}`}</small>${ach ? `<span class="cb-progress"><i style="width:${ach.pct}%"></i></span>` : ''}</span>
+      <span class="cb-state">${b.id === current ? '使用中' : ok ? '可选择' : '未解锁'}</span>`;
+    btn.addEventListener('click', () => chooseCardBack(b.id));
+    el.append(btn);
+  }
+}
+
+function renderAchievements() {
+  const boxes = [$('achievementList'), $('authAchievements')].filter(Boolean);
+  if (!boxes.length) return;
+  const me = profile || guestProfile;
+  const stats = normalizeCardStats(me.cardStats);
+  const unlocked = profile ? computeUnlockedBacks(stats, me.unlockedBacks) : [DEFAULT_CARD_BACK];
+  const list = evaluateAchievements(stats, unlocked);
+  const statLine = $('achStatsLine');
+  if (statLine) {
+    statLine.innerHTML = `<span>斗地主 ${stats.ddzGames} 局 / ${stats.ddzWins} 胜 · 最高连胜 ${stats.ddzBestStreak}</span>
+      <span>炸弹+王炸 ${stats.ddzBombs + stats.ddzRockets} · 爆破胜 ${stats.ddzBombWins} · 春天 ${stats.ddzSprings}</span>
+      <span>拱猪 ${stats.gzGames} 局 / ${stats.gzWins} 胜 · 梭哈 ${stats.shGames} 局 / ${stats.shWins} 胜</span>`;
+  }
+  for (const box of boxes) {
+    box.innerHTML = '';
+    for (const a of list) {
+      const b = CARD_BACK_MAP[a.backId];
+      const row = document.createElement('div');
+      row.className = 'ach-row' + (a.unlocked ? ' done' : '');
+      row.innerHTML = `<div class="ach-head">
+          <span class="ach-icon">${a.icon}</span>
+          <span class="ach-title"><b>${esc(a.name)}</b><small>${esc(a.desc)}</small></span>
+          <span class="ach-badge" style="--cb-accent:${b?.accent || '#d6b35f'}">${a.unlocked ? '已解锁 · ' + esc(b?.name || '') : `${a.pct}%`}</span>
+        </div>
+        <div class="ach-bar"><i style="width:${a.pct}%"></i></div>
+        <div class="ach-tasks">${a.tasks.map((t) => `<span class="ach-task${t.done ? ' done' : ''}">${t.done ? '✓' : '○'} ${esc(t.label)} ${t.value}/${t.need}</span>`).join('')}</div>`;
+      box.append(row);
+    }
+  }
 }
 
 function showAuthMsg(text, ok = false) {
@@ -335,6 +454,10 @@ function renderProfileUI() {
     voiceTip.textContent = `当前角色：${char.name}（${char.desc} · AI 占位配音，可替换真人录音）`;
   }
   refreshVoiceList();
+  applyCardBackUI();
+  renderCardBackGrid($('settingsCardBacks'));
+  renderCardBackGrid($('authCardBacks'));
+  renderAchievements();
 
   // 设置面板里的角色选择
   renderCharacterGrid($('settingsCharacters'), myCharacterId(), chooseCharacter);
@@ -469,6 +592,7 @@ function applyPrefs() {
     scene3d.setReducedMotion(!!prefs.reduce);
     scene3d.setHandBoost(prefs.large ? 1.1 : 1);
     scene3d.setNight(night);
+    scene3d.setCardBack?.(myCardBack());
   }
 
   const boxes = {
@@ -571,6 +695,27 @@ const esc = (s) =>
 
 const firstChar = (name) => [...String(name || '?')][0] || '?';
 
+let handHintTimer = 0;
+function showHandHint(text, ms = 2600) {
+  const el = $('handHint');
+  if (!el) return;
+  el.textContent = text;
+  el.classList.remove('hidden');
+  requestAnimationFrame(() => el.classList.add('show'));
+  clearTimeout(handHintTimer);
+  handHintTimer = setTimeout(() => {
+    el.classList.remove('show');
+    setTimeout(() => el.classList.add('hidden'), 200);
+  }, ms);
+}
+function hideHandHint() {
+  const el = $('handHint');
+  if (!el) return;
+  clearTimeout(handHintTimer);
+  el.classList.remove('show');
+  el.classList.add('hidden');
+}
+
 function toast(msg, ms = 2600) {
   const el = $('toast');
   el.textContent = msg;
@@ -588,29 +733,21 @@ function makeCard(id, { back = false } = {}) {
   }
 
   const rank = cardRank(id);
-  const corner = document.createElement('span');
-  corner.className = 'c-corner';
-  const center = document.createElement('span');
-  center.className = 'c-center';
-
   if (rank >= 16) {
-    el.classList.add('joker', rank === 17 ? 'big' : 'small');
-    const name = document.createElement('b');
-    name.textContent = rank === 17 ? '大王' : '小王';
-    corner.append(name);
-    center.textContent = '★';
+    applyCardFace(el, {
+      rankLabel: rank === 17 ? '大王' : '小王',
+      suit: '★',
+      joker: true,
+      big: rank === 17
+    });
   } else {
     const suit = cardSuit(id);
-    if (suit === '♥' || suit === '♦') el.classList.add('red');
-    const r = document.createElement('b');
-    r.textContent = RANK_LABEL[rank];
-    const s = document.createElement('i');
-    s.textContent = suit;
-    corner.append(r, s);
-    center.textContent = suit;
+    applyCardFace(el, {
+      rankLabel: RANK_LABEL[rank],
+      suit,
+      red: suit === '♥' || suit === '♦'
+    });
   }
-
-  el.append(corner, center);
   el.dataset.id = String(id);
   return el;
 }
@@ -1075,6 +1212,18 @@ function handleMessage(msg) {
       if (tableState) renderTablePanel();
       if (state) render();
       break;
+    case 'cardBack':
+      if (msg.user) {
+        profile = { ...(profile || {}), ...msg.user };
+      }
+      if (msg.cardBack && isCardBackId(msg.cardBack) && !profile) {
+        guestProfile.cardBack = msg.cardBack;
+      }
+      applyCardBackUI();
+      renderProfileUI();
+      if (tableState) renderTablePanel();
+      if (state) render();
+      break;
     case 'nickname':
       if (msg.user) {
         profile = { ...(profile || {}), ...msg.user };
@@ -1095,6 +1244,7 @@ function handleMessage(msg) {
       }
       renderProfileUI();
       if (state) render();
+      if (msg.user && isCardBackId(msg.user.cardBack)) applyCardBackUI();
       if (prog) {
         const parts = [];
         parts.push(`撒币 ${prog.actualCoinDelta >= 0 ? '+' : ''}${prog.actualCoinDelta}`);
@@ -1104,6 +1254,10 @@ function handleMessage(msg) {
         }
         if (prog.subsidy > 0) parts.push(`破产补助 +${prog.subsidy}`);
         toast(parts.join(' · '), 3600);
+      }
+      if (Array.isArray(msg.newlyUnlocked) && msg.newlyUnlocked.length) {
+        const names = msg.newlyUnlocked.map((id) => CARD_BACK_MAP[id]?.name || id).join('、');
+        setTimeout(() => toast(`🎉 解锁新卡背：${names}`, 5200), prog ? 1500 : 0);
       }
       break;
     }
@@ -3319,7 +3473,7 @@ function initDdz3dScene() {
   if (!window.WebGLRenderingContext) return null;
   const canvas = $('ddzScene');
   if (!canvas) return null;
-  scene3dPromise = import('./ddz3d.js?v=110')
+  scene3dPromise = import('./ddz3d.js?v=121')
     .then(({ DdzScene3D }) => {
       const instance = new DdzScene3D(canvas, {
         onFail: (reason) => fallbackDdz3d(reason)
@@ -4034,10 +4188,12 @@ function useHint() {
   const { lastCombo } = currentPick();
   const options = hintOptions(state.myHand, lastCombo);
   if (!options.length) {
-    toast('没有能管上的牌，只能选择不要');
-    voice.playLine(myCharacterId(), 'cantbeat');
+    // 没有能管上的牌：不再播放“要不起”语音，只在手牌区域给出文字提示
+    hideHandHint();
+    showHandHint('没有能管上的牌，请点「不要」');
     return;
   }
+  hideHandHint();
 
   const signed = (cards) => [...cards].sort((a, b) => a - b).join(',');
   const key = options.map((o) => signed(o.cards)).join('|');

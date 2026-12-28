@@ -108,6 +108,26 @@ function makeCardBackTexture() {
   return tex;
 }
 
+function makeCardBackFromImage(img) {
+  const c = document.createElement('canvas');
+  c.width = 192; c.height = 268;
+  const ctx = c.getContext('2d');
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(4, 4, 184, 260, 20);
+  ctx.clip();
+  const iw = img.naturalWidth || img.width || 320;
+  const ih = img.naturalHeight || img.height || 448;
+  const scale = Math.max(c.width / iw, c.height / ih);
+  const dw = iw * scale, dh = ih * scale;
+  ctx.drawImage(img, (c.width - dw) / 2, (c.height - dh) / 2, dw, dh);
+  ctx.restore();
+  const tex = new THREE.CanvasTexture(c);
+  if ('colorSpace' in tex) tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
 function makeCardFaceTexture(id) {
   const c = document.createElement('canvas');
   c.width = 128; c.height = 184;
@@ -214,6 +234,8 @@ export class DdzScene3D {
     this.gltfCache = new Map();
     this.gltfPromises = new Map();
     this.cardBackTex = makeCardBackTexture();
+    this.cardBackId = '';
+    this.cardBackRequest = 0;
     this.shadowTex = makeShadowTexture();
     this.faceTexCache = new Map();
     this.cardFanGeo = new THREE.PlaneGeometry(0.21, 0.3);
@@ -389,11 +411,11 @@ export class DdzScene3D {
     aim('RightLeg', 'RightFoot', [-0.02, -1, -0.08]);
     aim('LeftFoot', 'LeftToeBase', [0.04, -0.12, 1]);
     aim('RightFoot', 'RightToeBase', [-0.04, -0.12, 1]);
-    // 双手持牌：两臂屈肘，右手在胸前托住牌扇，左手在胸前下方扶住牌底
-    aim('RightArm', 'RightForeArm', [-0.3, -0.86, 0.34]);
-    aim('RightForeArm', 'RightHand', [0.46, 0.5, 0.72]);
-    aim('LeftArm', 'LeftForeArm', [0.3, -0.86, 0.34]);
-    aim('LeftForeArm', 'LeftHand', [-0.46, 0.32, 0.8]);
+    // 双手持牌：上臂自然下垂并稍微内收，前臂向前上方抬起，左右手在胸前合拢托住牌扇底边
+    aim('RightArm', 'RightForeArm', [-0.2, -0.78, 0.58]);
+    aim('RightForeArm', 'RightHand', [0.42, 0.36, 0.83]);
+    aim('LeftArm', 'LeftForeArm', [0.2, -0.78, 0.58]);
+    aim('LeftForeArm', 'LeftHand', [-0.42, 0.3, 0.86]);
     root.updateMatrixWorld(true);
   }
 
@@ -491,37 +513,34 @@ export class DdzScene3D {
 
     const fan = this._buildCardsFan();
 
-    // 牌扇：贴在右手掌心，向上展开，刚性跟随右手骨骼（之后挥臂/举手时自然一起运动）
+    // 牌扇：固定在胸前双手之间，不再死贴在右手掌心上；双手托住扇底，随身体自然微动
     this.root.add(holder);
     holder.updateMatrixWorld(true);
     const rHand = bones.rHand;
-    if (rHand) {
-      const handPos = rHand.getWorldPosition(new THREE.Vector3());
-      const midBone = model.getObjectByName('RightHandMiddle1');
-      if (midBone) {
-        const fingerPos = midBone.getWorldPosition(new THREE.Vector3());
-        handPos.lerp(fingerPos, 0.42);
-      }
-      // 牌扇扇轴放在双手之间靠近右手掌心处，左手上托牌底
-      if (bones.lHand) {
-        const lp = bones.lHand.getWorldPosition(new THREE.Vector3());
-        handPos.lerp(lp, 0.3);
-      }
-      const up = new THREE.Vector3(0, 1, 0);
-      fan.group.position.copy(handPos).addScaledVector(up, 0.03 * def.scale);
-      fan.group.quaternion.setFromEuler(new THREE.Euler(-0.34, def.yaw * 0.55 + 0.05, -0.08, 'YXZ'));
-      fan.group.scale.setScalar(def.scale * 0.56);
-      this.root.add(fan.group);
-      fan.group.updateMatrixWorld(true);
-      rHand.attach(fan.group);
-      fan.baseScale = fan.group.scale.clone();
-      holder.updateMatrixWorld(true);
+    const lHand = bones.lHand;
+    let fanBase;
+    if (rHand && lHand) {
+      const rp = rHand.getWorldPosition(new THREE.Vector3());
+      const lp = lHand.getWorldPosition(new THREE.Vector3());
+      const mid = rp.clone().lerp(lp, 0.5);
+      // 右手略微上移一点，形成一手托底、一手扶侧的握持姿势
+      const local = holder.worldToLocal(mid.clone());
+      const sp = bones.spine ? holder.worldToLocal(bones.spine.getWorldPosition(new THREE.Vector3())) : null;
+      if (sp) local.y = local.y * 0.65 + sp.y * 0.35;
+      fanBase = new THREE.Vector3(local.x * 0.72, local.y + 0.02 * def.scale, local.z + 0.06 * def.scale);
+    } else if (rHand) {
+      const local = holder.worldToLocal(rHand.getWorldPosition(new THREE.Vector3()));
+      fanBase = new THREE.Vector3(local.x * 0.8, local.y + 0.03 * def.scale, local.z + 0.06 * def.scale);
     } else {
-      fan.group.position.set(0.05, 1.15, 0.34);
-      fan.group.scale.setScalar(def.scale * 0.56);
-      holder.add(fan.group);
-      fan.baseScale = fan.group.scale.clone();
+      fanBase = new THREE.Vector3(0.04, 1.18 * def.scale, 0.32 * def.scale);
     }
+    fan.group.position.copy(fanBase);
+    fan.group.quaternion.setFromEuler(new THREE.Euler(-0.28, 0.0, 0.03, 'YXZ'));
+    fan.group.scale.setScalar(def.scale * 0.56);
+    holder.add(fan.group);
+    fan.baseScale = fan.group.scale.clone();
+    fan.basePos = fanBase.clone();
+    holder.updateMatrixWorld(true);
 
     // 当前回合金色光圈
     const ring = new THREE.Mesh(
@@ -919,6 +938,28 @@ export class DdzScene3D {
   setColorblind() {}
   setReducedMotion(on) { this.reducedMotion = !!on; }
   setHandBoost(v) { this.handBoost = clamp(Number(v) || 1, 0.85, 1.35); }
+  setCardBack(id) {
+    const next = String(id || 'wasteland');
+    if (this.cardBackId === next) return;
+    this.cardBackId = next;
+    const req = ++this.cardBackRequest;
+    const img = new Image();
+    img.onload = () => {
+      if (req !== this.cardBackRequest || this.cardBackId !== next) return;
+      const tex = makeCardBackFromImage(img);
+      this.cardBackTex = tex;
+      for (const ch of Object.values(this.chars)) {
+        for (const mesh of ch.fan.cards) {
+          if (mesh.material) {
+            mesh.material.map = tex;
+            mesh.material.needsUpdate = true;
+          }
+        }
+      }
+    };
+    img.onerror = () => {};
+    img.src = new URL(`cardbacks/${next}.svg`, document.baseURI).href;
+  }
   setNight(on) { this.night = !!on; this.renderer.toneMappingExposure = this.theme === 'cyber' ? 1.0 : this.night ? 0.92 : 1.16; }
   setSelected(sel) { this.selected = sel instanceof Set ? sel : new Set(sel || []); }
 

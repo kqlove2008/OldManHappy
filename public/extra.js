@@ -3,6 +3,7 @@
 // 规则纯函数来自 shared/extra-rules.js（与后端共用），棋盘用 Canvas 2D 绘制。
 import { avatarImgTag } from './shared/avatars.js';
 import { audio } from './audio.js?v=114';
+import { cardFaceHtml } from './shared/cards-ui.js';
 import {
   xqIndex, xqPieceChar, xqPieceSide, xqMovesFrom, xqInCheck,
   gmIndex,
@@ -834,12 +835,12 @@ export function createExtraRoom({ send, toast, haptics, isLoggedIn, needLogin } 
      ===================================================================== */
   function cardHtml(id, faceUp = true) {
     if (!faceUp || id == null) {
-      return `<span class="sh-card sh-card-back"><i>梭</i></span>`;
+      return `<span class="sh-card sh-card-back"></span>`;
     }
     const suit = shCardSuit(id);
     const rank = SH_RANK_LABELS[shCardRank(id)] || '?';
     const red = suit === 1 || suit === 3;
-    return `<span class="sh-card${red ? ' red' : ''}"><b>${rank}</b><i>${SH_SUITS[suit]}</i><span class="sh-card-big">${SH_SUITS[suit]}</span></span>`;
+    return `<span class="sh-card antique-card${red ? ' red' : ''}">${cardFaceHtml({ rankLabel: rank, suit: SH_SUITS[suit], red })}</span>`;
   }
 
   function shSideHtml(st, seat, isMe) {

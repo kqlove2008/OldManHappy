@@ -2,6 +2,7 @@
 // 每个游戏 6 个分厅 × 4 张桌 × 2 个座位；支持入座、准备、补充电脑、回合计时、机器人对战、结算。
 import { DEFAULT_AVATAR, resolveAvatar } from '../public/shared/avatars.js';
 import { botProfileFor } from './bot-profile.js';
+import { recordCardGameResult, publicUser } from './users.js';
 import {
   XQ_COLS, xqInitialBoard, xqApplyMove, xqLegalMovesForSeat, xqWinnerAfterMove, xqInCheck,
   xqPieceChar, xqPieceSide, xqPickMove,
@@ -298,6 +299,20 @@ export function createExtraHub(opts = {}) {
     table.turn = null;
     table.deadline = null;
     table.result = { winnerSeat: winnerSeat ?? null, reason: reason || '', ...extra };
+    if (table.game === 'sh' && !table.achievementRecorded) {
+      table.achievementRecorded = true;
+      for (const p of table.players) {
+        if (p.isBot || !p.ws?.user) continue;
+        try {
+          const { user, newlyUnlocked } = recordCardGameResult(p.ws.user, {
+            game: 'showhand',
+            won: winnerSeat != null && winnerSeat === p.seat
+          });
+          p.ws.user = user;
+          send(p.ws, { t: 'profile', user: publicUser(user), newlyUnlocked });
+        } catch {}
+      }
+    }
     pushLog(table, reason ? `本局结束：${reason}` : '本局结束');
     sendState(table);
     broadcastTables(table.game, table.hallId);
@@ -659,6 +674,7 @@ export function createExtraHub(opts = {}) {
     table.phase = 'playing';
     table.turn = 0;
     table.result = null;
+    table.achievementRecorded = false;
     table.logs = [];
     table.gameNo += 1;
     table.deadline = Date.now() + turnMsFor(table);

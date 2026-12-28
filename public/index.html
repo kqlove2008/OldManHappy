@@ -12,7 +12,8 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b3b2c'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23f0c96b'%3E%E6%96%97%3C/text%3E%3C/svg%3E">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="style.css?v=120">
+  <link rel="stylesheet" href="style.css?v=121">
+  <link rel="stylesheet" href="cardbacks.css?v=121">
 </head>
 <body>
   <section id="lobby" class="screen">
@@ -1271,6 +1272,7 @@
       <div id="banner" class="banner"></div>
       <div id="selection" class="selection"></div>
       <div id="hand" class="hand"></div>
+      <div id="handHint" class="hand-hint hidden" role="status" aria-live="polite"></div>
 
       <footer class="ddz-dock">
         <section class="me" id="meArea">
@@ -1339,6 +1341,13 @@
       <div class="setting-group">
         <div class="setting-label">角色语音 <span class="muted-note">AI 占位音 · 可替换真人录音</span></div>
         <div id="settingsCharacters" class="character-grid"></div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label">卡背设置 <span class="muted-note">完成卡背成就解锁</span></div>
+        <div id="settingsCardBacks" class="cardback-grid compact"></div>
+        <div id="achStatsLine" class="ach-stats-line"></div>
+        <div id="achievementList" class="achievement-list"></div>
       </div>
 
       <div class="setting-group">
@@ -1413,6 +1422,9 @@
         <input id="authNick" class="auth-nick-input" maxlength="12" placeholder="修改游戏内显示的昵称">
         <button id="btnSaveNick" class="btn tiny ghost">保存</button>
       </div>
+      <div class="setting-label">卡背设置 <span class="muted-note">完成成就解锁更多卡背</span></div>
+      <div id="authCardBacks" class="cardback-grid"></div>
+      <div id="authAchievements" class="achievement-list compact" aria-label="卡背成就进度"></div>
       <div class="setting-label">我的角色</div>
       <div id="authCharacters" class="character-grid"></div>
       <button id="btnLogout" class="btn tiny ghost auth-logout">退出登录</button>
@@ -1512,6 +1524,6 @@
     </div>
   </div>
 
-  <script type="module" src="app.js?v=120"></script>
+  <script type="module" src="app.js?v=121"></script>
 </body>
 </html>

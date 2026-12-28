@@ -19,6 +19,7 @@ import {
   setUserCharacter,
   setUserNickname,
   setUserAvatar,
+  setUserCardBack,
   transferCoins,
   publicUser
 } from './users.js';
@@ -254,6 +255,25 @@ export function start(port = Number(process.env.PORT) || 3000, options = {}) {
       if (room) room.setCharacter(ws.meta.id, character);
     }
     broadcastTables();
+  }
+
+  function handleCardBack(ws, msg) {
+    const backId = typeof msg.cardBack === 'string' ? msg.cardBack : '';
+    let user = ws.user;
+    if (!user) {
+      // 游客只能用默认卡背，本地保存由前端处理
+      send(ws, { t: 'cardBack', cardBack: backId === 'wasteland' ? backId : 'wasteland', guest: true });
+      return;
+    }
+    const res = setUserCardBack(user.id, backId);
+    if (!res.ok) {
+      send(ws, { t: 'authError', message: res.error || '卡背设置失败' });
+      send(ws, { t: 'cardBack', user: publicUser(ws.user), cardBack: publicUser(ws.user).cardBack });
+      return;
+    }
+    ws.user = res.user;
+    user = res.user;
+    send(ws, { t: 'cardBack', user: publicUser(user), cardBack: publicUser(user).cardBack });
   }
 
   function handleAvatar(ws, msg) {
@@ -1080,6 +1100,10 @@ export function start(port = Number(process.env.PORT) || 3000, options = {}) {
         case 'setAvatar':
         case 'avatar':
           handleAvatar(ws, msg);
+          break;
+        case 'setCardBack':
+        case 'cardBack':
+          handleCardBack(ws, msg);
           break;
         case 'sit':
           handleSit(ws, msg);

@@ -46,6 +46,8 @@ export class Room {
     this.bidOrder = [];
     this.bidIndex = 0;
     this.result = null;
+    this.bombsBySeat = [0, 0, 0];
+    this.rocketsBySeat = [0, 0, 0];
     this.turnTimer = null;
     this.botReadyTimer = null;
     this.nudgeTimer = null;
@@ -213,6 +215,8 @@ export class Room {
     this.passCount = 0;
     this.trick = [null, null, null];
     this.result = null;
+    this.bombsBySeat = [0, 0, 0];
+    this.rocketsBySeat = [0, 0, 0];
     this.highestBid = { seat: -1, value: 0 };
     const bidStart = Math.floor(Math.random() * 3);
     this.bidOrder = [
@@ -413,6 +417,8 @@ export class Room {
 
     if (isBomb(combo)) {
       this.multiplier *= 2;
+      if (combo.type === 'rocket') this.rocketsBySeat[seat] = (this.rocketsBySeat[seat] || 0) + 1;
+      else this.bombsBySeat[seat] = (this.bombsBySeat[seat] || 0) + 1;
       this.log(`${combo.type === 'rocket' ? '王炸' : '炸弹'}！倍数 ×2 → ${this.multiplier}`);
     }
 
@@ -485,7 +491,9 @@ export class Room {
       unit,
       deltas,
       baseScore: this.baseScore,
-      multiplier: this.multiplier
+      multiplier: this.multiplier,
+      bombsBySeat: this.bombsBySeat.slice(),
+      rocketsBySeat: this.rocketsBySeat.slice()
     };
     this.log(landlordWon ? '地主获胜！' : '农民获胜！');
     this.settleProgress(deltas, this.result);
@@ -583,8 +591,11 @@ export class Room {
       const info = {
         delta: deltas[p.seat] || 0,
         won,
+        role: p.seat === result.landlordSeat ? 'landlord' : 'peasant',
         multiplier: result.multiplier,
-        spring: result.spring
+        spring: result.spring,
+        bombs: result.bombsBySeat ? result.bombsBySeat[p.seat] || 0 : 0,
+        rockets: result.rocketsBySeat ? result.rocketsBySeat[p.seat] || 0 : 0
       };
       if (p.isBot) {
         // 机器人也按同样的规则结算撒币/经验/等级，水平随等级成长
@@ -602,7 +613,7 @@ export class Room {
       if (!ws && !userObj) continue;
       try {
         if (userObj) {
-          const { user, progress } = applyGameResult(userObj, info);
+          const { user, progress, newlyUnlocked } = applyGameResult(userObj, info);
           p.user = user;
           if (ws) ws.user = user;
           p.level = user.level;
@@ -613,7 +624,7 @@ export class Room {
             ws.meta.exp = user.exp;
             ws.meta.coins = user.coins;
           }
-          this.sendTo(p, { t: 'profile', user: publicUser(user), progress });
+          this.sendTo(p, { t: 'profile', user: publicUser(user), progress, newlyUnlocked });
         } else {
           const progress = applyProgress(
             { coins: p.coins, exp: p.exp, level: p.level },

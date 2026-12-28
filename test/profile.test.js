@@ -21,6 +21,17 @@ import {
   recordingScript
 } from '../public/shared/characters.js';
 import { VOICE_LINES } from '../public/shared/voice-lines.js';
+import {
+  CARD_BACKS,
+  CARD_BACK_IDS,
+  DEFAULT_CARD_BACK,
+  ACHIEVEMENTS,
+  evaluateAchievements,
+  computeUnlockedBacks,
+  normalizeCardStats,
+  normalizeCardBack,
+  canUseCardBack
+} from '../public/shared/card-backs.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -131,4 +142,47 @@ test('语音清单：29 条台词（含 4 条粗口快捷语音）且每个角�
       assert.ok(typeof f.text === 'string' && f.text.length > 0, `缺少台词 ${c.id}/${f.id}`);
     }
   }
+});
+
+test('卡背成就：多条件组合、顺序解锁与最终收藏家卡背', () => {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  assert.equal(CARD_BACKS.length, 9);
+  assert.equal(CARD_BACK_IDS[0], DEFAULT_CARD_BACK);
+  assert.ok(fs.existsSync(path.join(root, 'public', 'cardbacks', 'wasteland.svg')));
+  for (const b of CARD_BACKS) {
+    assert.ok(fs.existsSync(path.join(root, 'public', 'cardbacks', `${b.id}.svg`)), `缺少卡背图 ${b.id}`);
+  }
+  const zero = normalizeCardStats({});
+  assert.deepEqual(computeUnlockedBacks(zero, []), [DEFAULT_CARD_BACK]);
+  assert.equal(normalizeCardBack('phoenix', [DEFAULT_CARD_BACK]), DEFAULT_CARD_BACK);
+  assert.equal(canUseCardBack('phoenix', [DEFAULT_CARD_BACK, 'phoenix']), true);
+
+  // 斗地主新星：必须同时满足 10 局 + 3 胜 + 2 连胜
+  let stats = normalizeCardStats({ ddzGames: 10, ddzWins: 3, ddzBestStreak: 1 });
+  assert.ok(!computeUnlockedBacks(stats, []).includes('zuldazar'));
+  stats.ddzBestStreak = 2;
+  assert.ok(computeUnlockedBacks(stats, []).includes('zuldazar'));
+
+  // 爆破专家：6 次炸弹/王炸 + 2 次爆破局获胜
+  stats = normalizeCardStats({ ddzBombs: 4, ddzRockets: 1, ddzBombWins: 2 });
+  assert.ok(!computeUnlockedBacks(stats, []).includes('phoenix'));
+  stats.ddzRockets = 2;
+  assert.ok(computeUnlockedBacks(stats, []).includes('phoenix'));
+
+  // 三栖牌手：三种都玩，并在至少两种取胜
+  stats = normalizeCardStats({ ddzGames: 5, ddzWins: 2, gzGames: 1, shGames: 1 });
+  assert.ok(!computeUnlockedBacks(stats, []).includes('dragon'));
+  stats.gzWins = 1;
+  assert.ok(computeUnlockedBacks(stats, []).includes('dragon'));
+
+  // 全部前置成就解锁后，收藏家卡背自动解锁
+  stats = normalizeCardStats({
+    ddzGames: 30, ddzWins: 20, ddzBestStreak: 5, ddzBombs: 8, ddzRockets: 2,
+    ddzBombWins: 3, ddzSprings: 3, gzGames: 8, gzWins: 5, shGames: 5, shWins: 4
+  });
+  const all = computeUnlockedBacks(stats, []);
+  assert.deepEqual(all, CARD_BACK_IDS);
+  const evalList = evaluateAchievements(stats, all);
+  assert.equal(evalList.length, ACHIEVEMENTS.length);
+  assert.ok(evalList.every((a) => a.unlocked && a.pct === 100 && a.tasks.every((t) => t.done)));
 });

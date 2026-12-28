@@ -7,6 +7,15 @@ import { fileURLToPath } from 'node:url';
 import { applyProgress, INITIAL_COINS, levelFromExp } from '../public/shared/progression.js';
 import { DEFAULT_CHARACTER, isCharacter, normalizeCharacter } from '../public/shared/characters.js';
 import { DEFAULT_AVATAR, isAvatar, normalizeAvatar, defaultAvatarForName, resolveAvatar } from '../public/shared/avatars.js';
+import {
+  DEFAULT_CARD_BACK,
+  normalizeCardStats,
+  normalizeUnlockedBacks,
+  computeUnlockedBacks,
+  normalizeCardBack,
+  canUseCardBack,
+  isCardBackId
+} from '../public/shared/card-backs.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR =
@@ -95,6 +104,9 @@ function validatePassword(password) {
 
 export function publicUser(user) {
   if (!user) return null;
+  const cardStats = normalizeCardStats(user.cardStats);
+  const unlockedBacks = computeUnlockedBacks(cardStats, normalizeUnlockedBacks(user.unlockedBacks));
+  const cardBack = normalizeCardBack(user.cardBack, unlockedBacks);
   return {
     id: user.id,
     username: user.username,
@@ -107,6 +119,9 @@ export function publicUser(user) {
     games: user.games || 0,
     character: normalizeCharacter(user.character || DEFAULT_CHARACTER),
     avatar: resolveAvatar(user.avatar, user.username || user.id),
+    cardBack,
+    unlockedBacks,
+    cardStats,
     createdAt: user.createdAt || null
   };
 }
@@ -139,6 +154,9 @@ export function registerUser({ username, password, character, nickname, avatar }
     games: 0,
     character: char,
     avatar: av,
+    cardBack: DEFAULT_CARD_BACK,
+    unlockedBacks: normalizeUnlockedBacks([]),
+    cardStats: normalizeCardStats({}),
     createdAt: Date.now(),
     lastLogin: Date.now()
   };
@@ -220,6 +238,46 @@ export function transferCoins(fromUserId, toUserId, amount) {
   return { from, to, fromCoins: from.coins, toCoins: to.coins };
 }
 
+export function setUserCardBack(userId, cardBack) {
+  const user = load().users.find((u) => u.id === userId);
+  if (!user) return { ok: false, error: '账号不存在' };
+  if (!isCardBackId(cardBack)) return { ok: false, error: '卡背不存在' };
+  const unlocked = computeUnlockedBacks(user.cardStats, normalizeUnlockedBacks(user.unlockedBacks));
+  user.unlockedBacks = unlocked;
+  if (!canUseCardBack(cardBack, unlocked)) return { ok: false, error: '这个卡背还没有解锁' };
+  user.cardBack = cardBack;
+  save();
+  return { ok: true, user };
+}
+
+function updateCardAchievementState(user, extraStats) {
+  const before = normalizeUnlockedBacks(user.unlockedBacks);
+  const stats = normalizeCardStats({ ...normalizeCardStats(user.cardStats), ...(extraStats || {}) });
+  const after = computeUnlockedBacks(stats, before);
+  const newlyUnlocked = after.filter((id) => !before.includes(id));
+  user.cardStats = stats;
+  user.unlockedBacks = after;
+  if (!canUseCardBack(user.cardBack, after)) user.cardBack = DEFAULT_CARD_BACK;
+  return newlyUnlocked;
+}
+
+export function recordCardGameResult(user, info = {}) {
+  if (!user) return { newlyUnlocked: [] };
+  const base = normalizeCardStats(user.cardStats);
+  const patch = {};
+  if (info.game === 'gongzhu') {
+    patch.gzGames = base.gzGames + 1;
+    if (info.won) patch.gzWins = base.gzWins + 1;
+  } else if (info.game === 'showhand') {
+    patch.shGames = base.shGames + 1;
+    if (info.won) patch.shWins = base.shWins + 1;
+  }
+  const newlyUnlocked = updateCardAchievementState(user, patch);
+  user.lastPlayedAt = Date.now();
+  save();
+  return { user, newlyUnlocked };
+}
+
 export function applyGameResult(user, info) {
   const progress = applyProgress(user, info);
   user.coins = progress.coins;
@@ -228,7 +286,29 @@ export function applyGameResult(user, info) {
   user.games = (user.games || 0) + 1;
   if (info.won) user.wins = (user.wins || 0) + 1;
   else user.losses = (user.losses || 0) + 1;
+
+  // 卡背成就：斗地主详细统计（局数/连胜/地主农民/炸弹王炸/春天等）
+  const cs = normalizeCardStats(user.cardStats);
+  const won = !!info.won;
+  cs.ddzGames += 1;
+  if (won) {
+    cs.ddzWins += 1;
+    cs.ddzStreak += 1;
+    cs.ddzBestStreak = Math.max(cs.ddzBestStreak, cs.ddzStreak);
+    if (info.role === 'landlord') cs.ddzLandlordWins += 1;
+    else cs.ddzPeasantWins += 1;
+  } else {
+    cs.ddzStreak = 0;
+  }
+  const bombs = Math.max(0, Number(info.bombs) || 0);
+  const rockets = Math.max(0, Number(info.rockets) || 0);
+  cs.ddzBombs += bombs;
+  cs.ddzRockets += rockets;
+  if (won && (bombs > 0 || rockets > 0)) cs.ddzBombWins += 1;
+  if (won && info.spring) cs.ddzSprings += 1;
+  user.cardStats = cs;
+  const newlyUnlocked = updateCardAchievementState(user, {});
   user.lastPlayedAt = Date.now();
   save();
-  return { user, progress };
+  return { user, progress, newlyUnlocked };
 }

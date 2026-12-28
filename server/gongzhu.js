@@ -1,6 +1,7 @@
 import { botProfileFor } from './bot-profile.js';
 // 拱猪厅服务端：6 个大厅 × 4 张拱猪桌 × 4 个座位，支持 2/3/4 人规则、亮牌、对家计分与人机补位。
 import { DEFAULT_AVATAR, resolveAvatar } from '../public/shared/avatars.js';
+import { recordCardGameResult, publicUser } from './users.js';
 
 const HALL_COUNT = 6;
 const TABLE_COUNT = 4;
@@ -707,6 +708,15 @@ export function createGongzhuHub({
     if (matchEnded) {
       table.phase = 'ended';
       table.winnerSeats = winners.slice();
+      for (const p of table.players) {
+        if (p.isBot || !p.ws?.user) continue;
+        try {
+          const won = winners.includes(p.seat);
+          const { user, newlyUnlocked } = recordCardGameResult(p.ws.user, { game: 'gongzhu', won });
+          p.ws.user = user;
+          send(p.ws, { t: 'profile', user: publicUser(user), newlyUnlocked });
+        } catch {}
+      }
       table.resetTimer = setTimeout(() => {
         table.resetTimer = null;
         if (table.phase !== 'ended') return;
