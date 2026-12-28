@@ -34,6 +34,25 @@ const SLOT_SETS = {
   ]
 };
 
+// 手机竖屏（画布偏窄）：收拢左右站位，让 3D 牌桌在屏幕里占得更大，同时 4 个角色仍尽量完整入镜
+const SLOT_SETS_NARROW = {
+  2: [
+    { pos: [-3.55, 0, -0.92], scale: 1.95 },
+    { pos: [3.55, 0, -0.92], scale: 1.95 }
+  ],
+  3: [
+    { pos: [-3.65, 0, -0.9], scale: 1.92 },
+    { pos: [-2.0, 0, -3.95], scale: 1.86 },
+    { pos: [3.45, 0, -2.75], scale: 1.92 }
+  ],
+  4: [
+    { pos: [-3.68, 0, -0.85], scale: 1.92 },
+    { pos: [-2.02, 0, -3.98], scale: 1.84 },
+    { pos: [2.02, 0, -3.98], scale: 1.84 },
+    { pos: [3.68, 0, -0.85], scale: 1.92 }
+  ]
+};
+
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const easeInOut = (t) => { t = clamp(t, 0, 1); return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; };
 
@@ -142,8 +161,9 @@ export class CardTable3D {
     this.reducedMotion = false;
     this.state = null;
     this.seatCount = 0;
+    this.narrow = false;
     this.chars = new Map();
-    this.slotDefs = [];
+    this.slotDefs = SLOT_SETS[4];
     this.cardBackTex = makeFallbackBackTex();
     this.cardBackId = '';
     this.cardBackRequest = 0;
@@ -255,13 +275,17 @@ export class CardTable3D {
     return g;
   }
 
+  _defsFor(n) {
+    const table = this.narrow ? SLOT_SETS_NARROW : SLOT_SETS;
+    return table[n] || table[4];
+  }
+
   _buildChairs(n) {
     while (this.chairRoot.children.length) {
       const c = this.chairRoot.children.pop();
       this.chairRoot.remove(c);
     }
-    const defs = SLOT_SETS[n] || SLOT_SETS[4];
-    // 只在人数匹配时重建；4 人椅/3 人椅/2 人椅位置不同
+    const defs = this._defsFor(n);
     for (const def of defs) this.chairRoot.add(this._makeChair(def));
   }
 
@@ -499,7 +523,7 @@ export class CardTable3D {
     this.state = s;
     if (n !== this.seatCount) {
       this.seatCount = n;
-      this.slotDefs = SLOT_SETS[n] || SLOT_SETS[4];
+      this.slotDefs = this._defsFor(n);
       this._buildChairs(n);
       for (const seat of [...this.chars.keys()]) this._removeChar(seat);
     }
@@ -579,6 +603,28 @@ export class CardTable3D {
 
   setReducedMotion(on) { this.reducedMotion = !!on; }
 
+  _relayout() {
+    const n = this.seatCount;
+    if (!n) { this._buildChairs(0); return; }
+    this.slotDefs = this._defsFor(n);
+    this._buildChairs(n);
+    for (const [seat, ch] of [...this.chars]) {
+      if (ch.loading) { this.chars.delete(seat); continue; }
+      const def = this.slotDefs[ch.slotIndex] || this.slotDefs[0];
+      this._applyCharSlot(ch, { rel: ch.slotIndex }, def);
+      ch.model?.scale.setScalar(def.scale);
+      if (ch.fan?.baseScale) {
+        ch.fan.group.scale.setScalar(def.scale * 0.56);
+        ch.fan.baseScale = ch.fan.group.scale.clone();
+      }
+    }
+    if (this.state) {
+      const st = this.state;
+      this.state = null;
+      this.setState(st);
+    }
+  }
+
   resize() {
     const cvs = this.canvas;
     const w = Math.max(1, cvs.clientWidth);
@@ -587,7 +633,12 @@ export class CardTable3D {
     this.camera.aspect = w / h;
     // 竖屏/矮屏时稍微拉远镜头，保证人物和桌子都在画面内
     const k = w / h;
-    const dist = k < 1.15 ? 1.18 : k < 1.5 ? 1.08 : 1;
+    const narrow = k < 1.32;
+    if (narrow !== this.narrow) {
+      this.narrow = narrow;
+      this._relayout();
+    }
+    const dist = k < 1.05 ? 1.2 : k < 1.5 ? 1.06 : 1;
     this.camera.position.copy(this.camTarget).add(this.camDir.clone().multiplyScalar(dist));
     this.camera.lookAt(this.camTarget);
     this.camera.updateProjectionMatrix();

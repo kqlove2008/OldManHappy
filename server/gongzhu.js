@@ -1,6 +1,7 @@
 import { botProfileFor } from './bot-profile.js';
 // 拱猪厅服务端：6 个大厅 × 4 张拱猪桌 × 4 个座位，支持 2/3/4 人规则、亮牌、对家计分与人机补位。
 import { DEFAULT_AVATAR, resolveAvatar } from '../public/shared/avatars.js';
+import { DEFAULT_CHARACTER, normalizeCharacter, characterLine } from '../public/shared/characters.js';
 import { recordCardGameResult, publicUser } from './users.js';
 
 const HALL_COUNT = 6;
@@ -273,6 +274,7 @@ export function createGongzhuHub({
         seat: p.seat,
         name: p.name,
         avatar: p.avatar,
+        character: normalizeCharacter(p.character || p.ws?.user?.character || p.ws?.meta?.character || DEFAULT_CHARACTER),
         level: p.level || 1,
         isBot: !!p.isBot,
         ready: !!p.ready,
@@ -1035,8 +1037,29 @@ export function createGongzhuHub({
         }
         return true;
       }
+      case 'gzVoice':
+        quickVoice(ws, msg.id);
+        return true;
       default:
         return false;
+    }
+  }
+
+  function quickVoice(ws, id) {
+    if (typeof id !== 'string') return;
+    const table = findTableByWs(ws);
+    const p = playerOf(table, ws);
+    if (!table || !p) return;
+    const character = normalizeCharacter(p.character || p.ws?.user?.character || p.ws?.meta?.character || DEFAULT_CHARACTER);
+    const text = characterLine(character, id);
+    if (!text) return;
+    const now = Date.now();
+    if (p.lastVoiceAt && now - p.lastVoiceAt < 1200) return;
+    p.lastVoiceAt = now;
+    const out = { t: 'gzVoice', seat: p.seat, index: p.index, name: p.name, id, text, character };
+    for (const other of table.players) {
+      if (other.isBot || !other.ws || other.ws.readyState !== 1) continue;
+      send(other.ws, out);
     }
   }
 

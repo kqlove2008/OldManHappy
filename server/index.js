@@ -1046,6 +1046,7 @@ export function start(port = Number(process.env.PORT) || 3000, options = {}) {
         else if (ws.meta.dsTableId != null) doushouHub.relayAudio(ws, raw);
         else if (ws.meta.blTableId != null) billiardsHub.relayAudio(ws, raw);
         else if (ws.meta.fxTableId != null) feixingHub.relayAudio(ws, raw);
+        else if (ws.meta.extraTableId != null) extraHub.relayAudio(ws, raw);
         else relayAudio(ws, raw);
         return;
       }
@@ -1153,6 +1154,7 @@ export function start(port = Number(process.env.PORT) || 3000, options = {}) {
           else if (ws.meta.dsTableId != null) doushouHub.relayRtc(ws, msg.data);
           else if (ws.meta.blTableId != null) billiardsHub.relayRtc(ws, msg.data);
           else if (ws.meta.fxTableId != null) feixingHub.relayRtc(ws, msg.data);
+          else if (ws.meta.extraTableId != null) extraHub.relayRtc(ws, msg.data);
           else withRoom(ws, (room, p) => room.relayRtc(p.seat, msg.data));
           break;
         case 'rtcState':
@@ -1161,6 +1163,7 @@ export function start(port = Number(process.env.PORT) || 3000, options = {}) {
           else if (ws.meta.dsTableId != null) doushouHub.relayRtcState(ws, msg.on === true);
           else if (ws.meta.blTableId != null) billiardsHub.relayRtcState(ws, msg.on === true);
           else if (ws.meta.fxTableId != null) feixingHub.relayRtcState(ws, msg.on === true);
+          else if (ws.meta.extraTableId != null) extraHub.relayRtcState(ws, msg.on === true);
           else withRoom(ws, (room, p) => room.relayRtcState(p.seat, msg.on === true));
           break;
         case 'ready':
@@ -1188,6 +1191,7 @@ export function start(port = Number(process.env.PORT) || 3000, options = {}) {
         case 'gzReveal':
         case 'gzRevealDone':
         case 'gzPlay':
+        case 'gzVoice':
           gongzhuHub.handleMessage(ws, msg);
           break;
         case 'dsList':
@@ -1214,6 +1218,9 @@ export function start(port = Number(process.env.PORT) || 3000, options = {}) {
         case 'blFillBots':
         case 'blShot':
           billiardsHub.handleMessage(ws, msg);
+          break;
+        case 'shVoice':
+          extraHub.handleMessage(ws, msg);
           break;
         default:
           if (/^(xq|gm|go|sh)(List|Sit|Leave|Ready|FillBots|Move|Pass|Action)$/.test(msg.t)) {

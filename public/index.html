@@ -12,8 +12,8 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b3b2c'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23f0c96b'%3E%E6%96%97%3C/text%3E%3C/svg%3E">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="style.css?v=122">
-  <link rel="stylesheet" href="cardbacks.css?v=122">
+  <link rel="stylesheet" href="style.css?v=123">
+  <link rel="stylesheet" href="cardbacks.css?v=123">
 </head>
 <body>
   <section id="lobby" class="screen">
@@ -822,6 +822,9 @@
           <div class="chk-panel-actions">
             <button id="gzReadyBtn" class="btn primary" type="button">准备</button>
             <button id="gzFillBtn" class="btn ghost" type="button">直接补充人机并开局</button>
+            <button id="gzPanelVoice" class="voice-trigger gz-quick-voice" type="button" title="快捷语音" aria-label="快捷语音" data-quick-voice>
+              <span>💬 快捷语音</span>
+            </button>
             <button id="gzPanelTalk" class="voice-trigger talk-trigger" type="button" title="按住说话（V 键）" aria-label="按住说话" aria-pressed="false">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12h-2zm-1.5-6a.5.5 0 0 1 1 0v6a.5.5 0 0 1-1 0V6z"/>
@@ -858,6 +861,9 @@
           <div class="gz-me-area">
             <div id="gzActionHint" class="gz-action-hint"></div>
             <div class="gz-actions">
+              <button id="gzVoice" class="voice-trigger gz-quick-voice" type="button" title="快捷语音" aria-label="快捷语音" data-quick-voice>
+                <span>💬 快捷语音</span>
+              </button>
               <button id="gzTalk" class="voice-trigger talk-trigger" type="button" title="按住说话（V 键）" aria-label="按住说话" aria-pressed="false">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12h-2zm-1.5-6a.5.5 0 0 1 1 0v6a.5.5 0 0 1-1 0V6z"/>
@@ -1187,6 +1193,12 @@
               <div id="extraHint" class="extra-hint"></div>
               <div id="extraMoves" class="extra-moves"></div>
               <div class="extra-actions">
+                <button id="shVoice" class="voice-trigger quick-voice-btn hidden" type="button" title="快捷语音" aria-label="快捷语音" data-quick-voice>
+                  <span>💬 快捷语音</span>
+                </button>
+                <button id="shTalk" class="voice-trigger talk-trigger hidden" type="button" title="按住说话（V 键）" aria-label="按住说话" aria-pressed="false">
+                  <span class="talk-label">按住说话</span>
+                </button>
                 <button id="extraLeaveGame" class="btn ghost" type="button">离开牌桌</button>
               </div>
             </aside>
@@ -1299,7 +1311,7 @@
         <div id="actionbar" class="actionbar"></div>
 
         <div class="ddz-dock-voice">
-          <button id="btnVoice" class="voice-trigger" title="快捷语音" aria-label="快捷语音">
+          <button id="btnVoice" class="voice-trigger" title="快捷语音" aria-label="快捷语音" data-quick-voice>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-7.2L8 21v-4H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm3 5.2a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zm5 0a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zm5 0a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2z"/>
             </svg>
@@ -1318,20 +1330,6 @@
     <div id="ddzTurnBar" class="ddz-turn-bar hidden" role="progressbar" aria-label="出牌等待倒计时" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
       <i id="ddzTurnFill"></i>
       <span id="ddzTurnLabel"></span>
-    </div>
-
-    <div id="voicePanel" class="voice-panel hidden">
-      <div class="voice-panel-head">
-        <span class="voice-title">快捷语音</span>
-        <label class="voice-switch">
-          <input type="checkbox" id="voiceToggle">
-          <span>语音播报</span>
-        </label>
-        <button id="voiceClose" class="voice-close" aria-label="关闭语音面板">×</button>
-      </div>
-      <div id="voiceList" class="voice-list"></div>
-      <div id="voiceCharacterTip" class="voice-char-tip">当前角色：东北男声（东北口音 · AI 占位配音，可替换真人录音）</div>
-      <div class="voice-tip">每 1.5 秒可发送一条 · 所有入局玩家都会同步听到语音播报</div>
     </div>
 
     <div id="settingsPanel" class="voice-panel settings-panel hidden">
@@ -1506,6 +1504,20 @@
 
   <div id="actionFloat" class="action-float hidden" aria-live="polite"></div>
 
+    <div id="voicePanel" class="voice-panel hidden">
+      <div class="voice-panel-head">
+        <span class="voice-title">快捷语音</span>
+        <label class="voice-switch">
+          <input type="checkbox" id="voiceToggle">
+          <span>语音播报</span>
+        </label>
+        <button id="voiceClose" class="voice-close" aria-label="关闭语音面板">×</button>
+      </div>
+      <div id="voiceList" class="voice-list"></div>
+      <div id="voiceCharacterTip" class="voice-char-tip">当前角色：东北男声（东北口音 · AI 占位配音，可替换真人录音）</div>
+      <div class="voice-tip">每 1.5 秒可发送一条 · 斗地主 / 拱猪 / 梭哈 玩家都会同步听到语音播报</div>
+    </div>
+
   <div id="speakingNow" class="speaking-now hidden" aria-live="polite"></div>
 
   <div id="modal" class="modal hidden">
@@ -1526,6 +1538,6 @@
     </div>
   </div>
 
-  <script type="module" src="app.js?v=122"></script>
+  <script type="module" src="app.js?v=123"></script>
 </body>
 </html>

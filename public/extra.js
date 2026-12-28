@@ -125,7 +125,8 @@ export function createExtraRoom({ send, toast, haptics, isLoggedIn, needLogin } 
     gameLabel: $('extraGameLabel'), ruleLabel: $('extraRuleLabel'), scoreboard: $('extraScoreboard'),
     boardWrap: $('extraBoardWrap'), boardStage: $('extraBoardStage'), canvas: $('extraBoard'), sh: $('extraSh'), sh3d: $('shTable3d'), overlay: $('extraResultOverlay'),
     turnDot: $('extraTurnDot'), turnName: $('extraTurnName'), playersList: $('extraPlayersList'),
-    actionArea: $('extraActionArea'), hint: $('extraHint'), moves: $('extraMoves'), leaveGame: $('extraLeaveGame')
+    actionArea: $('extraActionArea'), hint: $('extraHint'), moves: $('extraMoves'), leaveGame: $('extraLeaveGame'),
+    shVoice: $('shVoice'), shTalk: $('shTalk')
   };
   if (!el.root || !el.hallView || !el.panel || !el.gameView || !el.canvas) {
     return {
@@ -388,7 +389,7 @@ export function createExtraRoom({ send, toast, haptics, isLoggedIn, needLogin } 
       shTable3dFailed = true;
       return null;
     }
-    shTable3dPromise = import('./cardtable3d.js?v=122')
+    shTable3dPromise = import('./cardtable3d.js?v=123')
       .then(({ CardTable3D }) => {
         shTable3d = new CardTable3D(el.sh3d, { game: 'showhand', title: '五张梭哈' });
         shTable3dPromise = null;
@@ -1173,6 +1174,9 @@ export function createExtraRoom({ send, toast, haptics, isLoggedIn, needLogin } 
     el.gameView.classList.toggle('hidden', view !== 'game');
     if (el.myTable) el.myTable.classList.toggle('hidden', !(seated && view === 'hall'));
     if (el.gameView) el.gameView.dataset.game = key;
+    const showShVoice = view === 'game' && key === 'sh';
+    el.shVoice?.classList.toggle('hidden', !showShVoice);
+    el.shTalk?.classList.toggle('hidden', !showShVoice);
     if (view === 'hall') {
       ensureHall3D();
       renderTabs();

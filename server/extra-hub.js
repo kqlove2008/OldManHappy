@@ -1,6 +1,7 @@
 // 新增四游戏服务端大厅：象棋 xq / 五子棋 gm / 围棋 go / 梭哈 sh
 // 每个游戏 6 个分厅 × 4 张桌 × 2 个座位；支持入座、准备、补充电脑、回合计时、机器人对战、结算。
 import { DEFAULT_AVATAR, resolveAvatar } from '../public/shared/avatars.js';
+import { DEFAULT_CHARACTER, normalizeCharacter, characterLine } from '../public/shared/characters.js';
 import { botProfileFor } from './bot-profile.js';
 import { recordCardGameResult, publicUser } from './users.js';
 import {
@@ -87,7 +88,9 @@ export function createExtraHub(opts = {}) {
   }
   function publicPlayer(p) {
     return {
-      seat: p.seat, name: p.name, avatar: p.avatar, level: p.level || 1,
+      seat: p.seat, name: p.name, avatar: p.avatar,
+      character: normalizeCharacter(p.character || p.ws?.user?.character || p.ws?.meta?.character || DEFAULT_CHARACTER),
+      level: p.level || 1,
       exp: p.exp || 0, coins: Number.isFinite(p.coins) ? p.coins : 0,
       isBot: !!p.isBot, ready: !!p.ready, connected: p.connected !== false,
       auto: !!p.auto
@@ -855,8 +858,66 @@ export function createExtraHub(opts = {}) {
     }
   }
 
+  function quickVoice(ws, id) {
+    if (typeof id !== 'string') return;
+    const table = tableOfWs(ws);
+    if (!table || table.game !== 'sh') return;
+    const p = playerByWs(table, ws);
+    if (!p) return;
+    const character = normalizeCharacter(p.character || p.ws?.user?.character || p.ws?.meta?.character || DEFAULT_CHARACTER);
+    const text = characterLine(character, id);
+    if (!text) return;
+    const now = Date.now();
+    if (p.lastVoiceAt && now - p.lastVoiceAt < 1200) return;
+    p.lastVoiceAt = now;
+    const out = { t: 'shVoice', seat: p.seat, name: p.name, id, text, character };
+    for (const other of table.players) {
+      if (other.isBot || !other.ws || other.ws.readyState !== 1) continue;
+      send(other.ws, out);
+    }
+  }
+
+  function relayAudio(ws, raw) {
+    const table = tableOfWs(ws);
+    const p = table ? playerByWs(table, ws) : null;
+    if (!p || !raw) return;
+    const data = Buffer.isBuffer(raw) ? raw : Buffer.from(raw);
+    if (data.length < 2 || data.length > 32768) return;
+    const out = Buffer.allocUnsafe(data.length + 1);
+    out[0] = p.seat;
+    data.copy(out, 1);
+    for (const other of table.players) {
+      if (other === p || other.isBot || !other.ws || other.ws.readyState !== 1) continue;
+      try { other.ws.send(out, { binary: true }); } catch {}
+    }
+  }
+
+  function relayRtcState(ws, on) {
+    const table = tableOfWs(ws);
+    const p = table ? playerByWs(table, ws) : null;
+    if (!p) return;
+    for (const other of table.players) {
+      if (other.isBot || !other.ws || other.ws.readyState !== 1) continue;
+      send(other.ws, { t: 'rtcState', seat: p.seat, on: !!on });
+    }
+  }
+
+  function relayRtc(ws, data) {
+    if (!data || typeof data !== 'object') return;
+    const table = tableOfWs(ws);
+    const p = table ? playerByWs(table, ws) : null;
+    if (!p) return;
+    const target = table.players.find((x) => !x.isBot && x.seat === Number(data.to));
+    if (!target || !target.ws || target.ws.readyState !== 1) return;
+    const out = { t: 'rtc', from: p.seat, data: { type: data.type } };
+    if (data.sdp) out.data.sdp = data.sdp;
+    if (data.candidate) out.data.candidate = data.candidate;
+    try { target.ws.send(JSON.stringify(out)); } catch {}
+  }
+
   function handleMessage(ws, msg) {
     if (!msg || typeof msg.t !== 'string') return false;
+    if (msg.t === 'shVoice') { quickVoice(ws, msg.id); return true; }
     const m = /^(xq|gm|go|sh)(List|Sit|Leave|Ready|FillBots|Move|Pass|Action)$/.exec(msg.t);
     if (!m) return false;
     const key = m[1], act = m[2];
@@ -908,6 +969,9 @@ export function createExtraHub(opts = {}) {
 
   return {
     handleMessage,
+    relayAudio,
+    relayRtcState,
+    relayRtc,
     onClose,
     onConnect,
     onLogout,

@@ -742,7 +742,7 @@ export function createGongzhuRoom({ send, toast, haptics, onHallUpdate, onViewCh
   function ensureTable3D() {
     if (table3d || table3dFailed || !table3dCanvas) return table3d;
     if (!table3dPromise) {
-      table3dPromise = import('./cardtable3d.js?v=122')
+      table3dPromise = import('./cardtable3d.js?v=123')
         .then(({ CardTable3D }) => {
           if (table3dFailed) return null;
           const inst = new CardTable3D(table3dCanvas, { game: 'gongzhu', title: '欢乐拱猪' });

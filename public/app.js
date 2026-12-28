@@ -49,11 +49,11 @@ import {
   normalizeAvatar
 } from './shared/avatars.js';
 import { createCheckersRoom } from './checkers.js?v=101';
-import { createGongzhuRoom } from './gongzhu.js?v=122';
+import { createGongzhuRoom } from './gongzhu.js?v=123';
 import { createDoushouRoom } from './doushou.js?v=101';
 import { createBilliardsRoom } from './billiards.js?v=101';
 import { createFeixingRoom } from './feixing.js?v=101';
-import { createExtraRoom, EXTRA_GAMES } from './extra.js?v=122';
+import { createExtraRoom, EXTRA_GAMES } from './extra.js?v=123';
 
 const $ = (id) => document.getElementById(id);
 
@@ -899,6 +899,12 @@ function toggleFullscreen() {
   setTimeout(updateFullscreenUI, 300);
 }
 
+function sendQuickVoice(id) {
+  if (inGongzhu) send({ t: 'gzVoice', id });
+  else if (inExtra && extraKey === 'sh') send({ t: 'shVoice', id });
+  else send({ t: 'voice', id });
+}
+
 function initVoicePanel() {
   const list = $('voiceList');
   for (const line of VOICE_LINES) {
@@ -907,21 +913,24 @@ function initVoicePanel() {
     btn.className = 'voice-item';
     btn.textContent = line.text;
     btn.addEventListener('click', () => {
-      send({ t: 'voice', id: line.id });
+      sendQuickVoice(line.id);
       closeVoicePanel();
     });
     list.append(btn);
   }
 
-  $('btnVoice').addEventListener('click', (e) => {
-    e.stopPropagation();
-    const sp = $('settingsPanel');
-    if (sp) sp.classList.add('hidden');
-    toggleVoicePanel();
-    voice.warmup();
-    haptics.tap();
-  });
-  $('voiceClose').addEventListener('click', closeVoicePanel);
+  const triggers = [...document.querySelectorAll('[data-quick-voice]')];
+  for (const btn of triggers) {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const sp = $('settingsPanel');
+      if (sp) sp.classList.add('hidden');
+      toggleVoicePanel();
+      voice.warmup();
+      haptics.tap();
+    });
+  }
+  $('voiceClose')?.addEventListener('click', closeVoicePanel);
   $('voiceToggle').checked = voice.enabled;
   $('voiceToggle').addEventListener('change', (e) => {
     voice.setEnabled(e.target.checked);
@@ -931,7 +940,8 @@ function initVoicePanel() {
   document.addEventListener('click', (e) => {
     const panel = $('voicePanel');
     if (!panel || panel.classList.contains('hidden')) return;
-    if (panel.contains(e.target) || $('btnVoice').contains(e.target)) return;
+    if (panel.contains(e.target)) return;
+    if (triggers.some((b) => b === e.target || b.contains(e.target) || e.target.closest?.('[data-quick-voice]') === b)) return;
     closeVoicePanel();
   });
   document.addEventListener('keydown', (e) => {
@@ -1322,8 +1332,29 @@ function handleMessage(msg) {
       }
       gz?.onTables(msg);
       break;
-    case 'gzState':
+    case 'gzState': {
+      const prevGz = gz?.getState?.().tableState;
       gz?.onState(msg);
+      // 拱猪每次出牌都是一张牌：沿用斗地主的“单张”牌型播报，不额外播报地主/闲聊
+      try {
+        if (
+          prevGz && msg && prevGz.tableId === msg.tableId &&
+          (prevGz.phase === 'play' || prevGz.phase === 'reveal') && msg.phase === 'play'
+        ) {
+          const before = (prevGz.trick || []).length;
+          const after = (msg.trick || []).length;
+          const prevSig = (prevGz.trick || []).map((x) => x.pass ? 'p' : x.card).join(',');
+          const curSig = (msg.trick || []).map((x) => x.pass ? 'p' : x.card).join(',');
+          if (after > 0 && curSig !== prevSig && (after > before || after === 1)) {
+            const entry = msg.trick[after - 1];
+            if (entry && !entry.pass && Number.isInteger(entry.hand)) {
+              const controller = msg.n === 2 ? entry.hand % 2 : entry.hand;
+              const p = (msg.players || []).find((x) => x.index === controller);
+              voice.playLine(p?.character || DEFAULT_CHARACTER, 'type_single');
+            }
+          }
+        }
+      } catch {}
       if (msg && msg.you != null && Array.isArray(msg.players)) {
         const mySeat = msg.players.find((p) => p.index === msg.you)?.seat ?? msg.you;
         rtc.configure({
@@ -1335,8 +1366,17 @@ function handleMessage(msg) {
         rtc.reset();
       }
       break;
+    }
     case 'gzLeft':
+      rtc.reset();
       gz?.onLeft(msg);
+      break;
+    case 'gzVoice':
+    case 'shVoice':
+      if (msg.id) {
+        voice.playLine(msg.character || DEFAULT_CHARACTER, msg.id);
+        toast(`${msg.name || '牌友'}：${msg.text || ''}`, 1800);
+      }
       break;
     case 'dsTables':
       if (msg.hall) {
@@ -1417,13 +1457,54 @@ function handleMessage(msg) {
     case 'xqState':
     case 'gmState':
     case 'goState':
-    case 'shState':
       extra?.onState(msg);
       break;
+    case 'shState': {
+      const prevSh = extra?.getState?.().tableState;
+      extra?.onState(msg);
+      // 梭哈自动语音：发新明牌报“单张”，过牌/弃牌报“不要”；其余操作交给快捷语音与按住说话
+      try {
+        if (prevSh && msg && prevSh.tableId === msg.tableId && prevSh.phase === 'playing' && msg.phase === 'playing') {
+          const pg = prevSh.game || {};
+          const cg = msg.game || {};
+          let spoke = false;
+          for (const seat of [0, 1]) {
+            const before = pg.cards?.[seat]?.up?.length || 0;
+            const after = cg.cards?.[seat]?.up?.length || 0;
+            if (after > before) {
+              const p = (msg.players || []).find((x) => x.seat === seat);
+              voice.playLine(p?.character || DEFAULT_CHARACTER, 'type_single');
+              spoke = true;
+              break;
+            }
+          }
+          if (!spoke && cg.lastAction && cg.lastAction !== pg.lastAction && cg.lastActionSeat != null) {
+            const act = String(cg.lastAction);
+            if (act.includes('弃牌') || act.includes('过牌')) {
+              const p = (msg.players || []).find((x) => x.seat === cg.lastActionSeat);
+              voice.playLine(p?.character || DEFAULT_CHARACTER, 'pass');
+            }
+          }
+        }
+      } catch {}
+      if (msg && msg.you != null && Array.isArray(msg.players)) {
+        rtc.configure({
+          roomId: `sh:${msg.tableId}`,
+          you: msg.you,
+          players: msg.players.map((p) => ({ seat: p.seat, isBot: p.isBot }))
+        });
+      } else {
+        rtc.reset();
+      }
+      break;
+    }
     case 'xqLeft':
     case 'gmLeft':
     case 'goLeft':
+      extra?.onLeft(msg);
+      break;
     case 'shLeft':
+      rtc.reset();
       extra?.onLeft(msg);
       break;
     default:
@@ -2787,6 +2868,13 @@ let actionFloatTimer = null;
 function currentInteractionContext() {
   if (state) return state;
   if (tableState) return tableState;
+  const gs = gz?.getState?.().tableState;
+  if (gs && gs.you != null) {
+    const mySeat = gs.players?.find((p) => p.index === gs.you)?.seat ?? gs.you;
+    return { ...gs, you: mySeat, players: (gs.players || []).map((p) => ({ ...p })) };
+  }
+  const ex = extra?.getState?.();
+  if (ex && ex.key === 'sh' && ex.view === 'game' && ex.tableState && ex.tableState.you != null) return ex.tableState;
   const cs = checkers?.getState?.().tableState;
   if (cs && cs.you != null) return cs;
   const ds = doushou?.getState?.().tableState;
@@ -3712,7 +3800,7 @@ function renderSeat(el, p, isActive, s) {
 }
 
 function updateTalkUI() {
-  const btns = [$('btnTalk'), $('btnLobbyTalk'), $('gzTalk'), $('gzPanelTalk'), $('chkGameTalk'), $('chkPanelTalk'), $('dsGameTalk'), $('dsPanelTalk'), $('blGameTalk'), $('blPanelTalk')].filter(Boolean);
+  const btns = [$('btnTalk'), $('btnLobbyTalk'), $('gzTalk'), $('gzPanelTalk'), $('shTalk'), $('chkGameTalk'), $('chkPanelTalk'), $('dsGameTalk'), $('dsPanelTalk'), $('blGameTalk'), $('blPanelTalk')].filter(Boolean);
   if (!btns.length) return;
   // 统一刷新全部语音按钮状态
   for (const btn of btns) {
@@ -4794,7 +4882,7 @@ function httpsUrl() {
 }
 
 function initTalk() {
-  const btns = [$('btnTalk'), $('btnLobbyTalk'), $('gzTalk'), $('gzPanelTalk'), $('chkGameTalk'), $('chkPanelTalk'), $('dsGameTalk'), $('dsPanelTalk'), $('blGameTalk'), $('blPanelTalk')].filter(Boolean);
+  const btns = [$('btnTalk'), $('btnLobbyTalk'), $('gzTalk'), $('gzPanelTalk'), $('shTalk'), $('chkGameTalk'), $('chkPanelTalk'), $('dsGameTalk'), $('dsPanelTalk'), $('blGameTalk'), $('blPanelTalk')].filter(Boolean);
   if (!btns.length) return;
   let held = false;
   const activeContext = () => {
@@ -4802,6 +4890,10 @@ function initTalk() {
     const gs = gz?.getState?.().tableState;
     if (gs && gs.you != null) {
       return { phase: gs.phase === 'ended' ? 'ended' : gs.phase === 'lobby' ? 'lobby' : 'playing' };
+    }
+    const ex = extra?.getState?.();
+    if (ex && ex.key === 'sh' && ex.view === 'game' && ex.tableState && ex.tableState.you != null) {
+      return { phase: ex.tableState.phase === 'ended' ? 'ended' : 'playing' };
     }
     const cs = checkers?.getState?.().tableState;
     if (cs && cs.you != null) {

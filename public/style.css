@@ -11105,3 +11105,80 @@ img.av3d {
 @media (max-height: 580px) and (orientation: landscape) {
   .gz-shell.gz-in-game .gz-table-area.has-3d { height: 260px; min-height: 260px; }
 }
+
+/* v123??????? 3D ???? + ??/???????? */
+.extra-actions {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.extra-actions .voice-trigger {
+  font-size: 14px;
+  padding: 8px 12px;
+  border-radius: 12px;
+}
+.sh-quick-voice, #shVoice { background: rgba(14, 34, 68, 0.72); }
+#gzVoice, #gzPanelVoice { border-color: rgba(255, 209, 102, 0.55); }
+@media (max-width: 640px) and (orientation: portrait) {
+  .gz-shell.gz-in-game .gz-table-area.has-3d {
+    flex-direction: row;
+    justify-content: center;
+    align-items: stretch;
+    padding-bottom: 0;
+    height: clamp(340px, 47vh, 430px);
+    min-height: 340px;
+    flex: 0 0 auto;
+  }
+  .gz-table-area.has-3d .gz-seats {
+    position: absolute !important;
+    inset: 0;
+    width: auto;
+    display: block;
+    padding: 0;
+  }
+  .gz-table-area.has-3d .gz-seat {
+    position: absolute !important;
+    max-width: 156px;
+    padding: 4px 7px 4px 4px;
+    gap: 5px;
+    border-radius: 11px;
+  }
+  .gz-table-area.has-3d .gz-seat-avatar { width: 28px; height: 28px; font-size: 15px; border-width: 1.5px; }
+  .gz-table-area.has-3d .gz-seat-info b { font-size: 11px; max-width: 62px; }
+  .gz-table-area.has-3d .gz-seat-tags .gz-tag { font-size: 8px; padding: 0 4px; }
+  .gz-table-area.has-3d .gz-seat-cards { font-size: 9px; padding: 1px 4px; }
+  .gz-table-area.has-3d .gz-seat-score { font-size: 12px; }
+  .gz-table-area.has-3d .gz-seat.pos-0 { left: 6px; right: auto; top: auto; bottom: 6px; transform: none !important; }
+  .gz-table-area.has-3d .gz-seat.pos-1 { left: 6px; right: auto; top: 6px; bottom: auto; transform: none !important; }
+  .gz-table-area.has-3d .gz-seat.pos-2 { left: auto; right: 6px; top: 6px; bottom: auto; transform: none !important; }
+  .gz-table-area.has-3d .gz-seat.pos-3 { left: auto; right: 6px; top: auto; bottom: 6px; transform: none !important; }
+  .gz-table-area.has-3d .gz-seats.n-2 .pos-1 { left: auto; right: 6px; top: 6px; bottom: auto; transform: none !important; }
+  .gz-table-area.has-3d .gz-center {
+    width: auto;
+    padding: 0;
+  }
+  .gz-table-area.has-3d .gz-turn-status { top: 6px; font-size: 12.5px; padding: 5px 11px; }
+  .gz-table-area.has-3d .gz-forced-hint { top: 42px; font-size: 10.5px; padding: 1px 9px; max-width: 56%; }
+  .gz-table-area.has-3d .gz-trick { max-width: 64%; }
+  .gz-table-area.has-3d .gz-trick-score { max-width: 72%; bottom: 4px; }
+  .gz-actions { flex-wrap: wrap; gap: 6px; }
+  .gz-actions .voice-trigger { padding: 6px 9px; font-size: 12px; }
+}
+
+@media (max-width: 640px) and (orientation: portrait) {
+  .gz-table-area.has-3d .gz-turn-status {
+    top: 6px;
+    max-width: calc(100% - 236px);
+    min-width: 0;
+    padding: 4px 8px;
+    font-size: 10.5px;
+    line-height: 1.25;
+    white-space: normal;
+    text-align: center;
+  }
+  .gz-table-area.has-3d .gz-forced-hint { display: none; }
+  .gz-table-area.has-3d .gz-seat { max-width: 118px; }
+  .gz-table-area.has-3d .gz-seat-info b { max-width: 52px; }
+  .gz-table-area.has-3d .gz-seat-tags .gz-tag.bot,
+  .gz-table-area.has-3d .gz-seat-tags .gz-tag.auto { display: none; }
+}
